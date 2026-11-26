@@ -1,6 +1,7 @@
 import { CashApproveButton } from "@/components/manager/cash-approve-button";
 import { Badge } from "@/components/ui/badge";
-import { getDb } from "@/db";
+import { getDb, schema } from "@/db";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { requireManagerPage } from "@/lib/auth";
 import { fetchOrdersForManager, formatInr } from "@/lib/orders";
 import { releaseExpiredReservations } from "@/lib/cards";
@@ -47,11 +48,42 @@ export default async function ManagerPaymentsPage({
     .filter((r) => r.order.method === "CASH")
     .reduce((a, r) => a + r.order.amount_paise, 0);
 
-  const stats = [
-    ["Cash to approve", String(cashWaiting.length)],
-    ["Paid orders", String(paid.length)],
-    ["Total collected", formatInr(collected)],
-    ["Cash collected", formatInr(cashCollected)],
+  // Card + customer numbers for the same scope (one manager, or all for admins).
+  const scopeId = admin ? m || null : me.user_id;
+  const db = getDb();
+  const cardScope =
+    scopeId === "none" ? isNull(schema.cards.manager_id) : scopeId ? eq(schema.cards.manager_id, scopeId) : undefined;
+  const custScope =
+    scopeId === "none" ? isNull(schema.profiles.referred_by) : scopeId ? eq(schema.profiles.referred_by, scopeId) : undefined;
+  const [cardCounts, custCount] = await Promise.all([
+    db
+      .select({ status: schema.cards.status, n: count() })
+      .from(schema.cards)
+      .where(and(isNull(schema.cards.deleted_at), cardScope))
+      .groupBy(schema.cards.status),
+    db
+      .select({ n: count() })
+      .from(schema.profiles)
+      .where(and(eq(schema.profiles.role, "client"), isNull(schema.profiles.deleted_at), custScope))
+      .get(),
+  ]);
+  const cc = (st: string) => cardCounts.find((r) => r.status === st)?.n ?? 0;
+  const allotted = cardCounts.reduce((a, r) => a + r.n, 0);
+  const monthStart = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const monthPaid = paid.filter((r) => r.order.paid_at && new Date(r.order.paid_at) >= monthStart);
+  const monthTotal = monthPaid.reduce((a, r) => a + r.order.amount_paise, 0);
+
+  const stats: [string, string, string?][] = [
+    ["Sales this month", formatInr(monthTotal), `${monthPaid.length} card${monthPaid.length === 1 ? "" : "s"}`],
+    ["Total sales", formatInr(collected), `${paid.length} paid · cash ${formatInr(cashCollected)}`],
+    ["Cards sold", String(cc("ACTIVE")), `of ${allotted} allotted`],
+    ["Awaiting payment", String(cc("RESERVED")), "registered, not paid"],
+    ["Cards not sold", String(cc("UNCLAIMED")), cc("BLOCKED") ? `${cc("BLOCKED")} deactivated` : "in stock"],
+    ["Customers", String(custCount?.n ?? 0), "referred"],
+    ["Cash to approve", String(cashWaiting.length), cashWaiting.length ? "needs action" : "all clear"],
+    ["Conversion", allotted ? `${Math.round((cc("ACTIVE") / allotted) * 100)}%` : "—", "sold / allotted"],
   ];
 
   return (
@@ -60,7 +92,7 @@ export default async function ManagerPaymentsPage({
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
           {admin ? "Admin · all managers" : "Manager"}
         </p>
-        <h1 className="mt-1 font-display text-4xl text-hb-ink">{admin ? "All payments" : "Payments"}</h1>
+        <h1 className="mt-1 font-display text-4xl text-hb-ink">{admin ? "Managers dashboard" : "Dashboard"}</h1>
         <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
           When a customer pays you cash, tap <b>Approve cash</b> and read them the code. UPI
           payments confirm by themselves.
@@ -73,10 +105,11 @@ export default async function ManagerPaymentsPage({
       </header>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(([label, value]) => (
+        {stats.map(([label, value, sub]) => (
           <div key={label} className="rounded-2xl border border-hb-sand/80 bg-white p-4 shadow-soft">
             <p className="text-xs text-hb-leaf">{label}</p>
             <p className="mt-1 text-2xl font-semibold text-hb-ink">{value}</p>
+            {sub ? <p className="mt-0.5 text-[11px] text-hb-leaf">{sub}</p> : null}
           </div>
         ))}
       </div>

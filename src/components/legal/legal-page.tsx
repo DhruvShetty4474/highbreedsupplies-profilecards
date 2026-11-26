@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getDb } from "@/db";
 import { getSettings } from "@/lib/settings";
+import { SUPPORT_EMAIL } from "@/lib/utils";
 
 export type Business = { name: string; email: string; phone: string; address: string; gstin: string };
 
@@ -9,7 +10,7 @@ export async function getBusiness(): Promise<Business> {
   const s = await getSettings(getDb()).catch(() => null);
   return {
     name: s?.seller_name || "HIGHBREED SUPPLIES",
-    email: s?.seller_email || "highbreedsuppliesotp56@gmail.com",
+    email: s?.seller_email || SUPPORT_EMAIL,
     phone: s?.seller_phone || "",
     address: s?.seller_address || "",
     gstin: s?.seller_gstin || "",
@@ -41,6 +42,11 @@ export function LegalPage({
             {business.name}
             {business.address ? <><br />{business.address}</> : null}
             <br />Email: <a className="text-hb-action underline" href={`mailto:${business.email}`}>{business.email}</a>
+            {business.email !== SUPPORT_EMAIL ? (
+              <>
+                <br />Support: <a className="text-hb-action underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+              </>
+            ) : null}
             {business.phone ? <><br />Phone: {business.phone}</> : null}
             {business.gstin ? <><br />GSTIN: {business.gstin}</> : null}
           </p>

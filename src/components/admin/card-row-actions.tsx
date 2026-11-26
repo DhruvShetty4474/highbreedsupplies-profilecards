@@ -27,7 +27,7 @@ export function CardRowActions({
     const action = blocked ? "unblock" : "block";
     if (
       action === "block" &&
-      !window.confirm(`Block ${cardId}? Taps/scans will show a "card disabled" page.`)
+      !window.confirm(`Deactivate ${cardId}? Taps/scans will show a "card disabled" page.`)
     ) {
       return;
     }
@@ -88,7 +88,7 @@ export function CardRowActions({
         disabled={pending}
         className={blocked ? "text-hb-action" : "text-hb-danger"}
       >
-        {pending ? "…" : blocked ? "Unblock" : "Block"}
+        {pending ? "…" : blocked ? "Reactivate" : "Deactivate"}
       </button>
       {status !== "ACTIVE" && status !== "RESERVED" ? (
         <button type="button" onClick={remove} disabled={pending} className="text-hb-danger/80 underline-offset-2 hover:underline">

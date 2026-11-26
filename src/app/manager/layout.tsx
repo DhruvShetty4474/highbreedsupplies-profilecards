@@ -8,10 +8,16 @@ import { isAdminRole } from "@/lib/roles";
 const items: SidebarItem[] = [
   {
     href: "/manager",
-    label: "Payments",
+    label: "Dashboard",
     icon: "banknote",
     exact: true,
-    description: "Approve cash, track UPI, invoices",
+    description: "Sales, payments & invoices",
+  },
+  {
+    href: "/manager/cards",
+    label: "Card inventory",
+    icon: "creditCard",
+    description: "Your cards · search & activate",
   },
   {
     href: "/manager/customers",

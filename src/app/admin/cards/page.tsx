@@ -16,6 +16,13 @@ function toneFor(status: string) {
   return "warn" as const;
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  UNCLAIMED: "Not sold",
+  RESERVED: "Awaiting payment",
+  ACTIVE: "Active",
+  BLOCKED: "Deactivated",
+};
+
 const programmingLabel: Record<ProgrammingStatus, string> = {
   UNPROGRAMMED: "not written",
   PROGRAMMED: "NFC verified",
@@ -125,7 +132,7 @@ export default async function AdminCardsPage() {
                   {managerName.get(card.manager_id ?? "") ?? "none"}
                 </p>
               </div>
-              <Badge tone={toneFor(card.status)}>{card.status}</Badge>
+              <Badge tone={toneFor(card.status)}>{STATUS_LABEL[card.status] ?? card.status}</Badge>
               <div className="col-span-2 md:col-span-1">
                 <CardRowActions cardId={card.card_id} status={card.status} isSuperAdmin={me.role === "superadmin"} />
               </div>

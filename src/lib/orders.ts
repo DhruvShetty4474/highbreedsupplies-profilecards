@@ -311,6 +311,19 @@ export async function adminActivateCard(db: DB, cardId: string, adminId: string)
     const r = await claimCard(db, card.public_token, card.user_id);
     return r.ok ? { ok: true as const, orderId: null } : { ok: false as const, error: "Could not activate" };
   }
+  const order = await ensureCashOrder(db, { ...card, user_id: card.user_id }, s);
+  const paid = await markOrderPaid(db, order.id, { method: "CASH", approvedBy: adminId });
+  return paid ? { ok: true as const, orderId: order.id } : { ok: false as const, error: "Already paid" };
+}
+
+type CardRow = typeof schema.cards.$inferSelect;
+
+/** The card's open order (created from the customer's profile if needed), set to CASH. */
+async function ensureCashOrder(
+  db: DB,
+  card: CardRow & { user_id: string },
+  s: { card_price_inr: number; gst_rate_percent: number }
+) {
   const order = await openOrder(db, {
     userId: card.user_id,
     cardId: card.card_id,
@@ -318,23 +331,43 @@ export async function adminActivateCard(db: DB, cardId: string, adminId: string)
     amountPaise: Math.round(s.card_price_inr * 100),
     gstRateBp: Math.round(s.gst_rate_percent * 100),
   });
-  if (!order.customer_name) {
-    const p = await db
-      .select()
-      .from(schema.profiles)
-      .where(eq(schema.profiles.user_id, card.user_id))
-      .get();
-    await db
-      .update(schema.orders)
-      .set({
-        customer_name: p?.full_name || p?.username || "",
-        customer_email: p?.email || "",
-        customer_phone: p?.phone || "",
-        method: "CASH",
-        updated_at: new Date().toISOString(),
-      })
-      .where(eq(schema.orders.id, order.id));
-  }
-  const paid = await markOrderPaid(db, order.id, { method: "CASH", approvedBy: adminId });
-  return paid ? { ok: true as const, orderId: order.id } : { ok: false as const, error: "Already paid" };
+  const p = order.customer_name
+    ? null
+    : await db.select().from(schema.profiles).where(eq(schema.profiles.user_id, card.user_id)).get();
+  await db
+    .update(schema.orders)
+    .set({
+      method: "CASH",
+      updated_at: new Date().toISOString(),
+      ...(p
+        ? { customer_name: p.full_name || p.username, customer_email: p.email || "", customer_phone: p.phone || "" }
+        : {}),
+    })
+    .where(eq(schema.orders.id, order.id));
+  return order;
+}
+
+/**
+ * Manager (own cards) or admin (any card): "Activate" on an awaiting-payment
+ * card → one-time cash code the customer types on their payment page.
+ */
+export async function issueCardCashCode(
+  db: DB,
+  cardId: string,
+  actor: { user_id: string; role: string }
+): Promise<CashCodeResult | { ok: false; reason: "not_reserved" | "payments_off" }> {
+  const card = await db
+    .select()
+    .from(schema.cards)
+    .where(and(eq(schema.cards.card_id, cardId), isNull(schema.cards.deleted_at)))
+    .get();
+  if (!card) return { ok: false, reason: "not_found" };
+  const admin = actor.role === "admin" || actor.role === "superadmin";
+  if (!admin && card.manager_id !== actor.user_id) return { ok: false, reason: "forbidden" };
+  if (card.status !== "RESERVED" || !card.user_id) return { ok: false, reason: "not_reserved" };
+  const { getSettings } = await import("@/lib/settings");
+  const s = await getSettings(db);
+  if (!s.card_price_inr) return { ok: false, reason: "payments_off" };
+  const order = await ensureCashOrder(db, { ...card, user_id: card.user_id }, s);
+  return issueCashCode(db, order.id, actor);
 }

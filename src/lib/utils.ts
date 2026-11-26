@@ -42,3 +42,6 @@ export const RESERVED_USERNAMES = new Set([
   "account", "highbreed", "support", "_next", "go", "manager", "activate",
   "invoice", "pay", "terms", "privacy", "refund", "contact",
 ]);
+
+/** Public support address (emails, policy pages, help screens). */
+export const SUPPORT_EMAIL = "hifissupport@gmail.com";

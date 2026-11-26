@@ -4,6 +4,7 @@ import { getDb, schema } from "@/db";
 import { requireAdminPage } from "@/lib/auth";
 import { fetchManagers } from "@/lib/data";
 import { formatInr } from "@/lib/orders";
+import { AddManagerForm, RemoveManagerButton } from "@/components/admin/managers-manager";
 
 export const metadata = { title: "Managers" };
 export const dynamic = "force-dynamic";
@@ -61,6 +62,9 @@ export default async function AdminManagersPage() {
         Every manager&apos;s cards, customers and collections. Open a manager to see their payments or
         customers. You can approve cash and do everything a manager can.
       </p>
+      <div className="mt-5">
+        <AddManagerForm />
+      </div>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         <Link href="/manager" className="rounded-xl bg-hb-cta px-4 py-2 font-semibold text-hb-ink">
           All payments →
@@ -72,7 +76,7 @@ export default async function AdminManagersPage() {
 
       {managers.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-hb-sand bg-white p-6 text-sm text-hb-leaf">
-          No managers yet. Open a customer under <b>Customers</b> and press <b>Make manager</b>.
+          No managers yet. Press <b>+ Add manager</b> above.
         </p>
       ) : null}
 
@@ -114,6 +118,8 @@ export default async function AdminManagersPage() {
                       <>
                         {" · "}
                         <Link href={`/admin/customers/${m.id}`} className="text-hb-action">Profile</Link>
+                        {" · "}
+                        <RemoveManagerButton userId={m.id} name={m.name} />
                       </>
                     ) : null}
                   </td>

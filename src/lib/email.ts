@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/lib/utils";
 import { getConfig } from "@/config";
 
 export type Email = { to: string; subject: string; text: string; html?: string };
@@ -77,6 +78,7 @@ export function buildMime(from: string, email: Email) {
   const parts = [
     `From: ${from}`,
     `To: ${email.to}`,
+    `Reply-To: ${SUPPORT_EMAIL}`,
     `Subject: ${encodeHeader(email.subject)}`,
     "MIME-Version: 1.0",
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
@@ -117,6 +119,9 @@ async function sendViaGmail(email: Email) {
     console.error("Gmail send failed", res.status, await res.text().catch(() => ""));
     throw new Error("Email could not be sent");
   }
+  const sent = (await res.json().catch(() => ({}))) as { id?: string; labelIds?: string[] };
+  // Delivery trail without leaking codes: Gmail message id + recipient domain only.
+  console.info(`[email:gmail] sent id=${sent.id ?? "?"} labels=${(sent.labelIds ?? []).join("|")} to=*@${email.to.split("@")[1] ?? "?"}`);
 }
 
 async function sendViaResend(email: Email) {
@@ -199,7 +204,7 @@ function layout(opts: { preheader: string; heading: string; subheading?: string;
     </td></tr>
     <!-- Footer -->
     <tr><td align="center" style="padding:20px 16px 0;font-size:12px;line-height:1.7;color:${BRAND.muted};text-align:center;">
-      This is an automated message — please don't reply.<br>
+      Need help? Write to <a href="mailto:${SUPPORT_EMAIL}" style="color:${BRAND.forest};font-weight:700;text-decoration:none;">${SUPPORT_EMAIL}</a><br>
       <a href="https://${escapeHtml(site)}" style="color:${BRAND.forest};text-decoration:none;font-weight:700;">${escapeHtml(site)}</a>
       &nbsp;·&nbsp; © ${year} HIGHBREED SUPPLIES
     </td></tr>

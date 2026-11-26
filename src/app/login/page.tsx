@@ -105,6 +105,7 @@ export default async function LoginPage({
             <Link href="/privacy">Privacy policy</Link>
             <Link href="/terms">Terms &amp; conditions</Link>
             <Link href="/refund">Refund policy</Link>
+            <a href="mailto:hifissupport@gmail.com">Support: hifissupport@gmail.com</a>
           </nav>
         </div>
       </section>
