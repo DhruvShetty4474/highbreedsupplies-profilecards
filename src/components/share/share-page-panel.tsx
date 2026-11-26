@@ -204,17 +204,17 @@ export function SharePagePanel({
         <p className="mt-1 text-sm text-hb-leaf">@{username}</p>
       </header>
 
-      <section className="rounded-3xl border border-hb-sand/80 bg-white p-6 shadow-soft">
+      <section className="rounded-3xl border border-hb-sand/80 bg-white p-4 shadow-soft sm:p-6">
         <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
           <div className="shrink-0 rounded-2xl border border-hb-sand bg-hb-fog p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={qrSrc || undefined}
               alt={`QR for ${username}`}
-              className="h-44 w-44 rounded-xl bg-white sm:h-52 sm:w-52"
+              className="h-48 w-48 max-w-full rounded-xl bg-white sm:h-52 sm:w-52"
             />
           </div>
-          <div className="min-w-0 flex-1 space-y-4">
+          <div className="w-full min-w-0 flex-1 space-y-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
                 Page link
@@ -237,8 +237,8 @@ export function SharePagePanel({
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-2xl border border-hb-sand bg-hb-fog/40 px-4 py-3">
-              <div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-hb-sand bg-hb-fog/40 px-4 py-3">
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-hb-ink">Offline</p>
                 <p className="text-xs text-hb-leaf">
                   Show a lightweight offline-ready card when toggled
@@ -251,7 +251,7 @@ export function SharePagePanel({
                 disabled={pending}
                 onClick={toggleOffline}
                 className={cn(
-                  "relative h-8 w-14 rounded-full transition",
+                  "relative h-8 w-14 shrink-0 rounded-full transition",
                   offline ? "bg-hb-action" : "bg-hb-sand"
                 )}
               >
@@ -281,7 +281,7 @@ export function SharePagePanel({
           <h2 className="font-display text-xl text-hb-ink">Share options</h2>
           <QrCode className="h-4 w-4 text-hb-leaf" />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {OPTIONS.map((opt) => {
             const Icon = opt.icon;
             return (
@@ -289,7 +289,7 @@ export function SharePagePanel({
                 key={opt.id}
                 type="button"
                 onClick={() => runAction(opt.action)}
-                className="flex min-h-[108px] flex-col items-start justify-between rounded-2xl border border-hb-sand/80 bg-white p-4 text-left shadow-soft transition hover:border-hb-action/35 hover:shadow-lift"
+                className="flex min-h-[96px] min-w-0 flex-col items-start justify-between rounded-2xl border border-hb-sand/80 bg-white p-3 text-left sm:min-h-[108px] sm:p-4 shadow-soft transition hover:border-hb-action/35 hover:shadow-lift"
               >
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-hb-mist text-hb-forest">
                   <Icon className="h-5 w-5" />
@@ -313,7 +313,7 @@ export function SharePagePanel({
       </div>
 
       {toast ? (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-hb-ink px-4 py-2 text-sm text-white shadow-lift">
+        <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-full bg-hb-ink px-4 py-2 text-sm text-white shadow-lift">
           {toast}
         </div>
       ) : null}

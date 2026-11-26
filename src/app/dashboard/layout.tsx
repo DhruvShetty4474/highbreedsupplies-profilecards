@@ -67,7 +67,7 @@ export default async function DashboardLayout({
     <div className="min-h-dvh bg-hb-fog">
       <SaasSidebar
         title="Customer"
-        subtitle="Edit your digital card, claim NFC devices, and review visitor leads."
+        subtitle="Your digital card, visitors and contacts."
         items={items}
         footer={
           <div className="space-y-3">

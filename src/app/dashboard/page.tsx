@@ -1,5 +1,5 @@
 import { getSessionProfile } from "@/lib/auth";
-import { fetchCardsForUser, fetchLeadsForUser, fetchStats } from "@/lib/data";
+import { fetchLeadsForUser, fetchStats } from "@/lib/data";
 import {
   ArrowUpRight,
   CreditCard,
@@ -19,9 +19,8 @@ export default async function DashboardHomePage() {
   const profile = await getSessionProfile();
   if (!profile) redirect("/login");
 
-  const [leads, myCards, stats] = await Promise.all([
+  const [leads, stats] = await Promise.all([
     fetchLeadsForUser(profile.user_id),
-    fetchCardsForUser(profile.user_id),
     fetchStats(profile.user_id),
   ]);
 
@@ -35,10 +34,6 @@ export default async function DashboardHomePage() {
           <h1 className="mt-1 font-display text-4xl text-hb-ink">
             Welcome, {profile.full_name.split(" ")[0] || profile.username}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-hb-leaf">
-            Track profile reaches, shares, contact saves, and visitor leads.
-            Edit your digital card anytime from the profile workbench.
-          </p>
         </div>
         <Link
           href={`/${profile.username}`}
@@ -54,20 +49,7 @@ export default async function DashboardHomePage() {
         {[
           { label: "Profile visits", value: stats.reaches, icon: Eye, hint: "Card taps, scans and link opens" },
           { label: "Contacts saved", value: stats.contact_saves, icon: Download, hint: "People who saved you to their phone" },
-          { label: "Shared their details", value: leads.length, icon: Users, hint: "Visitors who sent you their info" },
           { label: "Profile shares", value: stats.shares, icon: Share2, hint: "Times your page was shared" },
-          {
-            label: "Save rate",
-            value: stats.reaches ? `${Math.round((stats.contact_saves / stats.reaches) * 100)}%` : "—",
-            icon: Download,
-            hint: "Visits that ended in a saved contact",
-          },
-          {
-            label: "Reply rate",
-            value: stats.reaches ? `${Math.round((leads.length / stats.reaches) * 100)}%` : "—",
-            icon: Users,
-            hint: "Visits that shared details back",
-          },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
@@ -90,24 +72,7 @@ export default async function DashboardHomePage() {
         })}
       </section>
 
-      <section className="mt-4 grid gap-4 sm:grid-cols-2">
-        <article className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
-            Active HighCards
-          </p>
-          <p className="mt-3 font-display text-4xl text-hb-ink">
-            {myCards.length}
-          </p>
-        </article>
-        <article className="rounded-2xl border border-hb-sand/80 bg-hb-cta p-5 text-white shadow-lift">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">
-            Public URL
-          </p>
-          <p className="mt-3 truncate text-lg font-semibold">
-            /{profile.username}
-          </p>
-        </article>
-      </section>
+
 
       <section className="mt-8 grid gap-4 lg:grid-cols-2">
         <article className="rounded-2xl border border-hb-sand/80 bg-white/90 p-6 shadow-soft">

@@ -94,7 +94,7 @@ export function AccountSecurity({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft">
+      <section className="rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft sm:p-6">
         <h2 className="text-sm font-semibold text-hb-ink">Sign-in email</h2>
         <p className="mt-1 text-sm text-hb-leaf">
           {email} ·{" "}
@@ -118,32 +118,39 @@ export function AccountSecurity({
         {verifyMsg ? <div className="mt-2"><Notice ok={verifyMsg.ok}>{verifyMsg.text}</Notice></div> : null}
       </section>
 
-      <section className="rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft">
+      <section className="rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft sm:p-6">
         <h2 className="text-sm font-semibold text-hb-ink">Change password</h2>
-        <form className="mt-3 grid gap-3" onSubmit={changePassword}>
+        <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={changePassword}>
+          <div className="sm:col-span-2">
           <Input name="current" type="password" label="Current password" autoComplete="current-password" required />
+          </div>
           <Input name="new" type="password" label="New password" minLength={8} pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}" title="8+ characters with a capital, a small letter, a number and a special character" maxLength={128} autoComplete="new-password" required />
           <Input name="confirm" type="password" label="Confirm new password" minLength={8} pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}" title="8+ characters with a capital, a small letter, a number and a special character" maxLength={128} autoComplete="new-password" required />
-          {pwMsg ? <Notice ok={pwMsg.ok}>{pwMsg.text}</Notice> : null}
-          <Button type="submit" disabled={busy === "pw"}>
-            {busy === "pw" ? "Saving…" : "Change password"}
-          </Button>
+          <p className="text-xs text-hb-leaf sm:col-span-2">8+ characters with a capital, a small letter, a number and a special character.</p>
+          {pwMsg ? <div className="sm:col-span-2"><Notice ok={pwMsg.ok}>{pwMsg.text}</Notice></div> : null}
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={busy === "pw"} className="w-full sm:w-auto">
+              {busy === "pw" ? "Saving…" : "Change password"}
+            </Button>
+          </div>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-hb-danger/30 bg-white p-6 shadow-soft">
+      <section className="rounded-2xl border border-hb-danger/30 bg-white p-5 shadow-soft sm:p-6">
         <h2 className="text-sm font-semibold text-hb-danger">Delete account</h2>
         <p className="mt-1 text-sm text-hb-leaf">
-          Permanently deletes your profile, leads and uploaded media. Your
-          HighCards are disabled until HIGHBREED re-issues them. This can&apos;t be undone.
+          Your profile is taken offline and you&apos;re signed out. Your HighCard is deactivated.
+          To restore your account, contact support.
         </p>
-        <form className="mt-3 grid gap-3" onSubmit={deleteAccount}>
+        <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={deleteAccount}>
           <Input name="password" type="password" label="Password" autoComplete="current-password" required />
           <Input name="confirm" label='Type "DELETE" to confirm' autoComplete="off" required />
-          {delMsg ? <Notice ok={false}>{delMsg}</Notice> : null}
-          <Button type="submit" variant="secondary" disabled={busy === "del"}>
-            {busy === "del" ? "Deleting…" : "Delete my account"}
-          </Button>
+          {delMsg ? <div className="sm:col-span-2"><Notice ok={false}>{delMsg}</Notice></div> : null}
+          <div className="sm:col-span-2">
+            <Button type="submit" variant="danger" disabled={busy === "del"} className="w-full sm:w-auto">
+              {busy === "del" ? "Deleting…" : "Delete my account"}
+            </Button>
+          </div>
         </form>
       </section>
     </div>
