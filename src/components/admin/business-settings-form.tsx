@@ -52,6 +52,16 @@ export function BusinessSettingsForm({ settings }: { settings: BusinessSettings 
         required
       />
       <Input
+        name="points_per_card"
+        type="number"
+        min={0}
+        step="1"
+        label="Manager points per card sold"
+        hint="Incentive points a manager earns for each card activated through them."
+        defaultValue={settings.points_per_card}
+        required
+      />
+      <Input
         name="gst_rate_percent"
         type="number"
         min={0}

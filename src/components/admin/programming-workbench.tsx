@@ -6,6 +6,18 @@ import type { Card } from "@/lib/types";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+const STATUS: Record<Card["status"], { label: string; cls: string }> = {
+  UNCLAIMED: { label: "Not active", cls: "bg-slate-200 text-slate-700" },
+  RESERVED: { label: "Awaiting payment", cls: "bg-orange-100 text-orange-800" },
+  ACTIVE: { label: "Active", cls: "bg-emerald-100 text-emerald-800" },
+  BLOCKED: { label: "Deactivated", cls: "bg-red-100 text-red-700" },
+};
+const WRITE: Record<Card["programming_status"], { label: string; dot: string }> = {
+  UNPROGRAMMED: { label: "Chip not written yet", dot: "bg-slate-300" },
+  PROGRAMMED: { label: "Chip written & verified", dot: "bg-emerald-500" },
+  FAILED: { label: "Chip verify failed: rewrite it", dot: "bg-red-500" },
+};
+
 export function ProgrammingWorkbench({
   cards,
   canVerify,
@@ -76,10 +88,15 @@ export function ProgrammingWorkbench({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+    <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
       <aside className="rounded-[28px] border border-white/70 bg-white/90 p-4 shadow-soft">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-hb-leaf">
           Select card
+        </p>
+        <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-hb-leaf">
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" />Chip verified</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-slate-300" />Not written</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-500" />Failed</span>
         </p>
         <div className="mt-3 max-h-[420px] space-y-1 overflow-y-auto">
           {cards.map((card) => (
@@ -87,19 +104,21 @@ export function ProgrammingWorkbench({
               key={card.card_id}
               type="button"
               onClick={() => setCardId(card.card_id)}
-              className={`flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm ${
+              className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left text-sm transition ${
                 card.card_id === cardId
-                  ? "bg-hb-action text-white"
-                  : "bg-hb-mist text-hb-forest"
+                  ? "border-hb-action bg-hb-action/10 text-hb-ink ring-1 ring-hb-action"
+                  : "border-transparent bg-hb-mist/60 text-hb-forest hover:bg-hb-mist"
               }`}
             >
-              <span>{card.card_id}</span>
-              <span className="text-[10px] opacity-80">
-                {card.programming_status === "PROGRAMMED"
-                  ? "OK"
-                  : card.programming_status === "FAILED"
-                    ? "FAIL"
-                    : "…"}
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  title={WRITE[card.programming_status].label}
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${WRITE[card.programming_status].dot}`}
+                />
+                <span className="font-mono font-semibold">{card.card_id}</span>
+              </span>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS[card.status].cls}`}>
+                {STATUS[card.status].label}
               </span>
             </button>
           ))}

@@ -1,32 +1,45 @@
 import { getSessionProfile } from "@/lib/auth";
-import { fetchLeadsForUser } from "@/lib/data";
+import { fetchLeadsForUser, fetchStats } from "@/lib/data";
 import { avatarHue, initials } from "@/lib/utils";
 import { format } from "date-fns";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "Leads" };
+export const metadata = { title: "Contacts" };
 
 export default async function DashboardContactsPage() {
   const profile = await getSessionProfile();
   if (!profile) redirect("/login");
-  const leads = await fetchLeadsForUser(profile.user_id);
+  const [leads, stats] = await Promise.all([
+    fetchLeadsForUser(profile.user_id),
+    fetchStats(profile.user_id),
+  ]);
 
   return (
     <div>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
-            CRM
+            Contacts
           </p>
-          <h1 className="mt-1 font-display text-4xl text-hb-ink">Leads</h1>
+          <h1 className="mt-1 font-display text-4xl text-hb-ink">Your contacts</h1>
           <p className="mt-2 text-sm text-hb-leaf">
-            Contacts captured from the public &quot;Share Your Info&quot; banner.
+            Who saved your contact, and the people who shared their details with you.
           </p>
         </div>
-        <p className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-hb-forest shadow-soft">
-          {leads.length} total
-        </p>
       </header>
+
+      <section className="mt-6 grid gap-4 sm:grid-cols-2">
+        <article className="rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">Saved your contact</p>
+          <p className="mt-2 font-display text-4xl text-hb-ink">{stats.contact_saves}</p>
+          <p className="mt-1 text-xs text-hb-leaf">Times your contact card was saved to a phone</p>
+        </article>
+        <article className="rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">Shared their details</p>
+          <p className="mt-2 font-display text-4xl text-hb-ink">{leads.length}</p>
+          <p className="mt-1 text-xs text-hb-leaf">Listed below: call, email or save them back</p>
+        </article>
+      </section>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-hb-sand/80 bg-white shadow-soft">
         <div className="hidden grid-cols-[1.2fr_1fr_1fr_140px] gap-4 border-b border-hb-sand bg-hb-fog/80 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-hb-leaf md:grid">

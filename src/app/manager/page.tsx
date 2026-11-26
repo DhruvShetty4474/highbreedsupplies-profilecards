@@ -3,7 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { getDb, schema } from "@/db";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { requireManagerPage } from "@/lib/auth";
-import { fetchOrdersForManager, formatInr } from "@/lib/orders";
+import { fetchOrdersForManager, formatInr, istMonthStart } from "@/lib/orders";
+import { getSettings } from "@/lib/settings";
 import { releaseExpiredReservations } from "@/lib/cards";
 import Link from "next/link";
 import { isAdminRole } from "@/lib/roles";
@@ -69,10 +70,9 @@ export default async function ManagerPaymentsPage({
   ]);
   const cc = (st: string) => cardCounts.find((r) => r.status === st)?.n ?? 0;
   const allotted = cardCounts.reduce((a, r) => a + r.n, 0);
-  const monthStart = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-  const monthPaid = paid.filter((r) => r.order.paid_at && new Date(r.order.paid_at) >= monthStart);
+  const monthStart = istMonthStart();
+  const monthPaid = paid.filter((r) => r.order.paid_at && r.order.paid_at >= monthStart);
+  const { points_per_card: ppc } = await getSettings(db);
   const monthTotal = monthPaid.reduce((a, r) => a + r.order.amount_paise, 0);
 
   const stats: [string, string, string?][] = [
@@ -80,9 +80,10 @@ export default async function ManagerPaymentsPage({
     ["Total sales", formatInr(collected), `${paid.length} paid · cash ${formatInr(cashCollected)}`],
     ["Cards sold", String(cc("ACTIVE")), `of ${allotted} allotted`],
     ["Awaiting payment", String(cc("RESERVED")), "registered, not paid"],
-    ["Cards not sold", String(cc("UNCLAIMED")), cc("BLOCKED") ? `${cc("BLOCKED")} deactivated` : "in stock"],
+    ["Cards not active", String(cc("UNCLAIMED")), cc("BLOCKED") ? `${cc("BLOCKED")} deactivated` : "in stock"],
     ["Customers", String(custCount?.n ?? 0), "referred"],
     ["Cash to approve", String(cashWaiting.length), cashWaiting.length ? "needs action" : "all clear"],
+    ["Incentive points", `${monthPaid.length * ppc}`, `this month · ${paid.length * ppc} total (${ppc}/card)`],
     ["Conversion", allotted ? `${Math.round((cc("ACTIVE") / allotted) * 100)}%` : "—", "sold / allotted"],
   ];
 
@@ -104,7 +105,7 @@ export default async function ManagerPaymentsPage({
         ) : null}
       </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {stats.map(([label, value, sub]) => (
           <div key={label} className="rounded-2xl border border-hb-sand/80 bg-white p-4 shadow-soft">
             <p className="text-xs text-hb-leaf">{label}</p>

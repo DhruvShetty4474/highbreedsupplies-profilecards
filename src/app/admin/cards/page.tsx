@@ -17,7 +17,7 @@ function toneFor(status: string) {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  UNCLAIMED: "Not sold",
+  UNCLAIMED: "Not active",
   RESERVED: "Awaiting payment",
   ACTIVE: "Active",
   BLOCKED: "Deactivated",

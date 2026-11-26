@@ -12,10 +12,11 @@ export type ManagerCard = {
   customer: string | null;
   manager: string | null;
   activated_at: string | null;
+  has_code: boolean;
 };
 
 export const CARD_STATUS: Record<ManagerCard["status"], { label: string; tone: "success" | "warn" | "danger" | "neutral" }> = {
-  UNCLAIMED: { label: "Not sold", tone: "neutral" },
+  UNCLAIMED: { label: "Not active", tone: "neutral" },
   RESERVED: { label: "Awaiting payment", tone: "warn" },
   ACTIVE: { label: "Active", tone: "success" },
   BLOCKED: { label: "Deactivated", tone: "danger" },
@@ -27,6 +28,7 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
   const [filter, setFilter] = useState<"all" | ManagerCard["status"]>("all");
   const [open, setOpen] = useState<ManagerCard | null>(null);
   const [code, setCode] = useState<{ code: string; expires: string } | null>(null);
+  const [actCode, setActCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -40,7 +42,23 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
   function show(c: ManagerCard) {
     setOpen(c);
     setCode(null);
+    setActCode(null);
     setError(null);
+  }
+
+  async function makeActivationCode() {
+    if (!open) return;
+    if (open.has_code && !actCode && !window.confirm("A code was already generated for this card. Make a new one? The old code stops working.")) return;
+    setPending(true);
+    setError(null);
+    const res = await fetch(`/api/manager/cards/${open.card_id}/activation-code`, { method: "POST" });
+    const j = await res.json().catch(() => ({}));
+    setPending(false);
+    if (!res.ok) {
+      setError(j.error || "Could not generate a code");
+      return;
+    }
+    setActCode(j.code);
   }
 
   async function activate() {
@@ -151,13 +169,39 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
                 </>
               )
             ) : (
+              open.status === "UNCLAIMED" ? (
+                actCode ? (
+                  <div className="rounded-2xl bg-hb-mist px-4 py-5 text-center">
+                    <p className="text-xs uppercase tracking-[0.14em] text-hb-leaf">Activation code for {open.card_id}</p>
+                    <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-hb-deep">{actCode}</p>
+                    <p className="mt-2 text-xs text-hb-leaf">
+                      Give it to the customer. They tap the card, register, and enter this code: the card
+                      becomes <b>Active</b> immediately and the sale is credited to you. Works only for this
+                      card, one time. Wrong card? Generate again: the old code stops working.
+                    </p>
+                    <button type="button" onClick={makeActivationCode} disabled={pending} className="mt-3 text-xs font-semibold text-hb-action">
+                      {pending ? "…" : "Generate a new code"}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p>
+                      This card isn&apos;t active yet. After the customer pays you, generate an activation
+                      code and give it to them.
+                      {open.has_code ? " (A code was already generated: making a new one replaces it.)" : ""}
+                    </p>
+                    <Button type="button" onClick={makeActivationCode} disabled={pending} className="w-full">
+                      {pending ? "Generating…" : "Generate activation code"}
+                    </Button>
+                  </>
+                )
+              ) : (
               <p className="rounded-xl bg-hb-mist/70 px-4 py-3 text-xs">
-                {open.status === "UNCLAIMED"
-                  ? "Not sold yet. When a customer taps the card and registers it, you can activate it here."
-                  : open.status === "ACTIVE"
+                {open.status === "ACTIVE"
                     ? "This card is active and live."
                     : "This card has been deactivated by the admin."}
               </p>
+              )
             )}
             {error ? (
               <p className="text-hb-danger" role="alert">

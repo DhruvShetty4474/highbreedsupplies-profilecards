@@ -10,6 +10,7 @@ const bodySchema = z.object({
   card_price_inr: z.coerce.number().min(0).max(100_000),
   gst_rate_percent: z.coerce.number().min(0).max(28),
   free_trial_days: z.coerce.number().int().min(0).max(365).optional(),
+  points_per_card: z.coerce.number().int().min(0).max(100000).optional(),
   seller_name: z.string().trim().min(2).max(120),
   seller_gstin: z
     .string()

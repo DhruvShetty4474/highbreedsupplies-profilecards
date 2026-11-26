@@ -50,12 +50,24 @@ export default async function DashboardHomePage() {
         </Link>
       </header>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[
-          { label: "Reaches", value: stats.reaches, icon: Eye },
-          { label: "Shares", value: stats.shares, icon: Share2 },
-          { label: "Contact saves", value: stats.contact_saves, icon: Download },
-          { label: "Leads captured", value: leads.length, icon: Users },
+          { label: "Profile visits", value: stats.reaches, icon: Eye, hint: "Card taps, scans and link opens" },
+          { label: "Contacts saved", value: stats.contact_saves, icon: Download, hint: "People who saved you to their phone" },
+          { label: "Shared their details", value: leads.length, icon: Users, hint: "Visitors who sent you their info" },
+          { label: "Profile shares", value: stats.shares, icon: Share2, hint: "Times your page was shared" },
+          {
+            label: "Save rate",
+            value: stats.reaches ? `${Math.round((stats.contact_saves / stats.reaches) * 100)}%` : "—",
+            icon: Download,
+            hint: "Visits that ended in a saved contact",
+          },
+          {
+            label: "Reply rate",
+            value: stats.reaches ? `${Math.round((leads.length / stats.reaches) * 100)}%` : "—",
+            icon: Users,
+            hint: "Visits that shared details back",
+          },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
@@ -72,6 +84,7 @@ export default async function DashboardHomePage() {
               <p className="mt-3 font-display text-4xl text-hb-ink">
                 {stat.value}
               </p>
+              <p className="mt-1 text-xs text-hb-leaf">{stat.hint}</p>
             </article>
           );
         })}

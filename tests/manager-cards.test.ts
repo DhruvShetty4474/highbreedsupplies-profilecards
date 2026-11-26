@@ -51,3 +51,40 @@ describe("managers tab + manager card activation", () => {
     expect((await db.select().from(schema.cards).where(eq(schema.cards.card_id, cards[0].card_id)).get())?.status).toBe("ACTIVE");
   });
 });
+
+describe("manager activation code (card not active yet)", () => {
+  it("code activates only its card, once; regenerating replaces it; sale credited to manager", async () => {
+    const { POST: genRoute } = await import("@/app/api/manager/cards/[card_id]/activation-code/route");
+    const { POST: codeEntry } = await import("@/app/api/activate/[token]/code/route");
+    await signedInAdmin();
+    await login("boss@example.com");
+    await settingsRoute(req("/api/admin/settings", { body: {
+      card_price_inr: 500, gst_rate_percent: 18, free_trial_days: 7, points_per_card: 10, seller_name: "HIGHBREED SUPPLIES",
+      seller_gstin: "", seller_address: "", seller_phone: "", seller_email: "", hsn_code: "852352", terms_text: "Test terms for the card.",
+    } }));
+    await managersRoute(req("/api/admin/managers", { body: { full_name: "Mgr Two", email: "mgr2@example.com", password: "Manager@123" } }));
+    const mgrId = await userIdFor(db, "mgr2@example.com");
+    const { cards } = await createBatch(db, { quantity: 2, label: "MC", createdBy: null, baseUrl: "https://highfis.com", managerId: mgrId });
+    const [a, b] = cards;
+
+    await login("mgr2@example.com", "Manager@123");
+    const gen = async (id: string) => (await (await genRoute(req(`/api/manager/cards/${id}/activation-code`, { body: {} }), params({ card_id: id }))).json()).code as string;
+    const oldCode = await gen(a.card_id);
+    const code = await gen(a.card_id); // regenerated: old one dead
+    expect(code).not.toBe(oldCode);
+
+    await registerUser({ email: "walkin@example.com", username: "walk_in" });
+    const enter = (token: string, c: string) => codeEntry(req(`/api/activate/${token}/code`, { body: { code: c } }), params({ token }));
+    expect((await enter(b.public_token, code)).status).toBe(400); // wrong card: no effect
+    expect((await db.select().from(schema.cards).where(eq(schema.cards.card_id, b.card_id)).get())?.status).toBe("UNCLAIMED");
+    expect((await enter(a.public_token, oldCode)).status).toBe(400); // replaced code
+    const ok = await enter(a.public_token, code);
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).activated).toBe(true);
+    expect((await db.select().from(schema.cards).where(eq(schema.cards.card_id, a.card_id)).get())?.status).toBe("ACTIVE");
+    const order = await db.select().from(schema.orders).where(eq(schema.orders.card_id, a.card_id)).get();
+    expect(order?.status).toBe("PAID");
+    expect(order?.manager_id).toBe(mgrId);
+    expect(order?.cash_approved_by).toBe(mgrId);
+  });
+});

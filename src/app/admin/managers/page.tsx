@@ -1,4 +1,6 @@
-import { and, count, eq, isNull, sql, sum } from "drizzle-orm";
+import { and, count, eq, gte, isNull, sql, sum } from "drizzle-orm";
+import { getSettings } from "@/lib/settings";
+import { istMonthStart } from "@/lib/orders";
 import Link from "next/link";
 import { getDb, schema } from "@/db";
 import { requireAdminPage } from "@/lib/auth";
@@ -13,7 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminManagersPage() {
   await requireAdminPage();
   const db = getDb();
-  const [managers, cardRows, custRows, paidRows, cashRows] = await Promise.all([
+  const monthStart = istMonthStart();
+  const [managers, cardRows, custRows, paidRows, cashRows, monthRows, settings] = await Promise.all([
     fetchManagers(),
     db
       .select({ id: schema.cards.manager_id, n: count() })
@@ -40,6 +43,12 @@ export default async function AdminManagersPage() {
       .from(schema.orders)
       .where(and(eq(schema.orders.status, "PENDING"), eq(schema.orders.method, "CASH")))
       .groupBy(schema.orders.manager_id),
+    db
+      .select({ id: schema.orders.manager_id, n: count() })
+      .from(schema.orders)
+      .where(and(eq(schema.orders.status, "PAID"), gte(schema.orders.paid_at, monthStart)))
+      .groupBy(schema.orders.manager_id),
+    getSettings(db),
   ]);
 
   const key = (id: string | null) => id ?? "none";
@@ -48,6 +57,8 @@ export default async function AdminManagersPage() {
   const custs = by(custRows);
   const paid = by(paidRows);
   const cash = by(cashRows);
+  const month = by(monthRows);
+  const ppc = settings.points_per_card;
 
   const list = [
     ...managers.map((m) => ({ id: m.user_id, name: m.full_name || m.username, username: m.username })),
@@ -60,7 +71,8 @@ export default async function AdminManagersPage() {
       <h1 className="mt-1 font-display text-4xl text-hb-ink">Managers</h1>
       <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
         Every manager&apos;s cards, customers and collections. Open a manager to see their payments or
-        customers. You can approve cash and do everything a manager can.
+        customers. You can approve cash and do everything a manager can. Incentive points = cards sold ×
+        {" "}points per card (set in Settings).
       </p>
       <div className="mt-5">
         <AddManagerForm />
@@ -91,6 +103,8 @@ export default async function AdminManagersPage() {
               <th className="py-2 text-right">Collected</th>
               <th className="py-2 text-right">Cash</th>
               <th className="py-2 text-right">Cash to approve</th>
+              <th className="py-2 text-right">Sold this month</th>
+              <th className="py-2 text-right">Points (month / total)</th>
               <th className="py-2" />
             </tr>
           </thead>
@@ -110,6 +124,10 @@ export default async function AdminManagersPage() {
                   <td className="py-3 text-right">{formatInr(Number(p?.total ?? 0))}</td>
                   <td className="py-3 text-right">{formatInr(Number(p?.cash ?? 0))}</td>
                   <td className={`py-3 text-right ${waiting ? "font-semibold text-hb-danger" : ""}`}>{waiting}</td>
+                  <td className="py-3 text-right">{month.get(m.id)?.n ?? 0}</td>
+                  <td className="py-3 text-right font-semibold text-hb-ink">
+                    {m.id === "none" ? "—" : `${(month.get(m.id)?.n ?? 0) * ppc} / ${(p?.n ?? 0) * ppc}`}
+                  </td>
                   <td className="py-3 text-right text-xs font-semibold">
                     <Link href={`/manager?m=${m.id}`} className="text-hb-action">Payments</Link>
                     {" · "}

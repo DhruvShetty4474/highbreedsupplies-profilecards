@@ -33,6 +33,7 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
         card_id: schema.cards.card_id,
         status: schema.cards.status,
         activated_at: schema.cards.activated_at,
+        code_hash: schema.cards.manager_code_hash,
         customer: schema.profiles.full_name,
         customer_username: schema.profiles.username,
         manager: mgr.full_name,
@@ -52,6 +53,7 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
     activated_at: r.activated_at,
     customer: r.customer || (r.customer_username ? `@${r.customer_username}` : null),
     manager: r.manager,
+    has_code: Boolean(r.code_hash),
   }));
 
   return (
@@ -62,8 +64,7 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
       <h1 className="mt-1 font-display text-4xl text-hb-ink">Card inventory</h1>
       <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
         {admin ? "Every card and its manager." : "The cards the admin allotted to you."} Search by card
-        number, tap a card, and press <b>Activate</b> once the customer has paid to get their one-time
-        code.
+        number, tap a card, and generate a one-time activation code once the customer has paid you.
       </p>
       {admin ? (
         <div className="mt-4">

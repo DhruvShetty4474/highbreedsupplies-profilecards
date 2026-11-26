@@ -22,6 +22,8 @@ export type BusinessSettings = {
   terms_text: string;
   /** Days a user who registered without a card can use the site for free. */
   free_trial_days: number;
+  /** Incentive points a manager earns per card sold (activated). */
+  points_per_card: number;
 };
 
 export const DEFAULT_SETTINGS: BusinessSettings = {
@@ -37,10 +39,11 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
     "Payment is for one HIGHBREED NFC HighCard and its digital profile. " +
     "Cards are non-refundable once activated. Replacement cards are charged separately.",
   free_trial_days: 7,
+  points_per_card: 10,
 };
 
 const KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof BusinessSettings)[];
-const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days"]);
+const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days", "points_per_card"]);
 
 export async function getSettings(db: DB): Promise<BusinessSettings> {
   const rows = await db

@@ -204,6 +204,10 @@ export const cards = sqliteTable(
     programmed_at: text("programmed_at"),
     activated_at: text("activated_at"),
     blocked_at: text("blocked_at"),
+    /** One-time activation code a manager generated (hashed); using it activates the card. */
+    manager_code_hash: text("manager_code_hash"),
+    manager_code_by: text("manager_code_by"),
+    manager_code_at: text("manager_code_at"),
     /** Soft delete: hidden from inventory, never resolves, data kept. */
     deleted_at: text("deleted_at"),
     /** Factory NFC write state — independent of activation `status`. */
