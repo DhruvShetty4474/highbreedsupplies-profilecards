@@ -17,9 +17,11 @@ export default async function AdminSettingsPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="font-display text-4xl text-hb-ink">Admin settings</h1>
-      <p className="mt-2 text-sm text-hb-leaf">
-        Session and provisioning preferences for the HIGHBREED console.
-      </p>
+      {profile.role === "superadmin" ? (
+        <p className="mt-2 text-sm text-hb-leaf">
+          Session and provisioning preferences for the HIGHBREED console.
+        </p>
+      ) : null}
       <section className="mt-8 rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft">
         <h2 className="font-display text-2xl text-hb-ink">Pricing &amp; invoices</h2>
         <p className="mt-1 mb-5 text-sm text-hb-leaf">

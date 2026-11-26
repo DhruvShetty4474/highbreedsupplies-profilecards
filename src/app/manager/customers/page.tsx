@@ -82,11 +82,13 @@ export default async function ManagerCustomersPage({
         <h1 className="mt-1 font-display text-4xl text-hb-ink">
           {admin ? "All customers" : "My customers"}
         </h1>
-        <p className="mt-2 text-sm text-hb-leaf">
-          {admin
-            ? "Every customer, which manager referred them, and whether they've paid."
-            : "Customers who registered a card from your batches."}
-        </p>
+        {me.role === "superadmin" ? (
+          <p className="mt-2 text-sm text-hb-leaf">
+            {admin
+              ? "Every customer, which manager referred them, and whether they've paid."
+              : "Customers who registered a card from your batches."}
+          </p>
+        ) : null}
         {admin ? (
           <div className="mt-4">
             <ManagerFilter managers={managers} value={m} />

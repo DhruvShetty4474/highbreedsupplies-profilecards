@@ -94,10 +94,12 @@ export default async function ManagerPaymentsPage({
           {admin ? "Admin · all managers" : "Manager"}
         </p>
         <h1 className="mt-1 font-display text-4xl text-hb-ink">{admin ? "Managers dashboard" : "Dashboard"}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
-          When a customer pays you cash, tap <b>Approve cash</b> and read them the code. UPI
-          payments confirm by themselves.
-        </p>
+        {me.role === "superadmin" ? (
+          <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
+            When a customer pays you cash, tap <b>Approve cash</b> and read them the code. UPI
+            payments confirm by themselves.
+          </p>
+        ) : null}
         {admin ? (
           <div className="mt-4">
             <ManagerFilter managers={managers} value={m} />

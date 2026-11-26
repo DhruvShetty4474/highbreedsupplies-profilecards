@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 /** Admin overview: every manager's cards, customers and money at a glance. */
 export default async function AdminManagersPage() {
-  await requireAdminPage();
+  const me = await requireAdminPage();
   const db = getDb();
   const monthStart = istMonthStart();
   const [managers, cardRows, custRows, paidRows, cashRows, monthRows, settings] = await Promise.all([
@@ -67,17 +67,17 @@ export default async function AdminManagersPage() {
 
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>
-      <h1 className="mt-1 font-display text-4xl text-hb-ink">Managers</h1>
-      <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
-        Every manager&apos;s cards, customers and collections. Open a manager to see their payments or
-        customers. You can approve cash and do everything a manager can. Incentive points = cards sold ×
-        {" "}points per card (set in Settings).
-      </p>
-      <div className="mt-5">
-        <AddManagerForm />
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>
+          <h1 className="mt-1 font-display text-4xl text-hb-ink">Managers</h1>
+          {me.role === "superadmin" ? (
+            <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
+              Points = cards sold × points per card (Settings).
+            </p>
+          ) : null}
+        </div>
+      <div className="flex flex-wrap gap-2 text-sm">
         <Link href="/manager" className="rounded-xl bg-hb-cta px-4 py-2 font-semibold text-hb-ink">
           All payments →
         </Link>
@@ -85,14 +85,21 @@ export default async function AdminManagersPage() {
           All customers →
         </Link>
       </div>
+      </header>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">Create manager</h2>
+        <AddManagerForm />
+      </section>
 
       {managers.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-hb-sand bg-white p-6 text-sm text-hb-leaf">
-          No managers yet. Press <b>+ Add manager</b> above.
+          No managers yet.
         </p>
       ) : null}
 
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft">
+      <h2 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">All managers</h2>
+      <div className="overflow-x-auto rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-xs uppercase tracking-[0.1em] text-hb-leaf">
             <tr>

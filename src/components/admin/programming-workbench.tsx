@@ -12,11 +12,6 @@ const STATUS: Record<Card["status"], { label: string; cls: string }> = {
   ACTIVE: { label: "Active", cls: "bg-emerald-100 text-emerald-800" },
   BLOCKED: { label: "Deactivated", cls: "bg-red-100 text-red-700" },
 };
-const WRITE: Record<Card["programming_status"], { label: string; dot: string }> = {
-  UNPROGRAMMED: { label: "Chip not written yet", dot: "bg-slate-300" },
-  PROGRAMMED: { label: "Chip written & verified", dot: "bg-emerald-500" },
-  FAILED: { label: "Chip verify failed: rewrite it", dot: "bg-red-500" },
-};
 
 export function ProgrammingWorkbench({
   cards,
@@ -93,11 +88,6 @@ export function ProgrammingWorkbench({
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-hb-leaf">
           Select card
         </p>
-        <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-hb-leaf">
-          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" />Chip verified</span>
-          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-slate-300" />Not written</span>
-          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-500" />Failed</span>
-        </p>
         <div className="mt-3 max-h-[420px] space-y-1 overflow-y-auto">
           {cards.map((card) => (
             <button
@@ -110,13 +100,7 @@ export function ProgrammingWorkbench({
                   : "border-transparent bg-hb-mist/60 text-hb-forest hover:bg-hb-mist"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-2">
-                <span
-                  title={WRITE[card.programming_status].label}
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${WRITE[card.programming_status].dot}`}
-                />
-                <span className="font-mono font-semibold">{card.card_id}</span>
-              </span>
+              <span className="font-mono font-semibold">{card.card_id}</span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS[card.status].cls}`}>
                 {STATUS[card.status].label}
               </span>

@@ -10,7 +10,6 @@ const PATTERN = "(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}";
 /** Admin → Managers: add a manager (promote a customer or create an account). */
 export function AddManagerForm() {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -41,26 +40,16 @@ export function AddManagerForm() {
     router.refresh();
   }
 
-  if (!open) {
-    return (
-      <Button type="button" onClick={() => setOpen(true)}>
-        + Add manager
-      </Button>
-    );
-  }
   return (
     <form onSubmit={submit} className="grid gap-3 rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft sm:grid-cols-2">
-      <p className="text-sm text-hb-leaf sm:col-span-2">
-        If the email already belongs to a customer, they become a manager (no password needed).
-        Otherwise a new manager account is created with this password.
-      </p>
       <Input name="full_name" label="Full name" required />
       <Input name="email" type="email" label="Email" required />
       <Input name="phone" type="tel" label="Phone (optional)" />
       <Input
         name="password"
         type="password"
-        label="Password (new accounts only)"
+        label="Password"
+        hint="Only for a new account. Existing customers are promoted."
         autoComplete="new-password"
         pattern={PATTERN}
         title="8+ characters with a capital, a small letter, a number and a special character"
@@ -73,9 +62,6 @@ export function AddManagerForm() {
       <div className="flex gap-3 sm:col-span-2">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Add manager"}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-          Cancel
         </Button>
       </div>
     </form>

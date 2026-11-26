@@ -62,10 +62,12 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
         {admin ? "Admin · all managers" : "Manager"}
       </p>
       <h1 className="mt-1 font-display text-4xl text-hb-ink">Card inventory</h1>
-      <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
-        {admin ? "Every card and its manager." : "The cards the admin allotted to you."} Search by card
-        number, tap a card, and generate a one-time activation code once the customer has paid you.
-      </p>
+      {me.role === "superadmin" ? (
+        <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
+          {admin ? "Every card and its manager." : "The cards the admin allotted to you."} Search by card
+          number, tap a card, and generate a one-time activation code once the customer has paid you.
+        </p>
+      ) : null}
       {admin ? (
         <div className="mt-4">
           <ManagerFilter managers={managers} value={m} />

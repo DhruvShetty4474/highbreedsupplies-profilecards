@@ -15,10 +15,12 @@ export default async function AdminProgrammingPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl text-hb-ink">NFC programming</h1>
-          <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
-            Write each card&apos;s link onto its NFC chip, then verify it. Cards
-            stay unclaimed until a customer activates and pays.
-          </p>
+          {me.role === "superadmin" ? (
+            <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
+              Write each card&apos;s link onto its NFC chip, then verify it. Cards
+              stay unclaimed until a customer activates and pays.
+            </p>
+          ) : null}
         </div>
         <ProgrammingHelp />
       </div>

@@ -44,12 +44,14 @@ export default async function AdminCardsPage() {
   return (
     <main>
       <h1 className="font-display text-4xl text-hb-ink">Card inventory</h1>
-      <p className="mt-2 text-sm text-hb-leaf">
-        Generate unprogrammed batches for physical printing and factory NFC
-        write jobs. Print each card&apos;s activation code (shown next to the
-        card ID, and in the CSV) inside its packaging, not on the card itself.
-        Unpaid reservations are released automatically after 7 days.
-      </p>
+      {me.role === "superadmin" ? (
+        <p className="mt-2 text-sm text-hb-leaf">
+          Generate unprogrammed batches for physical printing and factory NFC
+          write jobs. Print each card&apos;s activation code (shown next to the
+          card ID, and in the CSV) inside its packaging, not on the card itself.
+          Unpaid reservations are released automatically after 7 days.
+        </p>
+      ) : null}
 
       <div className="mt-6">
         <BatchGenerator managers={managers} />

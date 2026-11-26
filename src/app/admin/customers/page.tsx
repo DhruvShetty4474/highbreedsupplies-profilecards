@@ -6,7 +6,7 @@ import Link from "next/link";
 export const metadata = { title: "Customers" };
 
 export default async function AdminCustomersPage() {
-  await requireAdminPage();
+  const me = await requireAdminPage();
   const customers = await Promise.all(
     (await fetchClientProfiles()).map(async (p) => ({
       user_id: p.user_id,
@@ -23,14 +23,16 @@ export default async function AdminCustomersPage() {
           Accounts
         </p>
         <h1 className="mt-1 font-display text-4xl text-hb-ink">Customers</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-hb-leaf">
-          Create login IDs here, or customers can self-register at{" "}
-          <Link href="/register" className="font-semibold text-hb-action">
-            /register
-          </Link>
-          . Self-registered users appear in this list so you can edit and share
-          their pages.
-        </p>
+        {me.role === "superadmin" ? (
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-hb-leaf">
+            Create login IDs here, or customers can self-register at{" "}
+            <Link href="/register" className="font-semibold text-hb-action">
+              /register
+            </Link>
+            . Self-registered users appear in this list so you can edit and share
+            their pages.
+          </p>
+        ) : null}
       </header>
 
       <section className="mb-10">
