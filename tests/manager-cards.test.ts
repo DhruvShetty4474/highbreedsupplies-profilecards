@@ -53,7 +53,7 @@ describe("managers tab + manager card activation", () => {
 });
 
 describe("manager activation code (card not active yet)", () => {
-  it("code activates only its card, once; regenerating replaces it; sale credited to manager", async () => {
+  it("works like the printed code, only for its card; regenerating replaces it", async () => {
     const { POST: genRoute } = await import("@/app/api/manager/cards/[card_id]/activation-code/route");
     const { POST: codeEntry } = await import("@/app/api/activate/[token]/code/route");
     await signedInAdmin();
@@ -78,13 +78,10 @@ describe("manager activation code (card not active yet)", () => {
     expect((await enter(b.public_token, code)).status).toBe(400); // wrong card: no effect
     expect((await db.select().from(schema.cards).where(eq(schema.cards.card_id, b.card_id)).get())?.status).toBe("UNCLAIMED");
     expect((await enter(a.public_token, oldCode)).status).toBe(400); // replaced code
+    // Same as the printed code: card is reserved, then the normal payment flow.
     const ok = await enter(a.public_token, code);
     expect(ok.status).toBe(200);
-    expect((await ok.json()).activated).toBe(true);
-    expect((await db.select().from(schema.cards).where(eq(schema.cards.card_id, a.card_id)).get())?.status).toBe("ACTIVE");
-    const order = await db.select().from(schema.orders).where(eq(schema.orders.card_id, a.card_id)).get();
-    expect(order?.status).toBe("PAID");
-    expect(order?.manager_id).toBe(mgrId);
-    expect(order?.cash_approved_by).toBe(mgrId);
+    expect((await db.select().from(schema.cards).where(eq(schema.cards.card_id, a.card_id)).get())?.status).toBe("RESERVED");
+    expect((await enter(a.public_token, a.activation_code!)).status).toBe(400); // printed code replaced
   });
 });

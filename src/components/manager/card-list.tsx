@@ -48,7 +48,7 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
 
   async function makeActivationCode() {
     if (!open) return;
-    if (open.has_code && !actCode && !window.confirm("A code was already generated for this card. Make a new one? The old code stops working.")) return;
+    if (!actCode && !window.confirm("Generate a new activation code for this card? The printed code (or any earlier one) stops working.")) return;
     setPending(true);
     setError(null);
     const res = await fetch(`/api/manager/cards/${open.card_id}/activation-code`, { method: "POST" });
@@ -175,9 +175,9 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
                     <p className="text-xs uppercase tracking-[0.14em] text-hb-leaf">Activation code for {open.card_id}</p>
                     <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-hb-deep">{actCode}</p>
                     <p className="mt-2 text-xs text-hb-leaf">
-                      Give it to the customer. They tap the card, register, and enter this code: the card
-                      becomes <b>Active</b> immediately and the sale is credited to you. Works only for this
-                      card, one time. Wrong card? Generate again: the old code stops working.
+                      Give it to the customer instead of the printed code. They tap the card, register,
+                      enter this code and pay, as usual. Works only for this card. Wrong card? Generate
+                      again: the previous code stops working and nothing is wasted.
                     </p>
                     <button type="button" onClick={makeActivationCode} disabled={pending} className="mt-3 text-xs font-semibold text-hb-action">
                       {pending ? "…" : "Generate a new code"}
@@ -186,9 +186,9 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
                 ) : (
                   <>
                     <p>
-                      This card isn&apos;t active yet. After the customer pays you, generate an activation
-                      code and give it to them.
-                      {open.has_code ? " (A code was already generated: making a new one replaces it.)" : ""}
+                      Don&apos;t want to use the printed code? Generate a new activation code here and give
+                      it to the customer. It replaces the printed one.
+                      {open.has_code ? " (A code was already generated: a new one replaces it.)" : ""}
                     </p>
                     <Button type="button" onClick={makeActivationCode} disabled={pending} className="w-full">
                       {pending ? "Generating…" : "Generate activation code"}

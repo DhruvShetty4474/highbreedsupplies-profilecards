@@ -7,7 +7,7 @@ import { generateManagerCode } from "@/lib/orders";
 const ERRORS: Record<string, [number, string]> = {
   not_found: [404, "Card not found"],
   forbidden: [403, "This card isn't assigned to you"],
-  not_available: [409, "This card is already active or deactivated"],
+  not_available: [409, "This card is already registered, active or deactivated"],
 };
 
 /** Manager / admin: one-time activation code for a card that isn't active yet (replaces any older one). */

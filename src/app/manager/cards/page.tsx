@@ -33,7 +33,7 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
         card_id: schema.cards.card_id,
         status: schema.cards.status,
         activated_at: schema.cards.activated_at,
-        code_hash: schema.cards.manager_code_hash,
+        code_at: schema.cards.manager_code_at,
         customer: schema.profiles.full_name,
         customer_username: schema.profiles.username,
         manager: mgr.full_name,
@@ -53,7 +53,7 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
     activated_at: r.activated_at,
     customer: r.customer || (r.customer_username ? `@${r.customer_username}` : null),
     manager: r.manager,
-    has_code: Boolean(r.code_hash),
+    has_code: Boolean(r.code_at),
   }));
 
   return (

@@ -373,12 +373,10 @@ export async function issueCardCashCode(
 }
 
 // ---------------------------------------------------------------------------
-// Manager activation codes: for a card that isn't active yet, the manager
-// (after collecting payment) generates a one-time code. When the customer
-// registers the card and enters it, the card goes straight to ACTIVE, a paid
-// invoice is issued and the sale is credited to that manager (incentives).
-// Codes are bound to one card, so a code made for the wrong card simply
-// doesn't work elsewhere; generating again replaces the old code.
+// Manager activation codes: for a card that isn't active yet the manager can
+// issue a new activation code instead of the printed one. It works exactly
+// like the printed code (register → enter code → pay → ACTIVE); generating
+// again replaces it, so a code made for the wrong card wastes nothing.
 // ---------------------------------------------------------------------------
 
 export async function generateManagerCode(
@@ -394,70 +392,18 @@ export async function generateManagerCode(
   if (!card) return { ok: false, reason: "not_found" };
   const admin = actor.role === "admin" || actor.role === "superadmin";
   if (!admin && card.manager_id !== actor.user_id) return { ok: false, reason: "forbidden" };
-  if (card.status !== "UNCLAIMED" && card.status !== "RESERVED") return { ok: false, reason: "not_available" };
+  if (card.status !== "UNCLAIMED") return { ok: false, reason: "not_available" };
   const { generateActivationCode } = await import("@/lib/cards");
   const code = generateActivationCode();
   const now = new Date().toISOString();
   await db
     .update(schema.cards)
-    .set({
-      manager_code_hash: await hashCode(card.card_id, code),
-      manager_code_by: actor.user_id,
-      manager_code_at: now,
-      updated_at: now,
-    })
+    // Same as the printed code: it becomes the card's activation code (the old one stops working).
+    .set({ activation_code: code, manager_code_by: actor.user_id, manager_code_at: now, updated_at: now })
     .where(eq(schema.cards.card_id, card.card_id));
   return { ok: true, code };
 }
 
-/**
- * Customer typed a code on /activate/<token>. If it is this card's manager
- * code: reserve + mark paid (cash, approved by the manager) → ACTIVE.
- * Returns null when the code is not a manager code (normal flow continues).
- */
-export async function redeemManagerCode(db: DB, token: string, userId: string, rawCode: string) {
-  const { normaliseCardCode, claimCard } = await import("@/lib/cards");
-  const card = await db
-    .select()
-    .from(schema.cards)
-    .where(and(eq(schema.cards.public_token, token), isNull(schema.cards.deleted_at)))
-    .get();
-  if (!card?.manager_code_hash) return null;
-  if ((await hashCode(card.card_id, normaliseCardCode(rawCode))) !== card.manager_code_hash) return null;
-  if (card.status === "BLOCKED" || card.status === "ACTIVE") return { ok: false as const, reason: "taken" as const };
-  if (card.status === "RESERVED" && card.user_id !== userId) return { ok: false as const, reason: "taken" as const };
-
-  const now = new Date().toISOString();
-  if (card.status === "UNCLAIMED") {
-    const res = await db
-      .update(schema.cards)
-      .set({ status: "RESERVED", user_id: userId, reserved_at: now, updated_at: now })
-      .where(and(eq(schema.cards.card_id, card.card_id), eq(schema.cards.status, "UNCLAIMED")))
-      .run();
-    if (rowsAffected(res) !== 1) return { ok: false as const, reason: "taken" as const };
-  }
-  if (card.manager_id) {
-    await db
-      .update(schema.profiles)
-      .set({ referred_by: card.manager_id })
-      .where(and(eq(schema.profiles.user_id, userId), isNull(schema.profiles.referred_by)));
-  }
-  // One use only.
-  await db
-    .update(schema.cards)
-    .set({ manager_code_hash: null })
-    .where(eq(schema.cards.card_id, card.card_id));
-
-  const { getSettings } = await import("@/lib/settings");
-  const s = await getSettings(db);
-  if (!s.card_price_inr) {
-    await claimCard(db, token, userId);
-  } else {
-    const order = await ensureCashOrder(db, { ...card, user_id: userId }, s);
-    await markOrderPaid(db, order.id, { method: "CASH", approvedBy: card.manager_code_by });
-  }
-  return { ok: true as const, cardId: card.card_id };
-}
 
 /** Start of the current month in India (IST), as an ISO string for paid_at comparisons. */
 export function istMonthStart() {
