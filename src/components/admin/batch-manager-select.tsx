@@ -38,7 +38,7 @@ export function BatchManagerSelect({
       onChange={(e) => change(e.target.value)}
       className="h-10 max-w-[220px] rounded-xl border border-hb-sand bg-white px-3 text-sm text-hb-ink"
     >
-      <option value="">No manager</option>
+      <option value="">Unallocated</option>
       {managers.map((m) => (
         <option key={m.user_id} value={m.user_id}>
           {m.full_name || m.username}

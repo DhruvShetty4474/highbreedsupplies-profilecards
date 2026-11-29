@@ -4,6 +4,7 @@ import type { CardStatus } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AdminActivateButton } from "@/components/admin/admin-activate-button";
+import { CardQrButton } from "@/components/admin/card-qr-button";
 
 export function CardRowActions({
   cardId,
@@ -65,12 +66,7 @@ export function CardRowActions({
 
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-      <a href={`/api/admin/cards/${cardId}/qr?format=svg`} className="text-hb-action">
-        QR SVG
-      </a>
-      <a href={`/api/admin/cards/${cardId}/qr?format=png`} className="text-hb-action">
-        PNG
-      </a>
+      <CardQrButton cardId={cardId} />
       {isSuperAdmin ? (
         <a href={`/api/admin/cards/${cardId}/programming-data`} className="text-hb-leaf">
           JSON

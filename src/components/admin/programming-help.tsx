@@ -27,7 +27,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: "6. Print & pack",
-    body: "Print the QR (Card inventory → QR SVG/PNG) on the card. Print the activation code on a slip INSIDE the packaging — never on the card itself. Then give the batch to its manager.",
+    body: "Open QR from Card inventory (popup shows a clear centre for the logo and the card number underneath). Print the activation code on a slip INSIDE the packaging — never on the card itself. Then give the batch to its manager.",
   },
 ];
 

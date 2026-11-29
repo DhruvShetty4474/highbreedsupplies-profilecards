@@ -1,6 +1,8 @@
 import { requireAdminPage } from "@/lib/auth";
 import { BatchGenerator } from "@/components/admin/batch-generator";
 import { CardRowActions } from "@/components/admin/card-row-actions";
+import { CardManagerSelect } from "@/components/admin/card-manager-select";
+import { ReassignRange } from "@/components/admin/reassign-range";
 import { Badge } from "@/components/ui/badge";
 import { fetchAllCards, fetchBatches, fetchManagers } from "@/lib/data";
 import { getDb } from "@/db";
@@ -39,7 +41,6 @@ export default async function AdminCardsPage() {
   ]);
 
   const batchLabel = new Map(batches.map((b) => [b.batch_id, b.label]));
-  const managerName = new Map(managers.map((m) => [m.user_id, m.full_name || `@${m.username}`]));
 
   return (
     <main>
@@ -56,6 +57,8 @@ export default async function AdminCardsPage() {
       <div className="mt-6">
         <BatchGenerator managers={managers} />
       </div>
+
+      <ReassignRange managers={managers} />
 
       {batches.length ? (
         <section className="mt-8 overflow-hidden rounded-[28px] border border-white/70 bg-white/90 shadow-soft">
@@ -129,10 +132,15 @@ export default async function AdminCardsPage() {
                 <p className="mt-0.5 truncate text-xs text-hb-forest/80">
                   <span className="font-semibold">Batch:</span>{" "}
                   {batchLabel.get(card.batch_id ?? "") ?? "—"}
-                  {" · "}
-                  <span className="font-semibold">Manager:</span>{" "}
-                  {managerName.get(card.manager_id ?? "") ?? "none"}
                 </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-hb-forest/80">Manager:</span>
+                  <CardManagerSelect
+                    cardId={card.card_id}
+                    managerId={card.manager_id ?? null}
+                    managers={managers}
+                  />
+                </div>
               </div>
               <Badge tone={toneFor(card.status)}>{STATUS_LABEL[card.status] ?? card.status}</Badge>
               <div className="col-span-2 md:col-span-1">

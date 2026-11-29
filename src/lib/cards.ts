@@ -8,7 +8,7 @@
  *
  * The two never influence each other.
  */
-import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import type { DB } from "@/db";
 import * as schema from "@/db/schema";
@@ -41,9 +41,75 @@ export function formatCardId(sequence: number) {
   return `HB${String(sequence).padStart(6, "0")}`;
 }
 
+/** Parse `HB000123` → 123. Returns null when the id is not a HighCard number. */
+export function parseCardId(cardId: string) {
+  const m = /^HB(\d{1,6})$/i.exec(cardId.trim());
+  return m ? Number(m[1]) : null;
+}
+
+/** Normalise typed input to the canonical `HB000123` form. */
+export function normaliseCardId(cardId: string) {
+  const n = parseCardId(cardId);
+  return n === null ? null : formatCardId(n);
+}
+
 /** Public card URL written to the NFC chip and encoded in the QR. */
 export function cardUrl(token: string, base: string) {
   return `${base.replace(/\/$/, "")}/c/${token}`;
+}
+
+export type AssignManagerFilter =
+  | { cardIds: string[] }
+  | { batchId: string }
+  | { fromCardId: string; toCardId: string };
+
+/**
+ * Assign (or clear) a manager on matching cards — including Active / Reserved /
+ * Blocked. Pending cash orders move with the card so the new manager can
+ * approve payment; paid invoices keep their original manager for history.
+ */
+export async function assignCardsManager(
+  db: DB,
+  managerId: string | null,
+  filter: AssignManagerFilter
+) {
+  const now = new Date().toISOString();
+  const conditions = [isNull(schema.cards.deleted_at)];
+
+  if ("cardIds" in filter) {
+    if (filter.cardIds.length === 0) return { updated: 0, cardIds: [] as string[] };
+    conditions.push(inArray(schema.cards.card_id, filter.cardIds));
+  } else if ("batchId" in filter) {
+    conditions.push(eq(schema.cards.batch_id, filter.batchId));
+  } else {
+    const from = normaliseCardId(filter.fromCardId);
+    const to = normaliseCardId(filter.toCardId);
+    if (!from || !to) throw new Error("invalid_range");
+    if (from > to) throw new Error("inverted_range");
+    conditions.push(gte(schema.cards.card_id, from), lte(schema.cards.card_id, to));
+  }
+
+  const where = and(...conditions);
+  const matched = await db.select({ card_id: schema.cards.card_id }).from(schema.cards).where(where);
+  const cardIds = matched.map((c) => c.card_id);
+  if (cardIds.length === 0) return { updated: 0, cardIds };
+
+  // Filter by the same conditions (not a list of ids): D1 allows only 100
+  // bound parameters per query, and a series can be hundreds of cards.
+  await db.batch([
+    db.update(schema.cards).set({ manager_id: managerId, updated_at: now }).where(where),
+    db
+      .update(schema.orders)
+      .set({ manager_id: managerId, updated_at: now })
+      .where(
+        and(
+          eq(schema.orders.status, "PENDING"),
+          inArray(schema.orders.card_id, db.select({ id: schema.cards.card_id }).from(schema.cards).where(where))
+        )
+      ),
+  ]);
+
+  return { updated: cardIds.length, cardIds };
 }
 
 /** Atomically reserve `n` sequence numbers; returns the first one. */

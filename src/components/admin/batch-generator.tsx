@@ -92,7 +92,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
           defaultValue=""
           className="h-12 w-full rounded-2xl border border-hb-sand bg-white/90 px-4 text-base text-hb-ink hb-focus"
         >
-          <option value="">No manager (customers aren&apos;t referred)</option>
+          <option value="">Unallocated (no manager)</option>
           {managers.map((m) => (
             <option key={m.user_id} value={m.user_id}>
               {m.full_name || m.username} (@{m.username})
@@ -100,7 +100,9 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
           ))}
         </select>
         <span className="text-xs text-hb-leaf/70">
-          Customers who register these cards are referred to this manager, who approves their cash payments.
+          Leave unallocated to create cards with no manager, or pick one now. You can reassign later
+          per card, by batch, or by series. Customers who register referred cards are linked to that
+          manager for cash approval.
           {managers.length === 0 ? " Make someone a manager under Customers first." : ""}
         </span>
       </label>
