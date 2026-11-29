@@ -48,7 +48,7 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
 
   async function makeActivationCode() {
     if (!open) return;
-    if (!actCode && !window.confirm("Generate a new activation code for this card? The printed code (or any earlier one) stops working.")) return;
+    if (!actCode && !window.confirm("Generate a new activation code for this card? Any earlier code stops working.")) return;
     setPending(true);
     setError(null);
     const res = await fetch(`/api/manager/cards/${open.card_id}/activation-code`, { method: "POST" });
@@ -174,22 +174,14 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
                   <div className="rounded-2xl bg-hb-mist px-4 py-5 text-center">
                     <p className="text-xs uppercase tracking-[0.14em] text-hb-leaf">Activation code for {open.card_id}</p>
                     <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-hb-deep">{actCode}</p>
-                    <p className="mt-2 text-xs text-hb-leaf">
-                      Give it to the customer instead of the printed code. They tap the card, register,
-                      enter this code and pay, as usual. Works only for this card. Wrong card? Generate
-                      again: the previous code stops working and nothing is wasted.
-                    </p>
+
                     <button type="button" onClick={makeActivationCode} disabled={pending} className="mt-3 text-xs font-semibold text-hb-action">
                       {pending ? "…" : "Generate a new code"}
                     </button>
                   </div>
                 ) : (
                   <>
-                    <p>
-                      Don&apos;t want to use the printed code? Generate a new activation code here and give
-                      it to the customer. It replaces the printed one.
-                      {open.has_code ? " (A code was already generated: a new one replaces it.)" : ""}
-                    </p>
+
                     <Button type="button" onClick={makeActivationCode} disabled={pending} className="w-full">
                       {pending ? "Generating…" : "Generate activation code"}
                     </Button>

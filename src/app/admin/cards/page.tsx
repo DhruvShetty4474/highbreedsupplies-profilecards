@@ -48,8 +48,7 @@ export default async function AdminCardsPage() {
       {me.role === "superadmin" ? (
         <p className="mt-2 text-sm text-hb-leaf">
           Generate unprogrammed batches for physical printing and factory NFC
-          write jobs. Print each card&apos;s activation code (shown next to the
-          card ID, and in the CSV) inside its packaging, not on the card itself.
+          write jobs.
           Unpaid reservations are released automatically after 7 days.
         </p>
       ) : null}
@@ -111,7 +110,7 @@ export default async function AdminCardsPage() {
               <div className="min-w-0">
                 <p className="font-semibold text-hb-ink">
                   {card.card_id}
-                  {card.activation_code ? (
+                  {card.activation_code && card.manager_code_at ? (
                     <span
                       title={card.activated_at ? "Code used — no longer valid" : "Activation code"}
                       className={`ml-2 rounded bg-hb-mist px-1.5 py-0.5 font-mono text-xs tracking-wider text-hb-forest ${card.activated_at ? "line-through opacity-60" : ""}`}
@@ -121,14 +120,6 @@ export default async function AdminCardsPage() {
                   ) : null}
                   {card.activated_at ? (
                     <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-hb-leaf">code used</span>
-                  ) : null}
-                  {card.manager_code_at && !card.activated_at ? (
-                    <span
-                      title="A manager generated a new code: the code printed in the packaging no longer works."
-                      className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-800"
-                    >
-                      new code · printed code invalid
-                    </span>
                   ) : null}
                   {card.owner_name ? (
                     <span className="ml-2 font-normal text-hb-forest">· {card.owner_name}</span>

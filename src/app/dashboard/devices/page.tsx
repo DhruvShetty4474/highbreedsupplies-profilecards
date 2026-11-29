@@ -56,7 +56,7 @@ export default async function DashboardDevicesPage() {
               <p className="mt-3 font-semibold text-hb-ink">Already have one?</p>
               <p className="mt-1 text-sm text-hb-leaf">
                 Hold it to the back of your phone (or scan its QR code) and enter the activation code
-                from the packaging. It links to this account automatically.
+                your manager gave you. It links to this account automatically.
               </p>
             </div>
           </div>

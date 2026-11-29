@@ -133,7 +133,14 @@ async function setup(price = 999) {
   );
   signOutBrowser();
   expect(batch).toHaveProperty("cards");
-  return { managerId, cards: batch.cards as { card_id: string; activation_code: string; public_token: string }[] };
+  // The API no longer returns codes (only the manager reveals them); read them from the DB.
+  const rows = await db.select().from(schema.cards);
+  const code = new Map(rows.map((r) => [r.card_id, r.activation_code ?? ""]));
+  const cards = (batch.cards as { card_id: string; public_token: string }[]).map((c) => ({
+    ...c,
+    activation_code: code.get(c.card_id)!,
+  }));
+  return { managerId, cards };
 }
 
 const billing = {

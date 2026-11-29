@@ -41,7 +41,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
     const body = await res.json();
     setResult(
       body.cards.length === 1
-        ? `Created ${body.cards[0]?.card_id} (activation code ${body.cards[0]?.activation_code ?? "—"}).`
+        ? `Created ${body.cards[0]?.card_id}.`
         : `Created ${body.cards.length} cards in ${body.batch_id}. First: ${body.cards[0]?.card_id}`
     );
     router.refresh();

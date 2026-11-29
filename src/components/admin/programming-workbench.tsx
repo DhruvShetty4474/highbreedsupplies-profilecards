@@ -135,14 +135,16 @@ export function ProgrammingWorkbench({
             >
               {copied ? "Copied ✓" : "Copy link"}
             </Button>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
-                Activation code (print inside the packaging)
-              </p>
-              <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">
-                {selected.activation_code ?? "—"}
-              </p>
-            </div>
+            {selected.manager_code_at && selected.activation_code ? (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
+                  Activation code
+                </p>
+                <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">
+                  {selected.activation_code}
+                </p>
+              </div>
+            ) : null}
           </div>
         ) : null}
 

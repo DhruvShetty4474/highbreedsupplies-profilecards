@@ -98,7 +98,7 @@ function CodeStep({ token }: ActivationProps) {
       <StepHeader
         n={1}
         title="Enter your activation code"
-        text="Find the 6-character activation code printed inside your HighCard's packaging (e.g. K7P2QX). It proves the card is yours."
+        text="Enter the 6-character activation code you received from your HIGHBREED manager (e.g. K7P2QX). It proves the card is yours."
       />
       <Input
         name="code"

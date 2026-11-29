@@ -437,7 +437,7 @@ function csvCell(v: string) {
 
 export function cardsToCsv(cards: Card[]) {
   const rows = cards.map((c) =>
-    [c.card_id, c.activation_code ?? "", c.public_token, c.nfc_url, c.qr_url, c.status, c.programming_status]
+    [c.card_id, c.manager_code_at ? c.activation_code ?? "" : "", c.public_token, c.nfc_url, c.qr_url, c.status, c.programming_status]
       .map((v) => csvCell(String(v)))
       .join(",")
   );

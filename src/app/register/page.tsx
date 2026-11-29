@@ -52,7 +52,7 @@ export default async function RegisterPage({
         <ul className="relative mt-10 grid max-w-lg gap-3 text-sm text-white/80">
           {[
             "1. Create your account",
-            "2. Enter the code printed on your card",
+            "2. Enter the activation code from your manager",
             "3. Pay by UPI or cash — your card goes live",
           ].map((item) => (
             <li

@@ -14,7 +14,7 @@ export default async function TermsPage() {
       <h2>The service</h2>
       <ul>
         <li>Each card links to one online profile that you manage on highfis.com.</li>
-        <li>A card is activated with the one-time activation code supplied in its packaging, and becomes
+        <li>A card is activated with the one-time activation code provided by your HIGHBREED manager, and becomes
           active once payment is confirmed. Each activation code can be used only once.</li>
         <li>Prices are shown in Indian Rupees and include GST where applicable. A GST invoice is issued
           for every paid order.</li>
