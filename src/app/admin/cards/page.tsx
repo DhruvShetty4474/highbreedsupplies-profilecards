@@ -1,91 +1,92 @@
 import { requireAdminPage } from "@/lib/auth";
 import { BatchGenerator } from "@/components/admin/batch-generator";
-import { CardRowActions } from "@/components/admin/card-row-actions";
-import { CardManagerSelect } from "@/components/admin/card-manager-select";
 import { ReassignRange } from "@/components/admin/reassign-range";
-import { Badge } from "@/components/ui/badge";
+import { AdminCardTable, type AdminCardRow } from "@/components/admin/admin-card-table";
+import { BatchManagerSelect } from "@/components/admin/batch-manager-select";
 import { fetchAllCards, fetchBatches, fetchManagers } from "@/lib/data";
 import { getDb } from "@/db";
 import { releaseExpiredReservations } from "@/lib/cards";
-import { BatchManagerSelect } from "@/components/admin/batch-manager-select";
 import type { ProgrammingStatus } from "@/lib/types";
 
-export const metadata = { title: "Admin Cards" };
-
-function toneFor(status: string) {
-  if (status === "ACTIVE") return "success" as const;
-  if (status === "BLOCKED") return "danger" as const;
-  return "warn" as const;
-}
-
-const STATUS_LABEL: Record<string, string> = {
-  UNCLAIMED: "Not active",
-  RESERVED: "Awaiting payment",
-  ACTIVE: "Active",
-  BLOCKED: "Deactivated",
-};
+export const metadata = { title: "Card inventory" };
 
 const programmingLabel: Record<ProgrammingStatus, string> = {
-  UNPROGRAMMED: "not written",
-  PROGRAMMED: "NFC verified",
-  FAILED: "NFC verify failed",
+  UNPROGRAMMED: "chip not written",
+  PROGRAMMED: "chip verified",
+  FAILED: "chip verify failed",
 };
 
 export default async function AdminCardsPage() {
   const me = await requireAdminPage();
+  const superAdmin = me.role === "superadmin";
   await releaseExpiredReservations(getDb());
-  const [cards, batches, managers] = await Promise.all([
-    fetchAllCards(),
-    fetchBatches(),
-    fetchManagers(),
-  ]);
+  const [cards, batches, managers] = await Promise.all([fetchAllCards(), fetchBatches(), fetchManagers()]);
 
   const batchLabel = new Map(batches.map((b) => [b.batch_id, b.label]));
+  const rows: AdminCardRow[] = cards.map((c) => ({
+    card_id: c.card_id,
+    status: c.status,
+    owner_name: c.owner_name ?? null,
+    batch_label: batchLabel.get(c.batch_id ?? "") ?? null,
+    manager_id: c.manager_id ?? null,
+    code: c.manager_code_at && !c.activated_at ? (c.activation_code ?? null) : null,
+    // Technical details only for the super admin.
+    ...(superAdmin ? { token: c.public_token, programming: programmingLabel[c.programming_status] } : {}),
+  }));
+  const n = (s: string) => cards.filter((c) => c.status === s).length;
+  const stats = [
+    ["Total", cards.length],
+    ["Active", n("ACTIVE")],
+    ["Not active", n("UNCLAIMED")],
+    ["Awaiting payment", n("RESERVED")],
+    ["Deactivated", n("BLOCKED")],
+  ] as const;
 
   return (
-    <main>
-      <h1 className="font-display text-4xl text-hb-ink">Card inventory</h1>
-      {me.role === "superadmin" ? (
-        <p className="mt-2 text-sm text-hb-leaf">
-          Generate unprogrammed batches for physical printing and factory NFC
-          write jobs.
-          Unpaid reservations are released automatically after 7 days.
-        </p>
-      ) : null}
+    <main className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>
+          <h1 className="mt-1 font-display text-4xl text-hb-ink">Card inventory</h1>
+        </div>
+      </header>
 
-      <div className="mt-6">
-        <BatchGenerator managers={managers} />
-      </div>
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {stats.map(([label, value]) => (
+          <div key={label} className="rounded-2xl border border-hb-sand/80 bg-white px-4 py-3 shadow-soft">
+            <p className="text-xs text-hb-leaf">{label}</p>
+            <p className="mt-1 font-display text-3xl text-hb-ink">{value}</p>
+          </div>
+        ))}
+      </section>
 
-      <ReassignRange managers={managers} />
+      <section className="grid items-start gap-6 xl:grid-cols-2">
+        <div>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">Create cards</h2>
+          <BatchGenerator managers={managers} />
+        </div>
+        <div>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">Assign a series</h2>
+          <ReassignRange managers={managers} />
+        </div>
+      </section>
 
       {batches.length ? (
-        <section className="mt-8 overflow-hidden rounded-[28px] border border-white/70 bg-white/90 shadow-soft">
-          <div className="border-b border-hb-sand px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
-            Batches
-          </div>
-          <ul className="divide-y divide-hb-sand/70">
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">Batches</h2>
+          <ul className="divide-y divide-hb-sand/70 overflow-hidden rounded-3xl border border-hb-sand/80 bg-white shadow-soft">
             {batches.map((b) => (
-              <li
-                key={b.batch_id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
-              >
+              <li key={b.batch_id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-sm">
                 <div className="min-w-0">
                   <p className="font-semibold text-hb-ink">{b.label}</p>
                   <p className="text-xs text-hb-leaf">
-                    {b.batch_id} · {b.quantity} cards · {b.created_at.slice(0, 10)}
+                    {b.quantity} card{b.quantity === 1 ? "" : "s"} · {b.created_at.slice(0, 10)}
+                    {superAdmin ? ` · ${b.batch_id}` : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <BatchManagerSelect
-                    batchId={b.batch_id}
-                    managerId={b.manager_id ?? null}
-                    managers={managers}
-                  />
-                  <a
-                    href={`/api/admin/batches/${b.batch_id}/export`}
-                    className="text-xs font-semibold text-hb-action"
-                  >
+                  <BatchManagerSelect batchId={b.batch_id} managerId={b.manager_id ?? null} managers={managers} />
+                  <a href={`/api/admin/batches/${b.batch_id}/export`} className="text-xs font-semibold text-hb-action">
                     Export CSV
                   </a>
                 </div>
@@ -95,60 +96,10 @@ export default async function AdminCardsPage() {
         </section>
       ) : null}
 
-      <div className="mt-8 overflow-hidden rounded-[28px] border border-white/70 bg-white/90 shadow-soft">
-        <div className="grid grid-cols-[1fr_auto] gap-3 border-b border-hb-sand px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf md:grid-cols-[1fr_auto_auto]">
-          <span>Card</span>
-          <span>Status</span>
-          <span className="hidden md:block">Actions</span>
-        </div>
-        <ul className="divide-y divide-hb-sand/70">
-          {cards.map((card) => (
-            <li
-              key={card.card_id}
-              className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 text-sm md:grid-cols-[1fr_auto_auto]"
-            >
-              <div className="min-w-0">
-                <p className="font-semibold text-hb-ink">
-                  {card.card_id}
-                  {card.activation_code && card.manager_code_at ? (
-                    <span
-                      title={card.activated_at ? "Code used — no longer valid" : "Activation code"}
-                      className={`ml-2 rounded bg-hb-mist px-1.5 py-0.5 font-mono text-xs tracking-wider text-hb-forest ${card.activated_at ? "line-through opacity-60" : ""}`}
-                    >
-                      {card.activation_code}
-                    </span>
-                  ) : null}
-                  {card.activated_at ? (
-                    <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-hb-leaf">code used</span>
-                  ) : null}
-                  {card.owner_name ? (
-                    <span className="ml-2 font-normal text-hb-forest">· {card.owner_name}</span>
-                  ) : null}
-                </p>
-                <p className="truncate text-xs text-hb-leaf">
-                  {card.public_token} · {programmingLabel[card.programming_status]}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-hb-forest/80">
-                  <span className="font-semibold">Batch:</span>{" "}
-                  {batchLabel.get(card.batch_id ?? "") ?? "—"}
-                </p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-hb-forest/80">Manager:</span>
-                  <CardManagerSelect
-                    cardId={card.card_id}
-                    managerId={card.manager_id ?? null}
-                    managers={managers}
-                  />
-                </div>
-              </div>
-              <Badge tone={toneFor(card.status)}>{STATUS_LABEL[card.status] ?? card.status}</Badge>
-              <div className="col-span-2 md:col-span-1">
-                <CardRowActions cardId={card.card_id} status={card.status} isSuperAdmin={me.role === "superadmin"} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <section>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">Cards</h2>
+        <AdminCardTable cards={rows} managers={managers} isSuperAdmin={superAdmin} />
+      </section>
     </main>
   );
 }

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { errorResponse } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { fetchCardById } from "@/lib/data";
+import { brandedQrSvg } from "@/lib/qr-design";
 
 type Params = { params: Promise<{ card_id: string }> };
 
@@ -38,10 +39,9 @@ export async function GET(request: Request, { params }: Params) {
       });
     }
 
-    let svg = await QRCode.toString(card.qr_url, { ...opts, type: "svg", width: 512 });
-    if (view) {
-      svg = withLogoHoleAndLabel(svg, card.card_id);
-    }
+    const svg = view
+      ? brandedQrSvg(card.qr_url, card.card_id)
+      : await QRCode.toString(card.qr_url, { ...opts, type: "svg", width: 512 });
 
     return new NextResponse(svg, {
       headers: { ...headers, "Content-Type": "image/svg+xml" },
@@ -49,37 +49,4 @@ export async function GET(request: Request, { params }: Params) {
   } catch (err) {
     return errorResponse(err);
   }
-}
-
-/** Clear a centre circle for a logo and add the card number under the QR. */
-function withLogoHoleAndLabel(svg: string, cardId: string) {
-  const viewBoxMatch = svg.match(/viewBox="([^"]+)"/i);
-  const widthMatch = svg.match(/\bwidth="([^"]+)"/i);
-  const heightMatch = svg.match(/\bheight="([^"]+)"/i);
-  const parts = (viewBoxMatch?.[1] ?? "0 0 512 512").split(/\s+/).map(Number);
-  const vbW = parts[2] || 512;
-  const vbH = parts[3] || 512;
-  const w = Number(widthMatch?.[1]) || vbW;
-  const h = Number(heightMatch?.[1]) || vbH;
-
-  const labelH = Math.round(vbH * 0.18);
-  const cx = vbW / 2;
-  const cy = vbH / 2;
-  const r = vbW * 0.14;
-
-  const hole = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff"/>`;
-  const label = `<text x="${cx}" y="${vbH + labelH * 0.72}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="${Math.round(labelH * 0.55)}" font-weight="700" fill="#1a3a2a">${cardId}</text>`;
-
-  const out = svg
-    .replace(/<svg\b([^>]*)>/i, (_m, attrs: string) => {
-      let a = attrs
-        .replace(/\bviewBox="[^"]*"/i, `viewBox="0 0 ${vbW} ${vbH + labelH}"`)
-        .replace(/\bwidth="[^"]*"/i, `width="${w}"`)
-        .replace(/\bheight="[^"]*"/i, `height="${Math.round(h * (1 + labelH / vbH))}"`);
-      if (!/\bviewBox=/i.test(a)) a += ` viewBox="0 0 ${vbW} ${vbH + labelH}"`;
-      return `<svg${a}>`;
-    })
-    .replace(/<\/svg>\s*$/i, `${hole}${label}</svg>`);
-
-  return out;
 }

@@ -46,15 +46,8 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-6 grid gap-3 rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-soft md:grid-cols-2"
+      className="grid gap-3 rounded-3xl border border-hb-sand/80 bg-white p-5 shadow-soft md:grid-cols-2"
     >
-      <div className="md:col-span-2">
-        <h2 className="font-display text-xl text-hb-ink">Reassign by series</h2>
-        <p className="mt-1 text-sm text-hb-leaf">
-          Move a run of card numbers to a manager — or leave them unallocated. Works for
-          Not active, Active, and Deactivated cards.
-        </p>
-      </div>
       <Input
         name="from_card_id"
         label="From"

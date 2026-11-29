@@ -50,7 +50,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-soft md:grid-cols-2"
+      className="grid gap-3 rounded-3xl border border-hb-sand/80 bg-white p-5 shadow-soft md:grid-cols-2"
     >
       <div className="md:col-span-2 inline-flex w-fit rounded-2xl border border-hb-sand bg-hb-mist/60 p-1 text-sm font-semibold" role="tablist">
         {(["single", "batch"] as const).map((m) => (
@@ -99,12 +99,6 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
             </option>
           ))}
         </select>
-        <span className="text-xs text-hb-leaf/70">
-          Leave unallocated to create cards with no manager, or pick one now. You can reassign later
-          per card, by batch, or by series. Customers who register referred cards are linked to that
-          manager for cash approval.
-          {managers.length === 0 ? " Make someone a manager under Customers first." : ""}
-        </span>
       </label>
       <div className="md:col-span-2">
         <Input name="notes" label="Notes" placeholder="Optional print notes" />
