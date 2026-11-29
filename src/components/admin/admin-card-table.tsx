@@ -56,7 +56,7 @@ export function AdminCardTable({
   const count = (s: CardStatus) => cards.filter((c) => c.status === s).length;
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-hb-sand/80 bg-white shadow-soft">
+    <section className="rounded-3xl border border-hb-sand/80 bg-white shadow-soft">
       {/* Toolbar */}
       <div className="flex flex-col gap-3 border-b border-hb-sand/80 p-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative w-full sm:max-w-xs">
@@ -98,7 +98,7 @@ export function AdminCardTable({
           {cards.length === 0 ? "No cards yet." : "No cards match."}
         </p>
       ) : (
-        <ul className="divide-y divide-hb-sand/70">
+        <ul className="divide-y divide-hb-sand/70 pb-1">
           {list.map((c) => (
             <li
               key={c.card_id}

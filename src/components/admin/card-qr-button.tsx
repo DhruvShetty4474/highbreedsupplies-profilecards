@@ -4,7 +4,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useEffect, useState } from "react";
 
 /** Opens the card QR in a popup (centre clear for logo, card number underneath). */
-export function CardQrButton({ cardId }: { cardId: string }) {
+export function CardQrButton({ cardId, className = "text-hb-action", children = "QR" }: { cardId: string; className?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,8 +40,8 @@ export function CardQrButton({ cardId }: { cardId: string }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-hb-action">
-        QR
+      <button type="button" onClick={() => setOpen(true)} className={className} aria-label={`Show QR for ${cardId}`}>
+        {children}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={`Card ${cardId}`}>
         <div className="flex flex-col items-center gap-3">
