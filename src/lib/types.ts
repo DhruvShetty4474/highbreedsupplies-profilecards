@@ -88,6 +88,8 @@ export type Profile = {
 export type Card = {
   /** Filled by fetchAllCards: the registered owner's name. */
   owner_name?: string | null;
+  /** Set when a manager generated a replacement activation code. */
+  manager_code_at?: string | null;
   card_id: string;
   public_token: string;
   nfc_url: string;

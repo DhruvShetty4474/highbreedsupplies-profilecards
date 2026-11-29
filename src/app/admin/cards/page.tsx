@@ -122,6 +122,14 @@ export default async function AdminCardsPage() {
                   {card.activated_at ? (
                     <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-hb-leaf">code used</span>
                   ) : null}
+                  {card.manager_code_at && !card.activated_at ? (
+                    <span
+                      title="A manager generated a new code: the code printed in the packaging no longer works."
+                      className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-800"
+                    >
+                      new code · printed code invalid
+                    </span>
+                  ) : null}
                   {card.owner_name ? (
                     <span className="ml-2 font-normal text-hb-forest">· {card.owner_name}</span>
                   ) : null}
