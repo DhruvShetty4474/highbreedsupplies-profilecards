@@ -47,6 +47,12 @@ const items: SidebarItem[] = [
     description: "Write URL + verify chip",
   },
   {
+    href: "/admin/reports",
+    label: "Reports",
+    icon: "chart",
+    description: "Sales, GST, stock · Excel",
+  },
+  {
     href: "/admin/settings",
     label: "Settings",
     icon: "settings",
@@ -75,6 +81,12 @@ export default async function AdminLayout({
           profile.role === "superadmin"
             ? [
                 ...items.slice(0, -1),
+                {
+                  href: "/admin/payroll",
+                  label: "Payroll",
+                  icon: "wallet",
+                  description: "Manager salary & commission",
+                },
                 {
                   href: "/admin/admins",
                   label: "Admins",

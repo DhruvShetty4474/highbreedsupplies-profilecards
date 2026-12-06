@@ -95,7 +95,7 @@ describe("admin card manager assign", () => {
     expect(rows.find((r) => r.card_id === c0.card_id)?.status).toBe("ACTIVE");
   });
 
-  it("QR view mode is inline SVG with a centre hole and the card number", async () => {
+  it("QR view mode is inline SVG with the logo and the card number", async () => {
     await signedInAdmin();
     const { cards } = await createBatch(db, {
       quantity: 1,
@@ -110,7 +110,7 @@ describe("admin card manager assign", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Disposition")).toMatch(/^inline/);
     const svg = await res.text();
-    expect(svg).toContain("<circle");
+    expect(svg).toContain("data:image/png;base64,"); // logo in the centre
     expect(svg).toContain(cards[0].card_id);
   });
 });

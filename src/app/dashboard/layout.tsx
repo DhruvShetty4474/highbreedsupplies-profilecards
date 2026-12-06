@@ -47,6 +47,12 @@ const items: SidebarItem[] = [
     icon: "settings",
     description: "Email, password",
   },
+  {
+    href: "/dashboard/help",
+    label: "Help & legal",
+    icon: "fileText",
+    description: "Terms, privacy, refund, contact",
+  },
 ];
 
 // Session + D1 reads: never prerender.

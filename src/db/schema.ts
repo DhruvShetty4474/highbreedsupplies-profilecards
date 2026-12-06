@@ -354,3 +354,17 @@ export const appSettings = sqliteTable("app_settings", {
   value: text("value").notNull(),
   updated_at: text("updated_at").notNull().default(nowIso),
 });
+
+/** Manager pay set by the super admin: monthly base salary + commission. */
+export const managerPay = sqliteTable("manager_pay", {
+  manager_id: text("manager_id")
+    .primaryKey()
+    .references(() => profiles.user_id, { onDelete: "cascade" }),
+  /** Monthly fixed salary, in paise. */
+  base_salary_paise: integer("base_salary_paise").notNull().default(0),
+  /** Fixed commission per card sold, in paise. */
+  commission_per_card_paise: integer("commission_per_card_paise").notNull().default(0),
+  /** Commission as % of sales (incl. GST), in basis points (500 = 5%). */
+  commission_pct_bp: integer("commission_pct_bp").notNull().default(0),
+  updated_at: text("updated_at").notNull().default(nowIso),
+});

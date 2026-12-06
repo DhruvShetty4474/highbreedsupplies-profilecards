@@ -1,4 +1,8 @@
 import { Badge } from "@/components/ui/badge";
+import { and, desc, eq } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { formatInr } from "@/lib/orders";
+import { FileDown } from "lucide-react";
 import { getSessionProfile } from "@/lib/auth";
 import { fetchCardsForUser } from "@/lib/data";
 import { SUPPORT_EMAIL } from "@/lib/utils";
@@ -17,7 +21,15 @@ const STATUS: Record<string, { label: string; tone: "success" | "warn" | "danger
 export default async function DashboardDevicesPage() {
   const profile = await getSessionProfile();
   if (!profile) redirect("/login");
-  const mine = (await fetchCardsForUser(profile.user_id)).filter((c) => c.status !== "UNCLAIMED");
+  const [allCards, invoices] = await Promise.all([
+    fetchCardsForUser(profile.user_id),
+    getDb()
+      .select()
+      .from(schema.orders)
+      .where(and(eq(schema.orders.user_id, profile.user_id), eq(schema.orders.status, "PAID")))
+      .orderBy(desc(schema.orders.paid_at)),
+  ]);
+  const mine = allCards.filter((c) => c.status !== "UNCLAIMED");
   const mail = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("I'd like a HighCard")}&body=${encodeURIComponent(
     `Hi, I'd like to get a HighCard for my profile @${profile.username}.\n\nName: ${profile.full_name}\nPhone: `
   )}`;
@@ -104,6 +116,31 @@ export default async function DashboardDevicesPage() {
           </p>
         </section>
       )}
+      {invoices.length ? (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">Invoices</h2>
+          <ul className="divide-y divide-hb-sand/70 overflow-hidden rounded-2xl border border-hb-sand/80 bg-white shadow-soft">
+            {invoices.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-hb-ink">{o.invoice_no}</p>
+                  <p className="text-xs text-hb-leaf">
+                    {o.card_id} ·{" "}
+                    {o.paid_at ? new Date(o.paid_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : ""} ·{" "}
+                    {formatInr(o.amount_paise)}
+                  </p>
+                </div>
+                <Link
+                  href={`/invoice/${o.id}`}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-action hover:bg-hb-mist"
+                >
+                  <FileDown className="h-4 w-4" /> Download invoice
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

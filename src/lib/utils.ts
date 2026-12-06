@@ -45,3 +45,7 @@ export const RESERVED_USERNAMES = new Set([
 
 /** Public support address (emails, policy pages, help screens). */
 export const SUPPORT_EMAIL = "hifissupport@gmail.com";
+
+/** Public contact details (Contact & Grievance Officer). */
+export const SUPPORT_PHONE = "+91 77180 90545";
+export const SITE_NAME = "www.highfis.com";

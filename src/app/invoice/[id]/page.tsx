@@ -2,25 +2,29 @@ import { eq } from "drizzle-orm";
 import { PrintButton } from "@/components/invoice/print-button";
 import { getDb, schema } from "@/db";
 import { getSessionProfile } from "@/lib/auth";
+import { amountInWords } from "@/lib/num-words";
 import { formatInr, priceBreakup } from "@/lib/orders";
+import { isAdminRole } from "@/lib/roles";
 import { getSettings } from "@/lib/settings";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { isAdminRole } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Invoice" };
+export const metadata = { title: "Tax Invoice" };
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  });
+const STATES: Record<string, string> = {
+  "27": "MAHARASHTRA", "24": "GUJARAT", "29": "KARNATAKA", "07": "DELHI", "33": "TAMIL NADU",
+  "36": "TELANGANA", "09": "UTTAR PRADESH", "19": "WEST BENGAL", "08": "RAJASTHAN", "23": "MADHYA PRADESH",
+  "30": "GOA", "32": "KERALA", "06": "HARYANA", "03": "PUNJAB", "37": "ANDHRA PRADESH",
+};
+
+function d(iso: string | null | undefined) {
+  if (!iso) return "—";
+  const x = new Date(new Date(iso).getTime() + 5.5 * 3600_000);
+  return `${String(x.getUTCDate()).padStart(2, "0")}.${String(x.getUTCMonth() + 1).padStart(2, "0")}.${x.getUTCFullYear()}`;
 }
 
-/** Tax invoice for a paid order. Visible to the customer, their manager, admins. */
+/** GST tax invoice for a paid order (customer, their manager, admins). Print → Save as PDF. */
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const viewer = await getSessionProfile();
@@ -30,98 +34,186 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const order = await db.select().from(schema.orders).where(eq(schema.orders.id, id)).get();
   const allowed =
     order &&
-    (isAdminRole(viewer.role) ||
-      order.user_id === viewer.user_id ||
-      order.manager_id === viewer.user_id);
+    (isAdminRole(viewer.role) || order.user_id === viewer.user_id || order.manager_id === viewer.user_id);
   if (!order || !allowed || order.status !== "PAID" || !order.invoice_no) notFound();
 
   const s = await getSettings(db);
   const b = priceBreakup(order.amount_paise, order.gst_rate_bp);
-  // Inter-state (IGST) only when both GSTINs are known and the state codes differ.
-  const interState = Boolean(
-    s.seller_gstin && order.customer_gstin && s.seller_gstin.slice(0, 2) !== order.customer_gstin.slice(0, 2)
-  );
+  const sellerState = s.seller_gstin.slice(0, 2) || "27";
+  const buyerState = order.customer_gstin?.slice(0, 2) || sellerState;
+  const interState = sellerState !== buyerState;
   const rate = order.gst_rate_bp / 100;
   const half = Math.floor(b.tax / 2);
+  const pan = s.seller_gstin ? s.seller_gstin.slice(2, 12) : "";
+  const cell = "border border-black px-2 py-1.5 align-top";
+  const num = `${cell} text-right whitespace-nowrap`;
 
   return (
-    <main className="min-h-dvh bg-hb-fog px-4 py-6 print:bg-white print:p-0">
-      <div className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-3 print:hidden">
+    <main className="min-h-dvh bg-hb-fog px-3 py-6 print:bg-white print:p-0">
+      <div className="mx-auto mb-4 flex max-w-[860px] items-center justify-between gap-3 print:hidden">
         <Link href="/go" className="inline-flex min-h-11 items-center font-semibold text-hb-action">
           ← Back
         </Link>
         <PrintButton />
       </div>
-      <article className="mx-auto max-w-3xl rounded-2xl bg-white p-6 text-sm text-hb-ink shadow-soft sm:p-10 print:rounded-none print:shadow-none">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-hb-sand pb-6">
-          <div>
-            <p className="font-display text-2xl">{s.seller_name}</p>
-            {s.seller_address ? <p className="mt-1 whitespace-pre-line text-hb-leaf">{s.seller_address}</p> : null}
-            {s.seller_gstin ? <p className="mt-1">GSTIN: <b>{s.seller_gstin}</b></p> : null}
-            {s.seller_phone || s.seller_email ? (
-              <p className="mt-1 text-hb-leaf">{[s.seller_phone, s.seller_email].filter(Boolean).join(" · ")}</p>
-            ) : null}
-          </div>
+
+      <article className="mx-auto max-w-[860px] bg-white p-5 text-[13px] leading-snug text-black shadow-soft sm:p-10 print:p-0 print:shadow-none">
+        {/* Header */}
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/highbreed-logo.png" alt="HIGHBREED SUPPLIES" className="h-16 w-auto" />
           <div className="text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-hb-leaf">Tax invoice</p>
-            <p className="mt-1 text-lg font-semibold">{order.invoice_no}</p>
-            <p className="text-hb-leaf">Date: {fmtDate(order.paid_at!)}</p>
+            <p className="text-lg font-bold">Tax Invoice/Bill of Supply/Cash Memo</p>
+            <p>(Original for Recipient)</p>
           </div>
         </header>
 
-        <section className="grid gap-6 border-b border-hb-sand py-6 sm:grid-cols-2">
+        {/* Parties */}
+        <section className="mt-8 grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">Billed to</p>
-            <p className="mt-1 font-semibold">{order.customer_name}</p>
-            <p className="whitespace-pre-line text-hb-leaf">{order.customer_address}</p>
-            <p className="text-hb-leaf">{order.customer_phone} · {order.customer_email}</p>
-            {order.customer_gstin ? <p>GSTIN: <b>{order.customer_gstin}</b></p> : null}
+            <p className="font-bold">Sold By :</p>
+            <p>{s.seller_name}</p>
+            {s.seller_address ? <p className="whitespace-pre-line">{s.seller_address}</p> : null}
+            <p>IN</p>
+            {pan ? (
+              <p className="mt-3">
+                <b>PAN No:</b> {pan}
+              </p>
+            ) : null}
+            {s.seller_gstin ? (
+              <p>
+                <b>GST Registration No:</b> {s.seller_gstin}
+              </p>
+            ) : null}
           </div>
           <div className="sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">Payment</p>
-            <p className="mt-1 font-semibold">{order.method === "UPI" ? "UPI (Razorpay)" : "Cash"}</p>
-            {order.razorpay_payment_id ? <p className="text-hb-leaf">Ref: {order.razorpay_payment_id}</p> : null}
-            <p className="text-hb-leaf">Order: {order.id}</p>
+            <p className="font-bold">Billing Address :</p>
+            <p>{order.customer_name}</p>
+            {order.customer_address ? <p className="whitespace-pre-line">{order.customer_address}</p> : null}
+            <p>IN</p>
+            {order.customer_phone ? <p>{order.customer_phone}</p> : null}
+            {order.customer_email ? <p>{order.customer_email}</p> : null}
+            {order.customer_gstin ? (
+              <p>
+                <b>GST Registration No:</b> {order.customer_gstin}
+              </p>
+            ) : null}
+            <p>
+              <b>State/UT Code:</b> {buyerState}
+            </p>
+            <p className="mt-2">
+              <b>Place of supply:</b> {STATES[buyerState] ?? buyerState}
+            </p>
           </div>
         </section>
 
-        <table className="mt-6 w-full text-left">
-          <thead className="text-xs uppercase tracking-[0.1em] text-hb-leaf">
-            <tr className="border-b border-hb-sand">
-              <th className="py-2">Item</th>
-              <th className="py-2">HSN</th>
-              <th className="py-2 text-right">Qty</th>
-              <th className="py-2 text-right">Taxable value</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b border-hb-sand/60">
-              <td className="py-3">HIGHBREED NFC HighCard {order.card_id} + digital profile</td>
-              <td className="py-3">{s.hsn_code}</td>
-              <td className="py-3 text-right">1</td>
-              <td className="py-3 text-right">{formatInr(b.taxable)}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <dl className="ml-auto mt-4 w-full max-w-xs space-y-1">
-          <div className="flex justify-between"><dt>Taxable value</dt><dd>{formatInr(b.taxable)}</dd></div>
-          {interState ? (
-            <div className="flex justify-between"><dt>IGST @ {rate}%</dt><dd>{formatInr(b.tax)}</dd></div>
-          ) : (
-            <>
-              <div className="flex justify-between"><dt>CGST @ {rate / 2}%</dt><dd>{formatInr(half)}</dd></div>
-              <div className="flex justify-between"><dt>SGST @ {rate / 2}%</dt><dd>{formatInr(b.tax - half)}</dd></div>
-            </>
-          )}
-          <div className="flex justify-between border-t border-hb-sand pt-2 text-base font-semibold">
-            <dt>Total paid</dt><dd>{formatInr(b.total)}</dd>
+        <section className="mt-6 grid gap-2 sm:grid-cols-2">
+          <div>
+            <p>
+              <b>Order Number:</b> {order.id}
+            </p>
+            <p>
+              <b>Order Date:</b> {d(order.created_at)}
+            </p>
+            <p>
+              <b>Payment Mode:</b> {order.method === "UPI" ? "UPI" : "Cash"}
+            </p>
           </div>
-        </dl>
+          <div className="sm:text-right">
+            <p>
+              <b>Invoice Number :</b> {order.invoice_no}
+            </p>
+            <p>
+              <b>Invoice Date :</b> {d(order.paid_at)}
+            </p>
+          </div>
+        </section>
 
-        <footer className="mt-10 border-t border-hb-sand pt-4 text-xs text-hb-leaf">
-          This is a computer-generated invoice and does not need a signature.
-        </footer>
+        {/* Items */}
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[640px] border-collapse">
+            <thead className="bg-neutral-300 text-left text-[12px] font-bold">
+              <tr>
+                <th className={cell}>Sl. No</th>
+                <th className={cell}>Description</th>
+                <th className={cell}>Unit Price</th>
+                <th className={cell}>Discount</th>
+                <th className={cell}>Qty</th>
+                <th className={cell}>Net Amount</th>
+                <th className={cell}>Tax Rate</th>
+                <th className={cell}>Tax Type</th>
+                <th className={cell}>Tax Amount</th>
+                <th className={cell}>Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {interState ? (
+                <tr>
+                  <td className={cell}>1</td>
+                  <td className={cell}>
+                    HIGHBREED NFC HighCard (digital business card) | {order.card_id}
+                    <br />
+                    HSN:{s.hsn_code}
+                  </td>
+                  <td className={num}>{formatInr(b.taxable)}</td>
+                  <td className={num}>₹0.00</td>
+                  <td className={num}>1</td>
+                  <td className={num}>{formatInr(b.taxable)}</td>
+                  <td className={num}>{rate}%</td>
+                  <td className={cell}>IGST</td>
+                  <td className={num}>{formatInr(b.tax)}</td>
+                  <td className={num}>{formatInr(b.total)}</td>
+                </tr>
+              ) : (
+                <>
+                  <tr>
+                    <td className={cell} rowSpan={2}>1</td>
+                    <td className={cell} rowSpan={2}>
+                      HIGHBREED NFC HighCard (digital business card) | {order.card_id}
+                      <br />
+                      HSN:{s.hsn_code}
+                    </td>
+                    <td className={num} rowSpan={2}>{formatInr(b.taxable)}</td>
+                    <td className={num} rowSpan={2}>₹0.00</td>
+                    <td className={num} rowSpan={2}>1</td>
+                    <td className={num} rowSpan={2}>{formatInr(b.taxable)}</td>
+                    <td className={num}>{rate / 2}%</td>
+                    <td className={cell}>CGST</td>
+                    <td className={num}>{formatInr(half)}</td>
+                    <td className={num} rowSpan={2}>{formatInr(b.total)}</td>
+                  </tr>
+                  <tr>
+                    <td className={num}>{rate / 2}%</td>
+                    <td className={cell}>SGST</td>
+                    <td className={num}>{formatInr(b.tax - half)}</td>
+                  </tr>
+                </>
+              )}
+              <tr className="font-bold">
+                <td className={cell} colSpan={8}>TOTAL:</td>
+                <td className={`${num} bg-neutral-300`}>{formatInr(b.tax)}</td>
+                <td className={`${num} bg-neutral-300`}>{formatInr(b.total)}</td>
+              </tr>
+              <tr>
+                <td className={cell} colSpan={10}>
+                  <p className="font-bold">Amount in Words:</p>
+                  <p className="font-bold">{amountInWords(b.total)}</p>
+                </td>
+              </tr>
+              <tr>
+                <td className={`${cell} text-right`} colSpan={10}>
+                  <p className="font-bold">For {s.seller_name}:</p>
+                  <div className="h-14" />
+                  <p className="font-bold">Authorized Signatory</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2">Whether tax is payable under reverse charge - No</p>
+        <p className="mt-6 text-center text-[11px] text-neutral-500">
+          This is a computer-generated invoice. All rights reserved under HIGHBREED SUPPLIES.
+        </p>
       </article>
     </main>
   );

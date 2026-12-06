@@ -24,6 +24,10 @@ export type BusinessSettings = {
   free_trial_days: number;
   /** Incentive points a manager earns per card sold (activated). */
   points_per_card: number;
+  /** Cost price of one card (₹), for gross profit in reports. */
+  card_cost_inr: number;
+  /** Stock level at which reports flag "Reorder". */
+  reorder_level: number;
 };
 
 export const DEFAULT_SETTINGS: BusinessSettings = {
@@ -40,10 +44,12 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
     "Cards are non-refundable once activated. Replacement cards are charged separately.",
   free_trial_days: 7,
   points_per_card: 10,
+  card_cost_inr: 0,
+  reorder_level: 30,
 };
 
 const KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof BusinessSettings)[];
-const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days", "points_per_card"]);
+const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days", "points_per_card", "card_cost_inr", "reorder_level"]);
 
 export async function getSettings(db: DB): Promise<BusinessSettings> {
   const rows = await db

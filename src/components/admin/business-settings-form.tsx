@@ -52,6 +52,24 @@ export function BusinessSettingsForm({ settings }: { settings: BusinessSettings 
         required
       />
       <Input
+        name="card_cost_inr"
+        type="number"
+        min={0}
+        step="0.01"
+        label="Card cost price (₹)"
+        hint="Used for gross profit in Reports."
+        defaultValue={settings.card_cost_inr}
+      />
+      <Input
+        name="reorder_level"
+        type="number"
+        min={0}
+        step="1"
+        label="Reorder level (cards)"
+        hint="Reports flag stock at or below this."
+        defaultValue={settings.reorder_level}
+      />
+      <Input
         name="points_per_card"
         type="number"
         min={0}

@@ -4,6 +4,10 @@ import { HighbreedMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import {
   Banknote,
+  BarChart3,
+  FileText,
+  ReceiptText,
+  Wallet,
   Cpu,
   CreditCard,
   LayoutDashboard,
@@ -27,7 +31,11 @@ export type SidebarIconName =
   | "settings"
   | "cpu"
   | "share"
-  | "banknote";
+  | "banknote"
+  | "fileText"
+  | "chart"
+  | "receipt"
+  | "wallet";
 
 const ICONS: Record<SidebarIconName, LucideIcon> = {
   layoutDashboard: LayoutDashboard,
@@ -38,6 +46,10 @@ const ICONS: Record<SidebarIconName, LucideIcon> = {
   cpu: Cpu,
   share: Share2,
   banknote: Banknote,
+  fileText: FileText,
+  chart: BarChart3,
+  receipt: ReceiptText,
+  wallet: Wallet,
 };
 
 export type SidebarItem = {
