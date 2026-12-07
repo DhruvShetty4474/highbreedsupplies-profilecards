@@ -121,14 +121,23 @@ export async function buildReports(db: DB, range: ReportRange): Promise<Record<R
 
   // 5. Inventory (cards)
   const cards = await db
-    .select({ created: schema.cards.created_at, activated: schema.cards.activated_at, deleted: schema.cards.deleted_at })
+    .select({
+      created: schema.cards.created_at,
+      activated: schema.cards.activated_at,
+      deleted: schema.cards.deleted_at,
+      blocked: schema.cards.blocked_at,
+      status: schema.cards.status,
+    })
     .from(schema.cards);
   const before = (t: string | null) => Boolean(t && t < start);
   const within = (t: string | null) => Boolean(t && t >= start && t < end);
-  const opening = cards.filter((c) => before(c.created) && !before(c.activated) && !before(c.deleted)).length;
+  // Void = taken out of stock without a sale: deleted, or deactivated while never sold.
+  const voidAt = (c: (typeof cards)[number]) =>
+    c.deleted ?? (c.status === "BLOCKED" && !c.activated ? c.blocked : null);
+  const opening = cards.filter((c) => before(c.created) && !before(c.activated) && !before(voidAt(c))).length;
   const stockIn = cards.filter((c) => within(c.created)).length;
   const sold = cards.filter((c) => within(c.activated)).length;
-  const voided = cards.filter((c) => within(c.deleted) && !within(c.activated)).length;
+  const voided = cards.filter((c) => within(voidAt(c)) && !within(c.activated)).length;
   const closing = opening + stockIn - sold - voided;
   const inventory: Sheet = {
     name: "Inventory",

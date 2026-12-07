@@ -23,6 +23,7 @@ const config: Config = {
           actionDark: "#A67C00",
           /* Secondary — emerald green */
           forest: "#0B5C45",
+          deep: "#062E24",
           leaf: "#147A5A",
           mint: "#2FA87A",
           warn: "#C45C26",
