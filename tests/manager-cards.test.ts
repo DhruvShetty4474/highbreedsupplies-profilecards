@@ -85,3 +85,48 @@ describe("manager activation code (card not active yet)", () => {
     expect((await enter(a.public_token, a.activation_code!)).status).toBe(400); // printed code replaced
   });
 });
+
+describe("activation code limits, approval and expiry", () => {
+  it("2 codes per card, 3rd needs admin approval; codes expire", async () => {
+    const { POST: genRoute } = await import("@/app/api/manager/cards/[card_id]/activation-code/route");
+    const { POST: decide } = await import("@/app/api/admin/requests/[id]/route");
+    const { POST: codeEntry } = await import("@/app/api/activate/[token]/code/route");
+    await signedInAdmin();
+    await login("boss@example.com");
+    await managersRoute(req("/api/admin/managers", { body: { full_name: "Mgr Three", email: "mgr3@example.com", password: "Manager@123" } }));
+    const mgrId = await userIdFor(db, "mgr3@example.com");
+    const { cards } = await createBatch(db, { quantity: 1, label: "LIM", createdBy: null, baseUrl: "https://highfis.com", managerId: mgrId });
+    const card = cards[0];
+
+    await login("mgr3@example.com", "Manager@123");
+    const gen = () => genRoute(req(`/api/manager/cards/${card.card_id}/activation-code`, { body: {} }), params({ card_id: card.card_id }));
+    const first = await (await gen()).json();
+    expect(first.remaining).toBe(1);
+    expect(Date.parse(first.expires_at) - Date.now()).toBeLessThanOrEqual(30_000);
+    const second = await (await gen()).json();
+    expect(second.remaining).toBe(0);
+    const third = await gen();
+    expect(third.status).toBe(403);
+    expect((await third.json()).needs_approval).toBe(true);
+    const requests = await db.select().from(schema.codeRequests);
+    expect(requests).toHaveLength(1);
+    expect((await gen()).status).toBe(403); // still pending, no duplicate request
+    expect(await db.select().from(schema.codeRequests)).toHaveLength(1);
+
+    // Manager can't approve their own request.
+    expect((await decide(req(`/x`, { body: { approve: true } }), params({ id: requests[0].id }))).status).toBe(403);
+    await login("boss@example.com");
+    expect((await decide(req(`/x`, { body: { approve: true } }), params({ id: requests[0].id }))).status).toBe(200);
+
+    await login("mgr3@example.com", "Manager@123");
+    const fourth = await gen();
+    expect(fourth.status).toBe(200);
+    const { code } = await fourth.json();
+
+    // Expired code is refused.
+    await db.update(schema.cards).set({ code_expires_at: new Date(Date.now() - 1000).toISOString() }).where(eq(schema.cards.card_id, card.card_id));
+    await registerUser({ email: "late@example.com", username: "late_one" });
+    const late = await codeEntry(req(`/api/activate/${card.public_token}/code`, { body: { code } }), params({ token: card.public_token }));
+    expect(late.status).toBe(410);
+  });
+});

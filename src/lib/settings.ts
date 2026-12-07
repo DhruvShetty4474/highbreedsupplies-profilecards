@@ -28,6 +28,8 @@ export type BusinessSettings = {
   card_cost_inr: number;
   /** Stock level at which reports flag "Reorder". */
   reorder_level: number;
+  /** Seconds a manager-generated activation code stays valid. */
+  code_ttl_seconds: number;
 };
 
 export const DEFAULT_SETTINGS: BusinessSettings = {
@@ -46,10 +48,11 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   points_per_card: 10,
   card_cost_inr: 0,
   reorder_level: 30,
+  code_ttl_seconds: 30,
 };
 
 const KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof BusinessSettings)[];
-const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days", "points_per_card", "card_cost_inr", "reorder_level"]);
+const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days", "points_per_card", "card_cost_inr", "reorder_level", "code_ttl_seconds"]);
 
 export async function getSettings(db: DB): Promise<BusinessSettings> {
   const rows = await db

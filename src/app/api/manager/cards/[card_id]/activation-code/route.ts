@@ -17,10 +17,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ ca
     const { card_id } = await params;
     const r = await generateManagerCode(getDb(), card_id, me);
     if (!r.ok) {
+      if (r.reason === "needs_approval") {
+        return NextResponse.json(
+          {
+            error:
+              r.requestStatus === "PENDING"
+                ? "Waiting for admin approval for another code."
+                : "You have used both codes for this card. A request was sent to the admin for approval.",
+            needs_approval: true,
+          },
+          { status: 403 }
+        );
+      }
       const [status, error] = ERRORS[r.reason];
       return NextResponse.json({ error }, { status });
     }
-    return NextResponse.json({ ok: true, code: r.code });
+    return NextResponse.json({ ok: true, code: r.code, expires_at: r.expiresAt, remaining: r.remaining });
   } catch (err) {
     return errorResponse(err);
   }

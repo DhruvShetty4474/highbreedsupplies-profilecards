@@ -70,6 +70,15 @@ export function BusinessSettingsForm({ settings }: { settings: BusinessSettings 
         defaultValue={settings.reorder_level}
       />
       <Input
+        name="code_ttl_seconds"
+        type="number"
+        min={10}
+        max={86400}
+        step="1"
+        label="Activation code valid for (seconds)"
+        defaultValue={settings.code_ttl_seconds}
+      />
+      <Input
         name="points_per_card"
         type="number"
         min={0}

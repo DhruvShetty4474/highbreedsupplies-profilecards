@@ -191,7 +191,7 @@ export async function createBatch(db: DB, opts: NewBatch) {
 
 export type ReserveResult =
   | { ok: true; cardId: string; managerId: string | null }
-  | { ok: false; reason: "not_found" | "blocked" | "taken" | "bad_code" | "code_used" };
+  | { ok: false; reason: "not_found" | "blocked" | "taken" | "bad_code" | "code_used" | "code_expired" };
 
 /** Typed activation code, normalised: " k7p2-qx " → "K7P2QX". */
 export function normaliseCardCode(code: string) {
@@ -274,6 +274,10 @@ export async function reserveCard(
   }
   const mine = { ok: true, cardId: card.card_id, managerId: card.manager_id } as const;
   if (card.user_id === userId && card.status !== "UNCLAIMED") return mine;
+  // Manager-generated codes are short-lived (Settings → "Activation code valid for").
+  if (card.status === "UNCLAIMED" && card.code_expires_at && card.code_expires_at < new Date().toISOString()) {
+    return { ok: false, reason: "code_expired" };
+  }
   if (card.status !== "UNCLAIMED") return { ok: false, reason: "taken" };
 
   const now = new Date().toISOString();

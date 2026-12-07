@@ -7,6 +7,8 @@ import { getSessionProfile } from "@/lib/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminRole } from "@/lib/roles";
+import { getDb } from "@/db";
+import { pendingRequestCount } from "@/lib/code-requests";
 
 const items: SidebarItem[] = [
   {
@@ -47,6 +49,12 @@ const items: SidebarItem[] = [
     description: "Write URL + verify chip",
   },
   {
+    href: "/admin/requests",
+    label: "Requests",
+    icon: "receipt",
+    description: "Approve extra activation codes",
+  },
+  {
     href: "/admin/reports",
     label: "Reports",
     icon: "chart",
@@ -71,6 +79,11 @@ export default async function AdminLayout({
   const profile = await getSessionProfile();
   if (!profile) redirect("/login?next=/admin");
   if (!isAdminRole(profile.role)) redirect("/dashboard");
+  // Show how many code requests are waiting, right in the menu.
+  const pending = await pendingRequestCount(getDb()).catch(() => 0);
+  const nav = items.map((i) =>
+    i.href === "/admin/requests" && pending ? { ...i, label: `Requests (${pending})` } : i
+  );
 
   return (
     <div className="min-h-dvh bg-hb-fog">
@@ -80,7 +93,7 @@ export default async function AdminLayout({
         items={
           profile.role === "superadmin"
             ? [
-                ...items.slice(0, -1),
+                ...nav.slice(0, -1),
                 {
                   href: "/admin/payroll",
                   label: "Payroll",
@@ -93,9 +106,9 @@ export default async function AdminLayout({
                   icon: "users",
                   description: "Create & remove admins",
                 },
-                items[items.length - 1],
+                nav[nav.length - 1],
               ]
-            : items
+            : nav
         }
         footer={
           <div className="space-y-3">

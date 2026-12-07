@@ -208,6 +208,12 @@ export const cards = sqliteTable(
     manager_code_hash: text("manager_code_hash"),
     manager_code_by: text("manager_code_by"),
     manager_code_at: text("manager_code_at"),
+    /** When the manager-generated code stops working. */
+    code_expires_at: text("code_expires_at"),
+    /** How many codes the manager generated for this card. */
+    code_generations: integer("code_generations").notNull().default(0),
+    /** Extra generations granted by an admin (approved requests). */
+    code_extra_allowed: integer("code_extra_allowed").notNull().default(0),
     /** Soft delete: hidden from inventory, never resolves, data kept. */
     deleted_at: text("deleted_at"),
     /** Factory NFC write state — independent of activation `status`. */
@@ -368,3 +374,22 @@ export const managerPay = sqliteTable("manager_pay", {
   commission_pct_bp: integer("commission_pct_bp").notNull().default(0),
   updated_at: text("updated_at").notNull().default(nowIso),
 });
+
+/** Manager asks an admin for another activation code (after the 2 allowed). */
+export const codeRequests = sqliteTable(
+  "code_requests",
+  {
+    id: text("id").primaryKey(),
+    card_id: text("card_id")
+      .notNull()
+      .references(() => cards.card_id, { onDelete: "cascade" }),
+    manager_id: text("manager_id")
+      .notNull()
+      .references(() => profiles.user_id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["PENDING", "APPROVED", "REJECTED"] }).notNull().default("PENDING"),
+    decided_by: text("decided_by"),
+    decided_at: text("decided_at"),
+    created_at: text("created_at").notNull().default(nowIso),
+  },
+  (t) => [index("idx_code_requests_status").on(t.status, t.created_at)]
+);

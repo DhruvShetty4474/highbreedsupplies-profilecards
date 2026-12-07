@@ -13,6 +13,7 @@ const bodySchema = z.object({
   points_per_card: z.coerce.number().int().min(0).max(100000).optional(),
   card_cost_inr: z.coerce.number().min(0).max(100000).optional(),
   reorder_level: z.coerce.number().int().min(0).max(1000000).optional(),
+  code_ttl_seconds: z.coerce.number().int().min(10).max(86400).optional(),
   seller_name: z.string().trim().min(2).max(120),
   seller_gstin: z
     .string()

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export type ManagerCard = {
   card_id: string;
@@ -29,6 +29,19 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
   const [open, setOpen] = useState<ManagerCard | null>(null);
   const [code, setCode] = useState<{ code: string; expires: string } | null>(null);
   const [actCode, setActCode] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [left, setLeft] = useState(0);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [approval, setApproval] = useState<string | null>(null);
+  // Countdown for the short-lived code.
+  useEffect(() => {
+    if (!expiresAt) return;
+    const tick = () => setLeft(Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000)));
+    tick();
+    const t = window.setInterval(tick, 250);
+    return () => window.clearInterval(t);
+  }, [expiresAt]);
+  const expired = Boolean(actCode && expiresAt && left === 0);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -43,22 +56,30 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
     setOpen(c);
     setCode(null);
     setActCode(null);
+    setExpiresAt(null);
+    setRemaining(null);
+    setApproval(null);
     setError(null);
   }
 
   async function makeActivationCode() {
     if (!open) return;
-    if (!actCode && !window.confirm("Generate a new activation code for this card? Any earlier code stops working.")) return;
     setPending(true);
     setError(null);
+    setApproval(null);
     const res = await fetch(`/api/manager/cards/${open.card_id}/activation-code`, { method: "POST" });
     const j = await res.json().catch(() => ({}));
     setPending(false);
     if (!res.ok) {
-      setError(j.error || "Could not generate a code");
+      if (j.needs_approval) {
+        setActCode(null);
+        setApproval(j.error);
+      } else setError(j.error || "Could not generate a code");
       return;
     }
     setActCode(j.code);
+    setExpiresAt(Date.parse(j.expires_at));
+    setRemaining(typeof j.remaining === "number" ? j.remaining : null);
   }
 
   async function activate() {
@@ -173,17 +194,28 @@ export function ManagerCardList({ cards, showManager }: { cards: ManagerCard[]; 
                 actCode ? (
                   <div className="rounded-2xl bg-hb-mist px-4 py-5 text-center">
                     <p className="text-xs uppercase tracking-[0.14em] text-hb-leaf">Activation code for {open.card_id}</p>
-                    <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-hb-deep">{actCode}</p>
+                    <p className={`mt-2 font-mono text-4xl font-bold tracking-[0.3em] ${expired ? "text-hb-leaf/50 line-through" : "text-hb-deep"}`}>{actCode}</p>
+                    <p className={`mt-2 text-sm font-semibold ${expired ? "text-hb-danger" : left <= 10 ? "text-orange-700" : "text-hb-forest"}`}>
+                      {expired ? "Expired" : `Valid for ${left}s`}
+                    </p>
+                    {remaining !== null ? (
+                      <p className="mt-1 text-xs text-hb-leaf">
+                        {remaining > 0 ? `${remaining} more code${remaining === 1 ? "" : "s"} allowed for this card` : "Next code needs admin approval"}
+                      </p>
+                    ) : null}
 
                     <button type="button" onClick={makeActivationCode} disabled={pending} className="mt-3 text-xs font-semibold text-hb-action">
-                      {pending ? "…" : "Generate a new code"}
+                      {pending ? "…" : remaining === 0 ? "Request another code" : "Generate a new code"}
                     </button>
                   </div>
                 ) : (
                   <>
 
+                    {approval ? (
+                      <p className="rounded-xl bg-orange-50 px-4 py-3 text-sm text-orange-800 ring-1 ring-orange-200">{approval}</p>
+                    ) : null}
                     <Button type="button" onClick={makeActivationCode} disabled={pending} className="w-full">
-                      {pending ? "Generating…" : "Generate activation code"}
+                      {pending ? "Generating…" : approval ? "Check again" : "Generate activation code"}
                     </Button>
                   </>
                 )

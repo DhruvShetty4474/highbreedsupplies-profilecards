@@ -379,11 +379,25 @@ export async function issueCardCashCode(
 // again replaces it, so a code made for the wrong card wastes nothing.
 // ---------------------------------------------------------------------------
 
+/** Generations a manager gets per card before an admin must approve more. */
+export const FREE_CODE_GENERATIONS = 2;
+
+export type GenerateCodeResult =
+  | { ok: true; code: string; expiresAt: string; remaining: number | null }
+  | { ok: false; reason: "not_found" | "forbidden" | "not_available" }
+  | { ok: false; reason: "needs_approval"; requestStatus: "PENDING" | "REJECTED" | "NEW" };
+
+/**
+ * New activation code for a card that isn't sold yet. It replaces the old one
+ * and works for `code_ttl_seconds` (default 30 s). Managers get 2 per card;
+ * after that each extra one needs an admin's approval (a request is filed
+ * automatically). Admins are never limited.
+ */
 export async function generateManagerCode(
   db: DB,
   cardId: string,
   actor: { user_id: string; role: string }
-): Promise<{ ok: true; code: string } | { ok: false; reason: "not_found" | "forbidden" | "not_available" }> {
+): Promise<GenerateCodeResult> {
   const card = await db
     .select()
     .from(schema.cards)
@@ -393,15 +407,43 @@ export async function generateManagerCode(
   const admin = actor.role === "admin" || actor.role === "superadmin";
   if (!admin && card.manager_id !== actor.user_id) return { ok: false, reason: "forbidden" };
   if (card.status !== "UNCLAIMED") return { ok: false, reason: "not_available" };
+
+  const allowed = FREE_CODE_GENERATIONS + card.code_extra_allowed;
+  if (!admin && card.code_generations >= allowed) {
+    const open = await db
+      .select({ status: schema.codeRequests.status })
+      .from(schema.codeRequests)
+      .where(and(eq(schema.codeRequests.card_id, card.card_id), eq(schema.codeRequests.status, "PENDING")))
+      .get();
+    if (open) return { ok: false, reason: "needs_approval", requestStatus: "PENDING" };
+    await db.insert(schema.codeRequests).values({
+      id: `req_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+      card_id: card.card_id,
+      manager_id: actor.user_id,
+    });
+    const { notifyAdminsOfCodeRequest } = await import("@/lib/code-requests");
+    await notifyAdminsOfCodeRequest(db, card.card_id, actor.user_id).catch(() => undefined);
+    return { ok: false, reason: "needs_approval", requestStatus: "NEW" };
+  }
+
   const { generateActivationCode } = await import("@/lib/cards");
+  const { getSettings } = await import("@/lib/settings");
+  const { code_ttl_seconds } = await getSettings(db);
   const code = generateActivationCode();
-  const now = new Date().toISOString();
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + code_ttl_seconds * 1000).toISOString();
   await db
     .update(schema.cards)
-    // Same as the printed code: it becomes the card's activation code (the old one stops working).
-    .set({ activation_code: code, manager_code_by: actor.user_id, manager_code_at: now, updated_at: now })
+    .set({
+      activation_code: code,
+      manager_code_by: actor.user_id,
+      manager_code_at: now.toISOString(),
+      code_expires_at: expiresAt,
+      code_generations: admin ? card.code_generations : card.code_generations + 1,
+      updated_at: now.toISOString(),
+    })
     .where(eq(schema.cards.card_id, card.card_id));
-  return { ok: true, code };
+  return { ok: true, code, expiresAt, remaining: admin ? null : allowed - card.code_generations - 1 };
 }
 
 
