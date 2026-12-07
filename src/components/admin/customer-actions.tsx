@@ -1,0 +1,116 @@
+"use client";
+
+import { Eye, MoreHorizontal, Pencil, Power, PowerOff, Share2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+/** Deactivate / reactivate a customer or manager (sign-in blocked, profile hidden, data kept). */
+export async function setCustomerActive(userId: string, name: string, active: boolean) {
+  const ok = window.confirm(
+    active
+      ? `Reactivate ${name}? They can sign in again and their profile and card come back.`
+      : `Deactivate ${name}? They are signed out, can't sign in, and their profile and card stop working. You can reactivate them later.`
+  );
+  if (!ok) return false;
+  const res = await fetch(`/api/admin/customers/${userId}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: active ? "reactivate" : "deactivate" }),
+  });
+  if (!res.ok) window.alert((await res.json().catch(() => ({}))).error || "Could not update");
+  return res.ok;
+}
+
+export function CustomerActions({
+  userId,
+  username,
+  name,
+  deactivated,
+}: {
+  userId: string;
+  username: string;
+  name: string;
+  deactivated: boolean;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+
+  const btn =
+    "hb-focus inline-flex h-9 items-center gap-1.5 rounded-xl border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition hover:bg-hb-mist";
+  const item = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-hb-mist";
+
+  return (
+    <div className="flex items-center gap-2">
+      <Link href={`/admin/share/${userId}`} className={btn}>
+        <Share2 className="h-4 w-4" /> Share
+      </Link>
+      <div className="relative" ref={ref}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`More actions for ${name}`}
+          className={`${btn} w-9 justify-center px-0`}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </button>
+        {open ? (
+          <div role="menu" className="absolute right-0 z-30 mt-2 w-48 rounded-2xl border border-hb-sand/80 bg-white p-1.5 shadow-lift">
+            <Link role="menuitem" href={`/admin/customers/${userId}`} className={`${item} text-hb-forest`}>
+              <Pencil className="h-4 w-4" /> Edit + preview
+            </Link>
+            <a role="menuitem" href={`/${username}`} target="_blank" rel="noreferrer" className={`${item} text-hb-forest`}>
+              <Eye className="h-4 w-4" /> Visitor view
+            </a>
+            <div className="my-1 border-t border-hb-sand/70" />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={async () => {
+                setOpen(false);
+                if (await setCustomerActive(userId, name, deactivated)) router.refresh();
+              }}
+              className={`${item} ${deactivated ? "text-hb-action" : "text-orange-700"}`}
+            >
+              {deactivated ? <Power className="h-4 w-4" /> : <PowerOff className="h-4 w-4" />}
+              {deactivated ? "Reactivate" : "Deactivate"}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Edit page button (replaces "Delete user"). */
+export function CustomerStatusButton({ userId, name, deactivated }: { userId: string; name: string; deactivated: boolean }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (await setCustomerActive(userId, name, deactivated)) router.refresh();
+      }}
+      className={`hb-focus inline-flex h-10 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-semibold ${
+        deactivated ? "border-hb-action/40 text-hb-action" : "border-orange-300 text-orange-700"
+      }`}
+    >
+      {deactivated ? <Power className="h-4 w-4" /> : <PowerOff className="h-4 w-4" />}
+      {deactivated ? "Reactivate" : "Deactivate"}
+    </button>
+  );
+}

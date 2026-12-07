@@ -3,6 +3,7 @@ import { fetchProfileByUsername } from "@/lib/data";
 import { getSessionProfile } from "@/lib/auth";
 import { recordViewerAsLead } from "@/lib/leads";
 import { hasPaidAccess } from "@/lib/access";
+import { isAdminRole } from "@/lib/roles";
 import { RESERVED_USERNAMES as RESERVED } from "@/lib/utils";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -34,11 +35,23 @@ export default async function UsernameProfilePage({ params }: Props) {
 
   const profile = await fetchProfileByUsername(username);
   if (!profile) notFound();
-  if (!(await hasPaidAccess(profile))) notFound();
-
-  // Visitors get the contact file automatically; the owner viewing their own page doesn't.
   const viewer = await getSessionProfile().catch(() => null);
+  const live = await hasPaidAccess(profile);
+  // Hidden profiles (trial over / unpaid) are 404 for the public, but admins can still preview them.
+  if (!live) {
+    if (!viewer || !isAdminRole(viewer.role)) notFound();
+    return (
+      <>
+        <div className="sticky top-0 z-50 bg-orange-100 px-4 py-2 text-center text-sm font-semibold text-orange-900">
+          Admin preview: this profile is not public (free trial ended or card not paid).
+        </div>
+        <PublicProfile profile={profile} />
+      </>
+    );
+  }
+
   // Signed-in visitors land in the owner's Contacts automatically.
   await recordViewerAsLead(profile.user_id, viewer).catch(() => undefined);
+  // Visitors get the contact file automatically; the owner viewing their own page doesn't.
   return <PublicProfile profile={profile} autoSaveContact={viewer?.user_id !== profile.user_id} />;
 }

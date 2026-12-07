@@ -86,6 +86,9 @@ export default async function AdminCardsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <BatchManagerSelect batchId={b.batch_id} managerId={b.manager_id ?? null} managers={managers} />
+                  <a href={`/api/admin/cards/qr-zip?batch=${encodeURIComponent(b.batch_id)}`} className="text-xs font-semibold text-hb-action">
+                    QR codes (ZIP)
+                  </a>
                   <a href={`/api/admin/batches/${b.batch_id}/export`} className="text-xs font-semibold text-hb-action">
                     Export CSV
                   </a>

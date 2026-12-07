@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { type DB, schema } from "@/db";
 import { releaseCard } from "@/lib/cards";
 
@@ -42,4 +42,25 @@ export async function isDeletedUser(db: DB, userId: string) {
     .where(eq(schema.profiles.user_id, userId))
     .get();
   return Boolean(row?.d);
+}
+
+/**
+ * Undo a deactivation: the account can sign in again, the profile is back,
+ * and cards blocked by the deactivation return to their previous state.
+ * (Reservations released at deactivation stay released.)
+ */
+export async function reactivateUser(db: DB, userId: string) {
+  const now = new Date().toISOString();
+  await db
+    .update(schema.profiles)
+    .set({ deleted_at: null, updated_at: now })
+    .where(eq(schema.profiles.user_id, userId));
+  await db
+    .update(schema.cards)
+    .set({
+      status: sql`CASE WHEN ${schema.cards.activated_at} IS NULL THEN 'RESERVED' ELSE 'ACTIVE' END`,
+      blocked_at: null,
+      updated_at: now,
+    })
+    .where(and(eq(schema.cards.user_id, userId), eq(schema.cards.status, "BLOCKED")));
 }

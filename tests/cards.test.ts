@@ -343,3 +343,21 @@ describe("single-use activation code", () => {
     expect(listed.owner_name).toBeTruthy();
   });
 });
+
+describe("large batches stay under D1's 100-parameter limit", () => {
+  it("each INSERT chunk binds at most 100 values; 200-card batch works", async () => {
+    const { CARD_INSERT_CHUNK } = await import("@/lib/cards");
+    const row = (i: number) => ({
+      card_id: `HB9${i}`, public_token: `t${i}`, nfc_url: "u", qr_url: "u", batch_id: "b", manager_id: null, activation_code: "C",
+    });
+    const q = db.insert(schema.cards).values(Array.from({ length: CARD_INSERT_CHUNK }, (_, i) => row(i))).toSQL();
+    expect(q.params.length).toBeLessThanOrEqual(100);
+    const { cards } = await createBatch(db, { quantity: 200, label: "Big", createdBy: null, baseUrl: BASE });
+    expect(cards).toHaveLength(200);
+    expect(cards[199].card_id).toBe(formatCardIdFor(cards[0].card_id, 199));
+  });
+});
+
+function formatCardIdFor(first: string, offset: number) {
+  return `HB${String(Number(first.slice(2)) + offset).padStart(6, "0")}`;
+}

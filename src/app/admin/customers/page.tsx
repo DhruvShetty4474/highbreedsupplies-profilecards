@@ -1,5 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
-import { fetchClientProfiles, fetchStats } from "@/lib/data";
+import { fetchClientProfilesForAdmin, fetchStats } from "@/lib/data";
+import { CustomerActions } from "@/components/admin/customer-actions";
 import { CreateCustomerForm } from "@/components/admin/create-customer-form";
 import Link from "next/link";
 
@@ -8,7 +9,7 @@ export const metadata = { title: "Customers" };
 export default async function AdminCustomersPage() {
   const me = await requireAdminPage();
   const customers = await Promise.all(
-    (await fetchClientProfiles()).map(async (p) => ({
+    (await fetchClientProfilesForAdmin()).map(async (p) => ({
       user_id: p.user_id,
       login_id: p.username,
       profile: p,
@@ -42,7 +43,7 @@ export default async function AdminCustomersPage() {
         <CreateCustomerForm />
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-hb-sand/80 bg-white shadow-soft">
+      <section className="rounded-2xl border border-hb-sand/80 bg-white shadow-soft">
         <div className="hidden grid-cols-[1.2fr_1fr_1.2fr_auto] gap-3 border-b border-hb-sand bg-hb-fog/70 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-hb-leaf md:grid">
           <span>Customer</span>
           <span>Login ID</span>
@@ -60,6 +61,11 @@ export default async function AdminCustomersPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-hb-ink">
                     {c.profile.full_name}
+                    {c.profile.deactivated ? (
+                      <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 ring-1 ring-red-200">
+                        Deactivated
+                      </span>
+                    ) : null}
                     {c.profile.role === "manager" ? (
                       <span className="ml-2 rounded-full bg-hb-mist px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-hb-action">
                         Manager
@@ -75,26 +81,13 @@ export default async function AdminCustomersPage() {
                   {stats.reaches} reaches · {stats.shares} shares ·{" "}
                   {stats.contact_saves} saves
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href={`/admin/customers/${c.user_id}`}
-                    className="text-xs font-semibold text-hb-action"
-                  >
-                    Edit + preview
-                  </Link>
-                  <Link
-                    href={`/admin/share/${c.user_id}`}
-                    className="text-xs font-semibold text-hb-action"
-                  >
-                    Share
-                  </Link>
-                  <Link
-                    href={`/${c.profile.username}`}
-                    target="_blank"
-                    className="text-xs font-semibold text-hb-leaf"
-                  >
-                    Visitor view
-                  </Link>
+                <div className="md:justify-self-end">
+                  <CustomerActions
+                    userId={c.user_id}
+                    username={c.profile.username}
+                    name={c.profile.full_name || c.profile.username}
+                    deactivated={c.profile.deactivated}
+                  />
                 </div>
               </li>
             );

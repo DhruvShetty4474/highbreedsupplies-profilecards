@@ -73,3 +73,46 @@ describe("admin deletes a user", () => {
     expect((await del(admId, "adm_user")).status).toBe(404);
   });
 });
+
+describe("deactivate / reactivate + QR zip + admin preview", () => {
+  it("deactivate blocks sign-in and hides the profile; reactivate restores it", async () => {
+    const { POST: statusRoute } = await import("@/app/api/admin/customers/[userId]/status/route");
+    const { createBatch: mk, claimCard } = await import("@/lib/cards");
+    const { cards } = await mk(db, { quantity: 1, label: "DA", createdBy: null, baseUrl: "https://highfis.com" });
+    await registerUser({ email: "da@example.com", username: "da_user" });
+    const uid = await userIdFor(db, "da@example.com");
+    await claimCard(db, cards[0].public_token, uid);
+
+    await signedInAdmin();
+    await login("boss@example.com");
+    const call = (action: string) =>
+      statusRoute(req(`/api/admin/customers/${uid}/status`, { body: { action } }), params({ userId: uid }));
+    expect((await call("deactivate")).status).toBe(200);
+    expect((await login("da@example.com")).res.status).not.toBe(200);
+    const blocked = await db.select().from(schema.cards).where(eq(schema.cards.card_id, cards[0].card_id)).get();
+    expect(blocked?.status).toBe("BLOCKED");
+
+    await login("boss@example.com");
+    expect((await call("reactivate")).status).toBe(200);
+    expect((await login("da@example.com")).res.status).toBe(200);
+    const back = await db.select().from(schema.cards).where(eq(schema.cards.card_id, cards[0].card_id)).get();
+    expect(back?.status).toBe("ACTIVE");
+  });
+
+  it("QR zip by batch and by series", async () => {
+    const { GET: zipRoute } = await import("@/app/api/admin/cards/qr-zip/route");
+    const { unzipSync } = await import("fflate");
+    const { createBatch: mk } = await import("@/lib/cards");
+    const { batchId, cards } = await mk(db, { quantity: 3, label: "Z", createdBy: null, baseUrl: "https://highfis.com" });
+    await signedInAdmin();
+    await login("boss@example.com");
+    const byBatch = await zipRoute(req(`/api/admin/cards/qr-zip?batch=${batchId}`));
+    expect(Object.keys(unzipSync(new Uint8Array(await byBatch.arrayBuffer())))).toHaveLength(3);
+    const bySeries = await zipRoute(req(`/api/admin/cards/qr-zip?from=${cards[0].card_id}&to=${cards[1].card_id}`));
+    expect(Object.keys(unzipSync(new Uint8Array(await bySeries.arrayBuffer())))).toEqual([
+      `${cards[0].card_id}.svg`,
+      `${cards[1].card_id}.svg`,
+    ]);
+    expect((await zipRoute(req(`/api/admin/cards/qr-zip`))).status).toBe(400);
+  });
+});

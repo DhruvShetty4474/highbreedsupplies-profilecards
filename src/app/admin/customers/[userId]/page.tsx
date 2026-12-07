@@ -1,9 +1,9 @@
 import { requireAdminPage } from "@/lib/auth";
 import { ProfileWorkbench } from "@/components/dashboard/profile-workbench";
-import { fetchProfileById } from "@/lib/data";
+import { fetchProfileByIdForAdmin } from "@/lib/data";
 import { appUrl } from "@/lib/utils";
 import Link from "next/link";
-import { DeleteUserButton } from "@/components/admin/delete-user-button";
+import { CustomerStatusButton } from "@/components/admin/customer-actions";
 import { isAdminRole } from "@/lib/roles";
 import { notFound } from "next/navigation";
 
@@ -14,7 +14,7 @@ type Props = { params: Promise<{ userId: string }> };
 export default async function AdminEditCustomerPage({ params }: Props) {
   await requireAdminPage();
   const { userId } = await params;
-  const profile = await fetchProfileById(userId);
+  const profile = await fetchProfileByIdForAdmin(userId);
   if (!profile || isAdminRole(profile.role)) notFound();
 
   return (
@@ -36,7 +36,11 @@ export default async function AdminEditCustomerPage({ params }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <DeleteUserButton userId={profile.user_id} username={profile.username} />
+          <CustomerStatusButton
+            userId={profile.user_id}
+            name={profile.full_name || profile.username}
+            deactivated={profile.deactivated}
+          />
           <Link
             href={`/${profile.username}`}
             target="_blank"

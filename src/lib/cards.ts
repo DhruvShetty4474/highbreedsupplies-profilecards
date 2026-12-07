@@ -141,6 +141,11 @@ export type NewBatch = {
  * come from a persistent counter, so they can never collide; a failed
  * attempt only leaves a gap in the sequence.
  */
+/** Bound values per inserted card row, incl. defaulted columns (asserted in tests/cards.test.ts). */
+export const CARD_COLS = 11;
+/** Cards per INSERT: D1 allows at most 100 bound parameters per statement. */
+export const CARD_INSERT_CHUNK = Math.floor(90 / CARD_COLS);
+
 export async function createBatch(db: DB, opts: NewBatch) {
   const start = await reserveSequence(db, "card_id", opts.quantity);
   const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -163,7 +168,7 @@ export async function createBatch(db: DB, opts: NewBatch) {
       };
     });
 
-    const CHUNK = 15; // keep under D1's 100 bound-parameter limit
+    const CHUNK = CARD_INSERT_CHUNK;
     const inserts = [];
     for (let i = 0; i < cards.length; i += CHUNK) {
       inserts.push(db.insert(schema.cards).values(cards.slice(i, i + CHUNK)));
@@ -186,6 +191,14 @@ export async function createBatch(db: DB, opts: NewBatch) {
       if (!String(err).includes("UNIQUE")) break;
     }
   }
+  // Give the reserved numbers back (only if nobody reserved after us), so a
+  // failed batch never leaves a gap in the card numbers.
+  await db
+    .update(schema.counters)
+    .set({ value: start - 1 })
+    .where(and(eq(schema.counters.name, "card_id"), eq(schema.counters.value, start + opts.quantity - 1)))
+    .run()
+    .catch(() => undefined);
   throw lastError;
 }
 

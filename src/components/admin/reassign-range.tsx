@@ -78,9 +78,29 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
         </select>
       </label>
       <div className="md:col-span-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Updating…" : "Reassign series"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={pending}>
+            {pending ? "Updating…" : "Reassign series"}
+          </Button>
+          <button
+            type="button"
+            onClick={(e) => {
+              const form = (e.currentTarget as HTMLButtonElement).form!;
+              const f = new FormData(form);
+              const from = String(f.get("from_card_id") || "").trim();
+              const to = String(f.get("to_card_id") || "").trim();
+              if (!from || !to) {
+                setError("Enter From and To card numbers first");
+                return;
+              }
+              setError(null);
+              window.location.href = `/api/admin/cards/qr-zip?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+            }}
+            className="inline-flex h-12 items-center gap-2 rounded-2xl border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-forest hover:bg-hb-mist"
+          >
+            Download QR codes (ZIP)
+          </button>
+        </div>
         {error ? (
           <p className="mt-2 text-sm text-hb-danger" role="alert">
             {error}

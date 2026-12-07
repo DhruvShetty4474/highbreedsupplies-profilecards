@@ -240,3 +240,19 @@ export async function fetchAdminMetrics(): Promise<AdminMetrics> {
     batches: batches?.n ?? 0,
   };
 }
+
+/** Admin list: customers + managers INCLUDING deactivated ones (flagged). */
+export async function fetchClientProfilesForAdmin(): Promise<(Profile & { deactivated: boolean })[]> {
+  const rows = await getDb()
+    .select()
+    .from(schema.profiles)
+    .where(inArray(schema.profiles.role, ["client", "manager"]))
+    .orderBy(desc(schema.profiles.created_at));
+  return rows.map((r) => ({ ...toProfile(r), deactivated: Boolean(r.deleted_at) }));
+}
+
+/** Admin: any customer/manager profile by id, including deactivated ones. */
+export async function fetchProfileByIdForAdmin(userId: string) {
+  const row = await getDb().select().from(schema.profiles).where(eq(schema.profiles.user_id, userId)).get();
+  return row ? { ...toProfile(row), deactivated: Boolean(row.deleted_at) } : null;
+}
