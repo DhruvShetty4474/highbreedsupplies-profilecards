@@ -9,7 +9,7 @@ import { appUrl } from "@/lib/utils";
 
 // No `start_sequence`: card_ids always come from the persistent counter.
 const bodySchema = z.object({
-  quantity: z.number().int().min(1).max(500),
+  quantity: z.number().int().min(1).max(1000),
   batch_label: z.string().min(2).max(120),
   notes: z.string().max(500).optional(),
   /** Manager who sells this batch; customers get referred to them. */

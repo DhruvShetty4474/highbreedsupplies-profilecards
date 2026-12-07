@@ -352,9 +352,9 @@ describe("large batches stay under D1's 100-parameter limit", () => {
     });
     const q = db.insert(schema.cards).values(Array.from({ length: CARD_INSERT_CHUNK }, (_, i) => row(i))).toSQL();
     expect(q.params.length).toBeLessThanOrEqual(100);
-    const { cards } = await createBatch(db, { quantity: 200, label: "Big", createdBy: null, baseUrl: BASE });
-    expect(cards).toHaveLength(200);
-    expect(cards[199].card_id).toBe(formatCardIdFor(cards[0].card_id, 199));
+    const { cards } = await createBatch(db, { quantity: 1000, label: "Big", createdBy: null, baseUrl: BASE });
+    expect(cards).toHaveLength(1000);
+    expect(cards[999].card_id).toBe(formatCardIdFor(cards[0].card_id, 999));
   });
 });
 

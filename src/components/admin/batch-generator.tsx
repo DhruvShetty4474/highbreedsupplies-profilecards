@@ -78,7 +78,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
           label="Quantity"
           type="number"
           min={2}
-          max={500}
+          max={1000}
           defaultValue={5}
           required
         />
