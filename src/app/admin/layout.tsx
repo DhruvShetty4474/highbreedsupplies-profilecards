@@ -55,6 +55,12 @@ const items: SidebarItem[] = [
     description: "Approve extra activation codes",
   },
   {
+    href: "/admin/payroll",
+    label: "Payroll",
+    icon: "wallet",
+    description: "Manager salary & commission",
+  },
+  {
     href: "/admin/reports",
     label: "Reports",
     icon: "chart",
@@ -94,12 +100,6 @@ export default async function AdminLayout({
           profile.role === "superadmin"
             ? [
                 ...nav.slice(0, -1),
-                {
-                  href: "/admin/payroll",
-                  label: "Payroll",
-                  icon: "wallet",
-                  description: "Manager salary & commission",
-                },
                 {
                   href: "/admin/admins",
                   label: "Admins",

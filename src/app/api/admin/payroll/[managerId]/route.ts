@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { errorResponse } from "@/lib/api";
-import { requireSuperAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { assertManager } from "@/lib/managers";
 
 const bodySchema = z.object({
@@ -11,10 +11,10 @@ const bodySchema = z.object({
   commission_pct: z.coerce.number().min(0).max(100),
 });
 
-/** Super admin: set a manager's monthly salary and commission. */
+/** Admins: set a manager's monthly salary and commission. */
 export async function POST(request: Request, { params }: { params: Promise<{ managerId: string }> }) {
   try {
-    await requireSuperAdmin();
+    await requireAdmin();
     const { managerId } = await params;
     const db = getDb();
     if (!(await assertManager(db, managerId))) {

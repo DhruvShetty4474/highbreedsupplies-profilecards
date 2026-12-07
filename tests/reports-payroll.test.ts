@@ -63,14 +63,16 @@ describe("reports", () => {
 });
 
 describe("payroll", () => {
-  it("salary + commission per manager; super admin only", async () => {
+  it("salary + commission per manager; admins and super admin, not managers", async () => {
     const { mgr } = await paidSale();
     const body = { base_salary_inr: 15000, commission_per_card_inr: 50, commission_pct: 5 };
-    // plain admin is refused
+    // a manager is refused; a regular admin is allowed
+    await login("mgr@example.com");
+    expect((await payRoute(req(`/api/admin/payroll/${mgr}`, { body }), params({ managerId: mgr }))).status).toBe(403);
     await registerUser({ email: "adm@example.com", username: "adm_x" });
     await db.update(schema.profiles).set({ role: "admin" }).where(eq(schema.profiles.email, "adm@example.com"));
     await login("adm@example.com");
-    expect((await payRoute(req(`/api/admin/payroll/${mgr}`, { body }), params({ managerId: mgr }))).status).toBe(403);
+    expect((await payRoute(req(`/api/admin/payroll/${mgr}`, { body }), params({ managerId: mgr }))).status).toBe(200);
 
     await signedInAdmin();
     await login("boss@example.com");

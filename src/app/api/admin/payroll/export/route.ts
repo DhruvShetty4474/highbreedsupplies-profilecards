@@ -1,15 +1,15 @@
 import { getDb } from "@/db";
 import { errorResponse } from "@/lib/api";
-import { requireSuperAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { buildPayroll, parseMonth } from "@/lib/payroll";
 import { buildXlsx } from "@/lib/xlsx";
 
 const rs = (p: number) => p / 100;
 
-/** Super admin: payroll for a month as Excel. */
+/** Admins: payroll for a month as Excel. */
 export async function GET(request: Request) {
   try {
-    await requireSuperAdmin();
+    await requireAdmin();
     const month = parseMonth(new URL(request.url).searchParams.get("month") ?? undefined);
     const rows = await buildPayroll(getDb(), month);
     const bytes = buildXlsx([

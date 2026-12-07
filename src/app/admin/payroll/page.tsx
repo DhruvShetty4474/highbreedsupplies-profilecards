@@ -1,16 +1,16 @@
 import { FileSpreadsheet } from "lucide-react";
 import { PayForm } from "@/components/admin/pay-form";
 import { getDb } from "@/db";
-import { requireSuperAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth";
 import { formatInr } from "@/lib/orders";
 import { buildPayroll, parseMonth } from "@/lib/payroll";
 
 export const metadata = { title: "Payroll" };
 export const dynamic = "force-dynamic";
 
-/** Super admin only: manager salary, commission and the monthly payout report. */
+/** Admins + super admin: manager salary, commission and the monthly payout report. */
 export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  await requireSuperAdminPage();
+  await requireAdminPage();
   const month = parseMonth((await searchParams).month);
   const rows = await buildPayroll(getDb(), month);
   const total = rows.reduce((a, r) => a + r.total_paise, 0);
@@ -19,7 +19,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Super admin</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>
           <h1 className="mt-1 font-display text-4xl text-hb-ink">Payroll</h1>
         </div>
         <div className="flex flex-wrap items-end gap-3">
