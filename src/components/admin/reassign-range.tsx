@@ -2,7 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
+import { QrZipButton } from "@/components/admin/qr-zip-button";
 import { useRouter } from "next/navigation";
 
 type ManagerOption = { user_id: string; full_name: string; username: string };
@@ -11,6 +12,7 @@ type ManagerOption = { user_id: string; full_name: string; username: string };
 export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,20 +47,21 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       className="grid gap-3 rounded-3xl border border-hb-sand/80 bg-white p-5 shadow-soft md:grid-cols-2"
     >
       <Input
         name="from_card_id"
         label="From"
-        placeholder="HB000001"
+        placeholder="1 or HB000001"
         required
         autoCapitalize="characters"
       />
       <Input
         name="to_card_id"
         label="To"
-        placeholder="HB000010"
+        placeholder="10 or HB000010"
         required
         autoCapitalize="characters"
       />
@@ -82,24 +85,16 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
           <Button type="submit" disabled={pending}>
             {pending ? "Updating…" : "Reassign series"}
           </Button>
-          <button
-            type="button"
-            onClick={(e) => {
-              const form = (e.currentTarget as HTMLButtonElement).form!;
-              const f = new FormData(form);
+          <QrZipButton
+            className="hb-focus inline-flex h-12 items-center gap-2 rounded-2xl border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-forest hover:bg-hb-mist disabled:opacity-60"
+            getQuery={() => {
+              const f = new FormData(formRef.current!);
               const from = String(f.get("from_card_id") || "").trim();
               const to = String(f.get("to_card_id") || "").trim();
-              if (!from || !to) {
-                setError("Enter From and To card numbers first");
-                return;
-              }
-              setError(null);
-              window.location.href = `/api/admin/cards/qr-zip?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+              if (!from || !to) return { error: "Enter From and To first" };
+              return `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
             }}
-            className="inline-flex h-12 items-center gap-2 rounded-2xl border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-forest hover:bg-hb-mist"
-          >
-            Download QR codes (ZIP)
-          </button>
+          />
         </div>
         {error ? (
           <p className="mt-2 text-sm text-hb-danger" role="alert">

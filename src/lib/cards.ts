@@ -42,9 +42,11 @@ export function formatCardId(sequence: number) {
 }
 
 /** Parse `HB000123` → 123. Returns null when the id is not a HighCard number. */
+/** Accepts "HB000123", "hb123", "HB 123" or just "123". */
 export function parseCardId(cardId: string) {
-  const m = /^HB(\d{1,6})$/i.exec(cardId.trim());
-  return m ? Number(m[1]) : null;
+  const m = /^(?:HB)?\s*(\d{1,6})$/i.exec(cardId.trim());
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isInteger(n) && n > 0 ? n : null;
 }
 
 /** Normalise typed input to the canonical `HB000123` form. */

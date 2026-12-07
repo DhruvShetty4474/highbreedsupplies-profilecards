@@ -1,5 +1,4 @@
 import { and, eq, gte, isNull, lte } from "drizzle-orm";
-import { strToU8, zipSync } from "fflate";
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { errorResponse } from "@/lib/api";
@@ -10,7 +9,7 @@ import { brandedQrSvg } from "@/lib/qr-design";
 const MAX = 1000;
 
 /**
- * ZIP of print-ready QR codes (one SVG per card, named by card number):
+ * Print-ready QR designs for many cards (the admin's browser renders them to PNG and zips them):
  * ?batch=<batch_id>  or  ?from=HB000001&to=HB000050
  */
 export async function GET(request: Request) {
@@ -30,7 +29,7 @@ export async function GET(request: Request) {
       where = and(gte(schema.cards.card_id, from), lte(schema.cards.card_id, to), isNull(schema.cards.deleted_at));
       name = `qr-${from}-${to}`;
     } else {
-      return NextResponse.json({ error: "Give a batch, or a From and To card number (e.g. HB000001)" }, { status: 400 });
+      return NextResponse.json({ error: "Give a batch, or a From and To card number (e.g. 1 or HB000001)" }, { status: 400 });
     }
 
     const cards = await getDb()
@@ -44,16 +43,11 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: `Too many cards: download at most ${MAX} at a time` }, { status: 400 });
     }
 
-    const files: Record<string, Uint8Array> = {};
-    for (const c of cards) files[`${c.card_id}.svg`] = strToU8(brandedQrSvg(c.qr_url, c.card_id));
-    const zip = zipSync(files, { level: 6 });
-    return new Response(new Uint8Array(zip), {
-      headers: {
-        "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="${name}.zip"`,
-        "Cache-Control": "private, no-store",
-      },
-    });
+    // The browser turns these into PNGs and zips them (it has the fonts for the card number).
+    return NextResponse.json(
+      { name, cards: cards.map((c) => ({ card_id: c.card_id, svg: brandedQrSvg(c.qr_url, c.card_id) })) },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (err) {
     return errorResponse(err);
   }

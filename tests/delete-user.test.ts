@@ -101,18 +101,17 @@ describe("deactivate / reactivate + QR zip + admin preview", () => {
 
   it("QR zip by batch and by series", async () => {
     const { GET: zipRoute } = await import("@/app/api/admin/cards/qr-zip/route");
-    const { unzipSync } = await import("fflate");
     const { createBatch: mk } = await import("@/lib/cards");
     const { batchId, cards } = await mk(db, { quantity: 3, label: "Z", createdBy: null, baseUrl: "https://highfis.com" });
     await signedInAdmin();
     await login("boss@example.com");
-    const byBatch = await zipRoute(req(`/api/admin/cards/qr-zip?batch=${batchId}`));
-    expect(Object.keys(unzipSync(new Uint8Array(await byBatch.arrayBuffer())))).toHaveLength(3);
-    const bySeries = await zipRoute(req(`/api/admin/cards/qr-zip?from=${cards[0].card_id}&to=${cards[1].card_id}`));
-    expect(Object.keys(unzipSync(new Uint8Array(await bySeries.arrayBuffer())))).toEqual([
-      `${cards[0].card_id}.svg`,
-      `${cards[1].card_id}.svg`,
-    ]);
+    const byBatch = await (await zipRoute(req(`/api/admin/cards/qr-zip?batch=${batchId}`))).json();
+    expect(byBatch.cards).toHaveLength(3);
+    expect(byBatch.cards[0].svg).toContain("<svg");
+    const n = (id: string) => String(Number(id.slice(2)));
+    // Short numbers ("5") work as well as full ones ("HB000005").
+    const bySeries = await (await zipRoute(req(`/api/admin/cards/qr-zip?from=${n(cards[0].card_id)}&to=${cards[1].card_id}`))).json();
+    expect(bySeries.cards.map((c: { card_id: string }) => c.card_id)).toEqual([cards[0].card_id, cards[1].card_id]);
     expect((await zipRoute(req(`/api/admin/cards/qr-zip`))).status).toBe(400);
   });
 });

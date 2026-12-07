@@ -3,6 +3,7 @@ import { BatchGenerator } from "@/components/admin/batch-generator";
 import { ReassignRange } from "@/components/admin/reassign-range";
 import { AdminCardTable, type AdminCardRow } from "@/components/admin/admin-card-table";
 import { BatchManagerSelect } from "@/components/admin/batch-manager-select";
+import { BatchQrButton } from "@/components/admin/batch-qr-button";
 import { fetchAllCards, fetchBatches, fetchManagers } from "@/lib/data";
 import { getDb } from "@/db";
 import { releaseExpiredReservations } from "@/lib/cards";
@@ -86,9 +87,7 @@ export default async function AdminCardsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <BatchManagerSelect batchId={b.batch_id} managerId={b.manager_id ?? null} managers={managers} />
-                  <a href={`/api/admin/cards/qr-zip?batch=${encodeURIComponent(b.batch_id)}`} className="text-xs font-semibold text-hb-action">
-                    QR codes (ZIP)
-                  </a>
+                  <BatchQrButton batchId={b.batch_id} />
                   <a href={`/api/admin/batches/${b.batch_id}/export`} className="text-xs font-semibold text-hb-action">
                     Export CSV
                   </a>

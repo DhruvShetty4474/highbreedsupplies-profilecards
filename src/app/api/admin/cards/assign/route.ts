@@ -8,8 +8,8 @@ import { assertManager } from "@/lib/managers";
 
 const bodySchema = z.object({
   manager_id: z.string().min(1).nullable(),
-  from_card_id: z.string().min(3).max(12),
-  to_card_id: z.string().min(3).max(12),
+  from_card_id: z.string().min(1).max(12),
+  to_card_id: z.string().min(1).max(12),
 });
 
 /**
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const to = normaliseCardId(parsed.data.to_card_id);
     if (!from || !to) {
       return NextResponse.json(
-        { error: "Card numbers must look like HB000001" },
+        { error: "Enter card numbers like HB000001 or just 1" },
         { status: 400 }
       );
     }

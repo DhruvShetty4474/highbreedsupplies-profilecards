@@ -57,12 +57,18 @@ export function CardQrButton({ cardId, className = "text-hb-action", children = 
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : null}
-          <a
-            href={`/api/admin/cards/${cardId}/qr?format=svg&view=1&download=1`}
-            className="text-xs font-semibold text-hb-leaf underline-offset-2 hover:underline"
-          >
-            Download (SVG, print-ready)
-          </a>
+          {svg ? (
+            <button
+              type="button"
+              onClick={async () => {
+                const { svgToPng, saveBytes } = await import("@/lib/qr-png");
+                saveBytes(await svgToPng(svg), `${cardId}-qr.png`, "image/png");
+              }}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-hb-deep px-4 text-sm font-semibold text-white"
+            >
+              Download PNG
+            </button>
+          ) : null}
         </div>
       </Sheet>
     </>
