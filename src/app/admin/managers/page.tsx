@@ -99,7 +99,58 @@ export default async function AdminManagersPage() {
       ) : null}
 
       <h2 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">All managers</h2>
-      <div className="overflow-x-auto rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft">
+      {/* Phones: one card per manager */}
+      <ul className="space-y-3 md:hidden">
+        {list.map((m) => {
+          const p = paid.get(m.id);
+          const waiting = cash.get(m.id)?.n ?? 0;
+          const stats: [string, string][] = [
+            ["Cards", String(cards.get(m.id)?.n ?? 0)],
+            ["Customers", String(custs.get(m.id)?.n ?? 0)],
+            ["Paid orders", String(p?.n ?? 0)],
+            ["Collected", formatInr(Number(p?.total ?? 0))],
+            ["Cash", formatInr(Number(p?.cash ?? 0))],
+            ["Cash to approve", String(waiting)],
+            ["Sold this month", String(month.get(m.id)?.n ?? 0)],
+            ["Points (month / total)", m.id === "none" ? "—" : `${(month.get(m.id)?.n ?? 0) * ppc} / ${(p?.n ?? 0) * ppc}`],
+          ];
+          return (
+            <li key={m.id} className="rounded-2xl border border-hb-sand/80 bg-white p-4 shadow-soft">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-hb-ink">{m.name}</p>
+                  {m.username ? <p className="text-xs text-hb-leaf">@{m.username}</p> : null}
+                </div>
+                {waiting ? (
+                  <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-200">
+                    {waiting} cash to approve
+                  </span>
+                ) : null}
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {stats.map(([l, v]) => (
+                  <div key={l}>
+                    <dt className="text-[11px] text-hb-leaf">{l}</dt>
+                    <dd className="font-semibold tabular-nums text-hb-ink">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-hb-sand/70 pt-3 text-xs font-semibold">
+                <Link href={`/manager?m=${m.id}`} className="text-hb-action">Payments</Link>
+                <Link href={`/manager/customers?m=${m.id}`} className="text-hb-action">Customers</Link>
+                {m.id !== "none" ? (
+                  <>
+                    <Link href={`/admin/customers/${m.id}`} className="text-hb-action">Profile</Link>
+                    <RemoveManagerButton userId={m.id} name={m.name} />
+                  </>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft md:block">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-xs uppercase tracking-[0.1em] text-hb-leaf">
             <tr>

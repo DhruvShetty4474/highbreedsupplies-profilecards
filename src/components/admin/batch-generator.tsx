@@ -66,12 +66,14 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
           </button>
         ))}
       </div>
+      <div className={mode === "single" ? "md:col-span-2" : undefined}>
       <Input
         name="batch_label"
         label={mode === "single" ? "Label (optional)" : "Batch label"}
         placeholder={mode === "single" ? "e.g. Rahul Sharma — walk-in" : "e.g. Factory Run — Mumbai"}
         required={mode === "batch"}
       />
+      </div>
       {mode === "batch" ? (
         <Input
           name="quantity"
@@ -82,9 +84,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
           defaultValue={5}
           required
         />
-      ) : (
-        <div />
-      )}
+      ) : null}
       <label className="block space-y-1.5 md:col-span-2">
         <span className="text-sm font-medium text-hb-forest">Manager</span>
         <select

@@ -85,11 +85,11 @@ export function AdminCardTable({
       </div>
 
       {/* Header (desktop) */}
-      <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_200px_150px_minmax(0,1.2fr)] items-center gap-4 bg-hb-fog/60 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-hb-leaf lg:grid">
+      <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_150px_200px_minmax(0,1.2fr)] items-center gap-4 bg-hb-fog/60 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-hb-leaf lg:grid">
         <span>Card</span>
         <span>Batch</span>
-        <span>Manager</span>
         <span>Status</span>
+        <span>Manager</span>
         <span className="text-right">Actions</span>
       </div>
 
@@ -102,7 +102,7 @@ export function AdminCardTable({
           {list.map((c) => (
             <li
               key={c.card_id}
-              className="grid gap-3 px-5 py-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_200px_150px_minmax(0,1.2fr)] lg:items-center lg:gap-4"
+              className="grid gap-2 px-4 py-3.5 sm:px-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_150px_200px_minmax(0,1.2fr)] lg:items-center lg:gap-4"
             >
               {/* Card */}
               <div className="min-w-0">
@@ -134,20 +134,20 @@ export function AdminCardTable({
                 {c.batch_label ?? "—"}
               </p>
 
-              {/* Manager */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-hb-leaf lg:hidden">Manager:</span>
-                <CardManagerSelect cardId={c.card_id} managerId={c.manager_id} managers={managers} />
-              </div>
-
               {/* Status (desktop) */}
               <span className={`hidden w-fit rounded-full px-2.5 py-1 text-xs font-semibold ring-1 lg:inline-block ${STATUS[c.status].cls}`}>
                 {STATUS[c.status].label}
               </span>
 
-              {/* Actions */}
-              <div className="lg:flex lg:justify-end">
-                <CardRowActions cardId={c.card_id} status={c.status} isSuperAdmin={isSuperAdmin} />
+              {/* Manager + actions: one row on phones, two grid columns on desktop */}
+              <div className="flex flex-wrap items-center justify-between gap-2 lg:contents">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="text-xs font-semibold text-hb-leaf lg:hidden">Manager:</span>
+                  <CardManagerSelect cardId={c.card_id} managerId={c.manager_id} managers={managers} />
+                </div>
+                <div className="lg:flex lg:justify-end">
+                  <CardRowActions cardId={c.card_id} status={c.status} isSuperAdmin={isSuperAdmin} />
+                </div>
               </div>
             </li>
           ))}

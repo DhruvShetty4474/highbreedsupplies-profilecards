@@ -45,7 +45,7 @@ export default async function DashboardHomePage() {
         </Link>
       </header>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-4">
         {[
           { label: "Profile visits", value: stats.reaches, icon: Eye, hint: "Card taps, scans and link opens" },
           { label: "Contacts saved", value: stats.contact_saves, icon: Download, hint: "People who saved you to their phone" },
@@ -55,18 +55,18 @@ export default async function DashboardHomePage() {
           return (
             <article
               key={stat.label}
-              className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft"
+              className="rounded-2xl border border-hb-sand/80 bg-white/90 p-3 shadow-soft sm:p-5"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
+              <div className="flex items-start justify-between gap-1">
+                <p className="text-[10px] font-semibold uppercase leading-tight tracking-wide text-hb-leaf sm:text-xs sm:tracking-[0.14em]">
                   {stat.label}
                 </p>
-                <Icon className="h-4 w-4 text-hb-action" />
+                <Icon className="hidden h-4 w-4 shrink-0 text-hb-action sm:block" />
               </div>
-              <p className="mt-3 font-display text-4xl text-hb-ink">
+              <p className="mt-2 font-display text-3xl text-hb-ink sm:mt-3 sm:text-4xl">
                 {stat.value}
               </p>
-              <p className="mt-1 text-xs text-hb-leaf">{stat.hint}</p>
+              <p className="mt-1 hidden text-xs text-hb-leaf sm:block">{stat.hint}</p>
             </article>
           );
         })}

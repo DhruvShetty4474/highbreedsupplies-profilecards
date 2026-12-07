@@ -38,7 +38,7 @@ export function ReportFilter({ from, to }: { from: string; to: string }) {
 
   const list = presets();
   const input =
-    "hb-focus h-10 rounded-xl border border-hb-sand bg-white px-3 text-sm text-hb-ink [color-scheme:light]";
+    "hb-focus h-10 w-full min-w-0 rounded-xl border border-hb-sand bg-white px-2 text-sm text-hb-ink [color-scheme:light] sm:w-auto sm:px-3";
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-hb-sand/80 bg-white p-4 shadow-soft lg:flex-row lg:items-center lg:justify-between">
@@ -59,8 +59,8 @@ export function ReportFilter({ from, to }: { from: string; to: string }) {
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <CalendarDays className="h-4 w-4 text-hb-leaf" />
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex">
+        <CalendarDays className="hidden h-4 w-4 text-hb-leaf sm:block" />
         <input
           type="date"
           aria-label="From"

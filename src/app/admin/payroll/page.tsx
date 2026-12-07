@@ -22,11 +22,11 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>
           <h1 className="mt-1 font-display text-4xl text-hb-ink">Payroll</h1>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <form className="flex items-end gap-2">
-            <label className="text-sm text-hb-forest">
+        <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto sm:gap-3">
+          <form className="flex flex-1 items-end gap-2 sm:flex-none">
+            <label className="flex-1 text-sm text-hb-forest sm:flex-none">
               <span className="mb-1 block font-semibold">Month</span>
-              <input type="month" name="month" defaultValue={month} className="hb-focus h-11 rounded-xl border border-hb-sand bg-white px-3 text-base" />
+              <input type="month" name="month" defaultValue={month} className="hb-focus h-11 w-full rounded-xl border border-hb-sand bg-white px-3 text-base" />
             </label>
             <button className="h-11 rounded-xl bg-hb-deep px-4 text-sm font-semibold text-white">Show</button>
           </form>
@@ -64,7 +64,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                   <p className="font-semibold text-hb-ink">{r.name}</p>
                   <p className="text-xs text-hb-leaf">@{r.username}</p>
                 </div>
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-5">
+                <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-2 text-sm sm:w-auto sm:grid-cols-5">
                   {[
                     ["Cards sold", String(r.cards_sold)],
                     ["Sales", formatInr(r.sales_paise)],
@@ -72,7 +72,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                     ["Salary", formatInr(r.base_salary_paise)],
                     ["Payout", formatInr(r.total_paise)],
                   ].map(([l, v]) => (
-                    <div key={l} className="text-right">
+                    <div key={l} className="sm:text-right">
                       <dt className="text-[11px] uppercase tracking-[0.1em] text-hb-leaf">{l}</dt>
                       <dd className={`font-semibold tabular-nums ${l === "Payout" ? "text-hb-action" : "text-hb-ink"}`}>{v}</dd>
                     </div>

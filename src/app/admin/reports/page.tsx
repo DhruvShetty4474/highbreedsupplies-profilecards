@@ -75,7 +75,7 @@ export default async function ReportsPage({
         </div>
         <a
           href={`/api/admin/reports/export${q({})}`}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-hb-cta px-4 text-sm font-semibold text-hb-ink shadow-soft"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-hb-cta px-4 text-sm font-semibold text-hb-ink shadow-soft sm:w-auto"
         >
           <FileSpreadsheet className="h-4 w-4" /> Download all (Excel)
         </a>

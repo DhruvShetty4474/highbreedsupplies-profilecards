@@ -317,7 +317,7 @@ export function ProfileWorkbench({
           </section>
 
           <section className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-sm font-semibold text-hb-ink">
                   Content blocks
