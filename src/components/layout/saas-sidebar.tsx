@@ -58,6 +58,8 @@ export type SidebarItem = {
   icon: SidebarIconName;
   exact?: boolean;
   description?: string;
+  /** Optional group heading; consecutive items with the same section are grouped. */
+  section?: string;
 };
 
 export function SaasSidebar({
@@ -86,60 +88,66 @@ export function SaasSidebar({
   }, [open]);
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1.5 px-3 py-4">
-      {items.map((item) => {
+    <nav
+      aria-label="Main"
+      className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-3 py-3"
+    >
+      {items.map((item, idx) => {
         const active = item.exact
           ? pathname === item.href
           : pathname === item.href || pathname.startsWith(`${item.href}/`);
         const Icon = ICONS[item.icon] ?? LayoutDashboard;
+        const showSection =
+          item.section && item.section !== items[idx - 1]?.section;
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setOpen(false)}
-            className={cn(
-              "group hb-focus relative flex items-start gap-3 rounded-2xl px-3 py-3 transition",
-              active
-                ? "bg-white text-hb-ink shadow-soft"
-                : "text-white/80 hover:bg-white/10 hover:text-white"
-            )}
-          >
-            {active ? (
-              <span className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-hb-gold" />
+          <div key={item.href}>
+            {showSection ? (
+              <p
+                className={cn(
+                  "px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40",
+                  idx === 0 ? "pt-1" : "pt-4"
+                )}
+              >
+                {item.section}
+              </p>
             ) : null}
-            <span
+            <Link
+              href={item.href}
+              title={item.description}
+              aria-current={active ? "page" : undefined}
+              onClick={() => setOpen(false)}
               className={cn(
-                "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl",
+                "group hb-focus relative flex items-center gap-3 rounded-xl px-3 py-2 transition",
                 active
-                  ? "bg-hb-gold text-hb-ink"
-                  : "bg-white/10 text-hb-goldSoft"
+                  ? "bg-white text-hb-ink shadow-soft"
+                  : "text-white/80 hover:bg-white/10 hover:text-white"
               )}
             >
-              <Icon className="h-4 w-4" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold tracking-wide">
+              {active ? (
+                <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-hb-gold" />
+              ) : null}
+              <span
+                className={cn(
+                  "grid h-8 w-8 shrink-0 place-items-center rounded-lg",
+                  active
+                    ? "bg-hb-gold text-hb-ink"
+                    : "bg-white/10 text-hb-goldSoft"
+                )}
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 truncate text-sm font-semibold tracking-wide">
                 {item.label}
               </span>
-              {item.description ? (
-                <span
-                  className={cn(
-                    "mt-0.5 block text-[11px] leading-snug",
-                    active ? "text-hb-leaf" : "text-white/50"
-                  )}
-                >
-                  {item.description}
-                </span>
-              ) : null}
-            </span>
-          </Link>
+            </Link>
+          </div>
         );
       })}
     </nav>
   );
 
   const brand = (
-    <div className="border-b border-white/10 px-5 py-5">
+    <div className="border-b border-white/10 px-5 py-4">
       <div className="flex items-center gap-3">
         <HighbreedMark size="sm" className="rounded-xl shadow-none" />
         <div className="min-w-0">
@@ -152,7 +160,9 @@ export function SaasSidebar({
         </div>
       </div>
       {subtitle ? (
-        <p className="mt-3 text-xs leading-relaxed text-white/55">{subtitle}</p>
+        <p className="mt-2 hidden text-xs leading-relaxed text-white/55 xl:block">
+          {subtitle}
+        </p>
       ) : null}
     </div>
   );
@@ -189,19 +199,20 @@ export function SaasSidebar({
             aria-label="Close navigation"
             onClick={() => setOpen(false)}
           />
-          <aside className="relative flex h-full w-[min(88vw,300px)] flex-col bg-hb-sidebar shadow-lift">
-            <div className="flex items-start justify-between">
+          <aside className="relative flex h-full w-[min(88vw,300px)] flex-col overflow-hidden bg-hb-sidebar shadow-lift">
+            <div className="flex shrink-0 items-start justify-between">
               <div className="flex-1">{brand}</div>
               <button
                 type="button"
                 className="m-3 grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white"
                 onClick={() => setOpen(false)}
+                aria-label="Close navigation"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             {nav}
-            <div className="mt-auto border-t border-white/10 bg-black/20 p-4 text-white">
+            <div className="shrink-0 border-t border-white/10 bg-black/20 p-4 text-white">
               {footer}
             </div>
           </aside>
@@ -212,7 +223,7 @@ export function SaasSidebar({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] flex-col bg-hb-sidebar lg:flex xl:w-[300px]">
         {brand}
         {nav}
-        <div className="mt-auto border-t border-white/10 bg-black/15 p-4 text-white">
+        <div className="shrink-0 border-t border-white/10 bg-black/15 p-4 text-white">
           {footer}
         </div>
       </aside>
