@@ -26,7 +26,7 @@ Last updated: 2026-11-18.
 ### Rules for anyone working on this
 
 - **Never** use or reference `arkasoftware` / `arkasoftware@zohomail.in` in this project.
-  Admin and client email: `highbreedworkflow1360@gmail.com`. Developer email: `finorex59@gmail.com`.
+  Admin and client email: `highbreedworkflow1360@gmail.com`.
 - The domain is **highfis.com**. The brand name is "HIGHBREED SUPPLIES".
 - **Don't create card batches or program NFC cards until highfis.com is live.**
   Each card's URL (`https://highfis.com/c/<token>`) is fixed at the moment the
