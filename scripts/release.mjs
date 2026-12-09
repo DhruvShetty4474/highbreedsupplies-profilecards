@@ -5,12 +5,12 @@
  * Steps (stops at the first failure, so a broken build never goes live):
  *   1. Pre-flight: Node version, Wrangler login, local dev server not running
  *   2. Typecheck, lint, tests
- *   3. Apply new database migrations to the LIVE database (asks first)
- *   4. Build + deploy to Cloudflare
+ *   3. Apply new database migrations to the LIVE database
+ *   4. Build + deploy to Cloudflare (automatically, once everything above passed)
  *   5. Smoke test the live site
  *
  * Options:
- *   --yes          don't ask before applying migrations / deploying
+ *   --ask          ask before applying migrations and before deploying
  *   --skip-tests   skip typecheck, lint and tests (not recommended)
  */
 import { execSync, spawnSync } from "node:child_process";
@@ -18,7 +18,8 @@ import { createInterface } from "node:readline/promises";
 import net from "node:net";
 
 const args = new Set(process.argv.slice(2));
-const YES = args.has("--yes");
+// Fully automatic by default: deploys once every check passes. Pass --ask to confirm steps.
+const YES = !args.has("--ask");
 const SITE = "https://highfis.com";
 const isWin = process.platform === "win32";
 
@@ -87,7 +88,7 @@ console.log(c.ok("Logged in to Cloudflare"));
 
 const dirty = capture("git status --porcelain").trim();
 if (dirty) {
-  console.log(c.warn("You have uncommitted changes. They WILL be deployed:"));
+  console.log(c.warn("Uncommitted changes will be deployed too:"));
   console.log(dirty.split("\n").slice(0, 15).map((l) => "    " + l).join("\n"));
   if (!(await ask("Continue anyway?"))) fail("Cancelled. Commit your changes first.");
 }

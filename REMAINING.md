@@ -194,9 +194,9 @@ Run **`npm run release`**, or double-click **`release.cmd`** on Windows. It:
 
 1. Checks Node 22.12+, the Cloudflare login, and that no local dev server is running (it locks the build).
 2. Runs typecheck, lint and all tests, and stops on any failure.
-3. Shows new database migrations and asks before applying them to the **live** database.
-4. Asks, then builds and deploys to highfis.com.
+3. Applies new database migrations to the **live** database.
+4. Builds and deploys to highfis.com automatically.
 5. Smoke-tests the live pages.
 
-Options: `--yes` (no questions), `--skip-tests` (not recommended).
+Fully automatic: it deploys by itself once every check passes. Options: `--ask` (confirm before migrations and deploy), `--skip-tests` (not recommended).
 Roll back to the previous version: `npx wrangler rollback`.
