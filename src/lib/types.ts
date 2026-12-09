@@ -90,6 +90,8 @@ export type Card = {
   owner_name?: string | null;
   /** Set when a manager generated a replacement activation code. */
   manager_code_at?: string | null;
+  /** When the manager-generated code stops working. */
+  code_expires_at?: string | null;
   card_id: string;
   public_token: string;
   nfc_url: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import { liveActivationCode } from "@/lib/card-code";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Card } from "@/lib/types";
@@ -135,13 +136,13 @@ export function ProgrammingWorkbench({
             >
               {copied ? "Copied ✓" : "Copy link"}
             </Button>
-            {selected.manager_code_at && selected.activation_code ? (
+            {liveActivationCode(selected) ? (
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
                   Activation code
                 </p>
                 <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">
-                  {selected.activation_code}
+                  {liveActivationCode(selected)}
                 </p>
               </div>
             ) : null}

@@ -1,3 +1,4 @@
+import { liveActivationCode } from "@/lib/card-code";
 import { requireAdminPage } from "@/lib/auth";
 import { BatchGenerator } from "@/components/admin/batch-generator";
 import { ReassignRange } from "@/components/admin/reassign-range";
@@ -30,7 +31,8 @@ export default async function AdminCardsPage() {
     owner_name: c.owner_name ?? null,
     batch_label: batchLabel.get(c.batch_id ?? "") ?? null,
     manager_id: c.manager_id ?? null,
-    code: c.manager_code_at && !c.activated_at ? (c.activation_code ?? null) : null,
+    // Hidden once used or expired (Settings → "Activation code valid for").
+    code: liveActivationCode(c),
     // Technical details only for the super admin.
     ...(superAdmin ? { token: c.public_token, programming: programmingLabel[c.programming_status] } : {}),
   }));

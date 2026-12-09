@@ -8,7 +8,8 @@
  *
  * The two never influence each other.
  */
-import { and, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { liveActivationCode } from "@/lib/card-code";
+import { and, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import type { DB } from "@/db";
 import * as schema from "@/db/schema";
@@ -98,7 +99,26 @@ export async function assignCardsManager(
 
   // Filter by the same conditions (not a list of ids): D1 allows only 100
   // bound parameters per query, and a series can be hundreds of cards.
+  // The card's customer follows the card when they had no manager yet, or were referred
+  // by the card's old manager. A customer referred by some other manager keeps theirs.
+  // Runs before the card update so "old manager" is still on the card.
+  const ownsMovedCard = db
+    .select({ id: schema.cards.manager_id })
+    .from(schema.cards)
+    .where(and(where, eq(schema.cards.user_id, schema.profiles.user_id)));
   await db.batch([
+    db
+      .update(schema.profiles)
+      .set({ referred_by: managerId, updated_at: now })
+      .where(
+        and(
+          inArray(
+            schema.profiles.user_id,
+            db.select({ id: schema.cards.user_id }).from(schema.cards).where(and(where, isNotNull(schema.cards.user_id)))
+          ),
+          or(isNull(schema.profiles.referred_by), inArray(schema.profiles.referred_by, ownsMovedCard))
+        )
+      ),
     db.update(schema.cards).set({ manager_id: managerId, updated_at: now }).where(where),
     db
       .update(schema.orders)
@@ -456,7 +476,7 @@ function csvCell(v: string) {
 
 export function cardsToCsv(cards: Card[]) {
   const rows = cards.map((c) =>
-    [c.card_id, c.manager_code_at ? c.activation_code ?? "" : "", c.public_token, c.nfc_url, c.qr_url, c.status, c.programming_status]
+    [c.card_id, liveActivationCode(c) ?? "", c.public_token, c.nfc_url, c.qr_url, c.status, c.programming_status]
       .map((v) => csvCell(String(v)))
       .join(",")
   );

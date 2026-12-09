@@ -114,3 +114,28 @@ describe("admin card manager assign", () => {
     expect(svg).toContain(cards[0].card_id);
   });
 });
+
+describe("customer follows their card to a new manager", () => {
+  it("moves an unreferred customer, and one referred by the card's old manager, but not one referred by someone else", async () => {
+    const { a, b } = await twoManagers();
+    const batch = await createBatch(db, { quantity: 3, label: "REF", createdBy: null, baseUrl: "https://highfis.com", managerId: null });
+    const [c0, c1, c2] = batch.cards;
+        const now = new Date().toISOString();
+    const mk = (id: string, referred: string | null) => ({ user_id: id, username: id, full_name: id, role: "client" as const, referred_by: referred, created_at: now, updated_at: now });
+    await db.insert(schema.user).values(["u0", "u1", "u2"].map((id) => ({ id, name: id, email: `${id}@x.com`, emailVerified: true, createdAt: new Date(), updatedAt: new Date() })));
+    await db.insert(schema.profiles).values([mk("u0", null), mk("u1", a), mk("u2", b)]);
+    await db.update(schema.cards).set({ user_id: "u0", status: "ACTIVE" }).where(eq(schema.cards.card_id, c0.card_id));
+    await db.update(schema.cards).set({ user_id: "u1", status: "ACTIVE", manager_id: a }).where(eq(schema.cards.card_id, c1.card_id));
+    await db.update(schema.cards).set({ user_id: "u2", status: "ACTIVE", manager_id: a }).where(eq(schema.cards.card_id, c2.card_id));
+
+    for (const [c, m] of [[c0, b], [c1, b], [c2, null]] as const) {
+      const res = await cardManagerRoute(req(`/api/admin/cards/${c.card_id}/manager`, { body: { manager_id: m } }), params({ card_id: c.card_id }));
+      expect(res.status).toBe(200);
+    }
+    const ref = async (id: string) =>
+      (await db.select({ r: schema.profiles.referred_by }).from(schema.profiles).where(eq(schema.profiles.user_id, id)).get())?.r;
+    expect(await ref("u0")).toBe(b); // was unallocated
+    expect(await ref("u1")).toBe(b); // was the card's old manager
+    expect(await ref("u2")).toBe(b); // referred by another manager: kept
+  });
+});
