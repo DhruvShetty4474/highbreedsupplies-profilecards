@@ -24,6 +24,9 @@
 - Desktop 2 cols: left = Needs attention + Card pipeline (created/programmed/assigned/active bars) + Managers mini table; right = 8 newest customers stretched to column height. (30-day chart removed: too sparse with real data, user disliked it.) Shortcuts only < lg (sidebar hidden there)
 - Secondary text neutral (stone-500), chevrons stone-400, ₹ without paise, no tiny Active bar, smaller phone greeting
 - Design tools named by user (hallmark, astryx, hairline, 21st, unslop) are NOT installed on this machine
+## Done 2026-12-10 (Share pages)
+- /admin/share: 2 queries instead of 2 per person; customers + managers (Manager tag); search; per-row copy link / open page / QR & tools; views, shares, saved, leads columns (md+), compact line on phones
+- /admin/share/[userId] now accepts managers (was 404)
 ## Open suggestions
 - Make sure /terms page actually contains the refund policy text; /refund page still exists
 - Apply same visual pass to manager + customer dashboards

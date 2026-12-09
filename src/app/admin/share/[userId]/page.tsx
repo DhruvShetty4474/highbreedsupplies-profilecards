@@ -16,7 +16,8 @@ export default async function AdminShareCustomerPage({ params }: Props) {
   await requireAdminPage();
   const { userId } = await params;
   const profile = await fetchProfileById(userId);
-  if (!profile || profile.role !== "client") notFound();
+  // Customers and managers both have a public page to share.
+  if (!profile || (profile.role !== "client" && profile.role !== "manager")) notFound();
 
   const h = await headers();
   const host = h.get("x-forwarded-host") || h.get("host");
@@ -29,9 +30,9 @@ export default async function AdminShareCustomerPage({ params }: Props) {
     <div>
       <Link
         href="/admin/share"
-        className="text-xs font-semibold text-hb-action"
+        className="hb-focus rounded text-sm font-medium text-stone-500 transition-colors hover:text-hb-ink"
       >
-        ← Back to Share the pages
+        ← Share pages
       </Link>
       <div className="mt-4">
         <SharePagePanel
@@ -43,12 +44,12 @@ export default async function AdminShareCustomerPage({ params }: Props) {
           initialQuickShare={prefs.quick_share}
         />
       </div>
-      <p className="mx-auto mt-8 max-w-3xl text-center text-xs text-hb-leaf">
+      <p className="mx-auto mt-8 max-w-3xl text-center text-xs text-stone-500">
         Tip: open{" "}
         <Link
           href={`/${profile.username}`}
           target="_blank"
-          className="font-semibold text-hb-action"
+          className="font-semibold text-hb-forest underline underline-offset-4"
         >
           visitor preview
         </Link>{" "}
