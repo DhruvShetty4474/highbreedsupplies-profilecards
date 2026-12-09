@@ -81,3 +81,6 @@ body {
 .hb-slide { animation: hb-slide-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .hb-fade { animation: hb-fade-in 0.2s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .hb-slide, .hb-fade { animation: none !important; } }
+dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hb-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.hb-dialog[open] { animation: none; } }

@@ -11,6 +11,12 @@
 - Sidebar: no subtitle, footer = initials + name + sign out (no duplicate "Administrator"), legal = Privacy · Terms · Contact (refund folded into terms), drawer slide/fade, SidebarItem.matches
 - Payroll moved under Managers: ManagerTabs on /admin/managers and /admin/payroll; Finance section removed (Reports under Cards)
 - globals.css: hb-grow/hb-slide/hb-fade + prefers-reduced-motion
+## Done 2026-12-10 (Managers hub + speed)
+- /admin/managers is a hub: layout (header + Add manager <dialog> + HubFilter + HubTabs) with tabs Overview/Payments/Cards/Customers/Payroll; filter in URL (?m=&r=&from=&to=), parseRange in src/lib/date-range.ts (IST)
+- Shared server views: src/components/manager/{payments,cards,customers}-view.tsx used by /manager* and hub; admins visiting /manager* are redirected to the hub
+- /admin/payroll redirects to /admin/managers/payroll (month → custom range)
+- getSessionProfile wrapped in React cache(); loading.tsx skeletons for /admin and /manager
+- Tests: run vitest from PowerShell; under Git Bash it intermittently fails with "failed to find the runner"
 ## Open suggestions
 - Make sure /terms page actually contains the refund policy text; /refund page still exists
 - Apply same visual pass to manager + customer dashboards
