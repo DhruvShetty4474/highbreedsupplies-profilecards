@@ -2,11 +2,13 @@
 
 import { Plus, X } from "lucide-react";
 import { useRef } from "react";
+import { alertDialog } from "@/components/ui/dialogs";
 import { AddManagerForm } from "@/components/admin/managers-manager";
 
 /** "+ Add manager" button opening the form in a native <dialog> (focus trap + Esc for free). */
 export function AddManagerDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const downOnBackdrop = useRef(false);
   return (
     <>
       <button
@@ -19,7 +21,11 @@ export function AddManagerDialog() {
       <dialog
         ref={ref}
         aria-labelledby="add-mgr-title"
-        onClick={(e) => e.target === ref.current && ref.current?.close()}
+        onMouseDown={(e) => (downOnBackdrop.current = e.target === ref.current)}
+        onClick={(e) => {
+          if (downOnBackdrop.current && e.target === ref.current) ref.current?.close();
+          downOnBackdrop.current = false;
+        }}
         className="hb-dialog w-[min(92vw,560px)] rounded-2xl bg-transparent p-0 backdrop:bg-hb-ink/50 backdrop:backdrop-blur-[2px]"
       >
         <div className="overflow-hidden rounded-2xl bg-white p-5 shadow-lift sm:p-6">
@@ -39,7 +45,14 @@ export function AddManagerDialog() {
               <X className="h-4 w-4" />
             </button>
           </div>
-          <AddManagerForm bare onCancel={() => ref.current?.close()} />
+          <AddManagerForm
+            bare
+            onCancel={() => ref.current?.close()}
+            onDone={(text) => {
+              ref.current?.close();
+              void alertDialog(text);
+            }}
+          />
         </div>
       </dialog>
     </>

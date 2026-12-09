@@ -10,8 +10,8 @@ const createSchema = z.object({
   login_id: z.string().min(3).max(32).regex(/^[a-z0-9_]+$/i),
   password: z.string().min(8),
   username: z.string().min(3).max(32).regex(/^[a-z0-9_]+$/i).optional(),
-  full_name: z.string().min(2),
-  email: z.string().email().optional(),
+  full_name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().optional(),
   phone: z.string().optional(),
   designation: z.string().optional(),
 });
@@ -40,7 +40,15 @@ export async function POST(request: Request) {
 
     const parsed = createSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid customer payload" }, { status: 400 });
+      const field = String(parsed.error.issues[0]?.path[0] ?? "");
+      const why: Record<string, string> = {
+        login_id: "Login ID must be 3 to 32 letters, numbers or _ (no spaces, dots or dashes)",
+        username: "Public username must be 3 to 32 letters, numbers or _ (no spaces, dots or dashes)",
+        password: "Password must be at least 8 characters",
+        full_name: "Enter the customer's full name",
+        email: "That email doesn't look right",
+      };
+      return NextResponse.json({ error: why[field] ?? "Check the form and try again" }, { status: 400 });
     }
     const d = parsed.data;
     const username = (d.username || d.login_id).toLowerCase();

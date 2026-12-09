@@ -9,7 +9,11 @@ import { FormEvent, useState } from "react";
 const PATTERN = "(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}";
 
 /** Admin → Managers: add a manager (promote a customer or create an account). */
-export function AddManagerForm({ bare = false, onCancel }: { bare?: boolean; onCancel?: () => void } = {}) {
+export function AddManagerForm({
+  bare = false,
+  onCancel,
+  onDone,
+}: { bare?: boolean; onCancel?: () => void; onDone?: (text: string) => void } = {}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -36,9 +40,14 @@ export function AddManagerForm({ bare = false, onCancel }: { bare?: boolean; onC
       setMsg({ ok: false, text: j.error || "Could not add manager" });
       return;
     }
+    const email = String(f.get("email") || "").trim().toLowerCase();
+    const text = j.promoted
+      ? `${email} is now a manager. They use their existing password and see the Manager dashboard after signing in.`
+      : `Manager account created. They sign in with ${email} and the password you set.`;
     form.reset();
-    setMsg({ ok: true, text: j.promoted ? "Existing customer is now a manager." : "Manager account created." });
     router.refresh();
+    if (onDone) onDone(text);
+    else setMsg({ ok: true, text });
   }
 
   return (
@@ -46,7 +55,7 @@ export function AddManagerForm({ bare = false, onCancel }: { bare?: boolean; onC
       onSubmit={submit}
       className={bare ? "grid gap-4 sm:grid-cols-2" : "grid gap-3 rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft sm:grid-cols-2"}
     >
-      <Input name="full_name" label="Full name" required />
+      <Input name="full_name" label="Full name" minLength={2} required />
       <Input name="email" type="email" label="Email" required />
       <Input name="phone" type="tel" label="Phone (optional)" />
       <Input
@@ -59,7 +68,7 @@ export function AddManagerForm({ bare = false, onCancel }: { bare?: boolean; onC
         title="8+ characters with a capital, a small letter, a number and a special character"
       />
       {msg ? (
-        <p className={`text-sm sm:col-span-2 ${msg.ok ? "text-hb-action" : "text-hb-danger"}`} role="status">
+        <p className={`text-sm sm:col-span-2 ${msg.ok ? "text-hb-leaf" : "text-hb-danger"}`} role="status">
           {msg.text}
         </p>
       ) : null}

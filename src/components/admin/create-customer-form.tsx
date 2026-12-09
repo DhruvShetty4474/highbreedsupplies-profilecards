@@ -6,10 +6,13 @@ import { Plus, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { btnPrimary, btnSecondary } from "@/components/admin/page-header";
+import { alertDialog } from "@/components/ui/dialogs";
 
 /** "+ New customer" button opening the form in a native <dialog>. Opens on load with ?new=1 (Overview shortcut). */
 export function CreateCustomerDialog({ openOnLoad = false }: { openOnLoad?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Close on a backdrop click only if the press also started there (dragging out of a field must not close it).
+  const downOnBackdrop = useRef(false);
   const router = useRouter();
   useEffect(() => {
     if (!openOnLoad) return;
@@ -24,7 +27,11 @@ export function CreateCustomerDialog({ openOnLoad = false }: { openOnLoad?: bool
       <dialog
         ref={ref}
         aria-labelledby="new-customer-title"
-        onClick={(e) => e.target === ref.current && ref.current?.close()}
+        onMouseDown={(e) => (downOnBackdrop.current = e.target === ref.current)}
+        onClick={(e) => {
+          if (downOnBackdrop.current && e.target === ref.current) ref.current?.close();
+          downOnBackdrop.current = false;
+        }}
         className="hb-dialog w-[min(92vw,640px)] rounded-2xl bg-transparent p-0 backdrop:bg-hb-ink/50 backdrop:backdrop-blur-[2px]"
       >
         <div className="max-h-[88vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-lift sm:p-6">
@@ -42,14 +49,25 @@ export function CreateCustomerDialog({ openOnLoad = false }: { openOnLoad?: bool
               <X className="h-4 w-4" />
             </button>
           </div>
-          <CreateCustomerForm bare onCancel={() => ref.current?.close()} />
+          <CreateCustomerForm
+            bare
+            onCancel={() => ref.current?.close()}
+            onCreated={(text) => {
+              ref.current?.close();
+              void alertDialog(text);
+            }}
+          />
         </div>
       </dialog>
     </>
   );
 }
 
-export function CreateCustomerForm({ bare = false, onCancel }: { bare?: boolean; onCancel?: () => void } = {}) {
+export function CreateCustomerForm({
+  bare = false,
+  onCancel,
+  onCreated,
+}: { bare?: boolean; onCancel?: () => void; onCreated?: (text: string) => void } = {}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,9 +83,9 @@ export function CreateCustomerForm({ bare = false, onCancel }: { bare?: boolean;
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        login_id: form.get("login_id"),
+        login_id: String(form.get("login_id") || "").trim(),
         password: form.get("password"),
-        username: form.get("username"),
+        username: String(form.get("username") || "").trim() || undefined,
         full_name: form.get("full_name"),
         email: form.get("email") || undefined,
         phone: form.get("phone") || undefined,
@@ -81,11 +99,11 @@ export function CreateCustomerForm({ bare = false, onCancel }: { bare?: boolean;
       return;
     }
     const body = await res.json();
-    setSuccess(
-      `Created ${body.customer.full_name}, login ${body.customer.login_id}`
-    );
+    const text = `Created ${body.customer.full_name}. They sign in with login ID "${body.customer.login_id}" and the password you set. Their page is highfis.com/${body.customer.username}.`;
     (e.target as HTMLFormElement).reset();
     router.refresh();
+    if (onCreated) onCreated(text);
+    else setSuccess(text);
   }
 
   return (
@@ -93,7 +111,16 @@ export function CreateCustomerForm({ bare = false, onCancel }: { bare?: boolean;
       onSubmit={onSubmit}
       className={`grid gap-3 md:grid-cols-2 ${bare ? "" : "rounded-xl border border-hb-sand/80 bg-white p-5"}`}
     >
-      <Input name="login_id" label="Login ID" placeholder="e.g. ananya" required />
+      <Input
+        name="login_id"
+        label="Login ID"
+        placeholder="e.g. ananya"
+        hint="3 to 32 letters, numbers or _"
+        pattern="[A-Za-z0-9_]{3,32}"
+        title="3 to 32 letters, numbers or underscore. No spaces, dots or dashes."
+        autoComplete="off"
+        required
+      />
       <Input
         name="password"
         type="password"
@@ -106,12 +133,14 @@ export function CreateCustomerForm({ bare = false, onCancel }: { bare?: boolean;
       />
       <Input
         name="username"
-        label="Public username"
-        placeholder="e.g. ananya_shah"
-        hint="Becomes /username on the public profile"
-        required
+        label="Public username (optional)"
+        placeholder="Same as login ID"
+        hint="Becomes highfis.com/username. Letters, numbers or _"
+        pattern="[A-Za-z0-9_]{3,32}"
+        title="3 to 32 letters, numbers or underscore. No spaces, dots or dashes."
+        autoComplete="off"
       />
-      <Input name="full_name" label="Full name" required />
+      <Input name="full_name" label="Full name" minLength={2} required />
       <Input name="email" label="Email" type="email" />
       <Input name="phone" label="Phone" />
       <div className="md:col-span-2">
