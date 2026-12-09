@@ -61,7 +61,7 @@ export async function ManagerCustomersView({
   ]);
 
   function statusOf(r: (typeof rows)[number]): Status {
-    if (r.card_status === "ACTIVE") return { label: "Paid", tone: "success" };
+    if (r.card_status === "ACTIVE") return { label: "Active", tone: "success" }; // not "Paid": older cards were activated without an order
     if (r.card_status === "RESERVED") return { label: "Awaiting payment", tone: "warn" };
     if (r.card_status === "BLOCKED") return { label: "Card blocked", tone: "danger" };
     const left = new Date(r.created_at).getTime() + settings.free_trial_days * DAY - Date.now();
