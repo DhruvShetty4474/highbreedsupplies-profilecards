@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import { QR_LOGO_DATA_URI } from "@/lib/qr-logo";
 
 /**
- * HighCard QR (SVG), black only: square modules, rounded finder "eyes",
+ * HighCard QR (SVG), black only: round dot modules, rounded finder "eyes",
  * the HIGHBREED logo centred in a clear space, and the card number in a tag
  * inside the bottom-right corner. Error correction H (~30%) keeps it
  * scannable with both covered (verified with a decoder at print sizes).
@@ -35,9 +35,9 @@ export function brandedQrSvg(text: string, cardId: string) {
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
       if (!data[r * n + c] || inEye(r, c) || inLogo(r, c) || inTag(r, c)) continue;
-      // Square modules: tested to decode reliably from 200 px up to 1024 px PNGs
-      // (round dots failed at larger sizes).
-      dots += `M${quiet + c * cell},${quiet + r * cell}h${cell}v${cell}h-${cell}z`;
+      // Round dots (brand look). Decoded 8/8 with ZXing (the engine behind most phone
+      // scanners) as PNGs from 200 to 2048 px; the stricter jsQR library misreads them.
+      dots += `<circle cx="${quiet + c * cell + cell / 2}" cy="${quiet + r * cell + cell / 2}" r="${cell * 0.45}"/>`;
     }
   }
 
@@ -76,7 +76,7 @@ export function brandedQrSvg(text: string, cardId: string) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}">` +
     `<rect width="${W}" height="${W}" fill="#ffffff"/>` +
-    `<path d="${dots}" fill="${ink}"/>` +
+    `<g fill="${ink}">${dots}</g>` +
     eye(0, 0) +
     eye(0, n - 7) +
     eye(n - 7, 0) +

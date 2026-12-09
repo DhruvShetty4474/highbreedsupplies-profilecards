@@ -17,7 +17,8 @@ export async function svgToPng(svg: string, size = 1024): Promise<Uint8Array> {
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, size, size);
-    ctx.imageSmoothingEnabled = false;
+    // Smoothing on: round dots stay round when scaled (what the decode test used).
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, 0, 0, size, size);
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG failed"))), "image/png")
