@@ -85,7 +85,6 @@ export function CreateCustomerForm({
       body: JSON.stringify({
         login_id: String(form.get("login_id") || "").trim(),
         password: form.get("password"),
-        username: String(form.get("username") || "").trim() || undefined,
         full_name: form.get("full_name"),
         email: form.get("email") || undefined,
         phone: form.get("phone") || undefined,
@@ -99,7 +98,7 @@ export function CreateCustomerForm({
       return;
     }
     const body = await res.json();
-    const text = `${body.customer.full_name} can sign in with login ID "${body.customer.login_id}" and the password you set. Their page is highfis.com/${body.customer.username}.`;
+    const text = `${body.customer.full_name} can sign in with username "${body.customer.username}" (or their email) and the password you set. Their page is highfis.com/${body.customer.username}.`;
     (e.target as HTMLFormElement).reset();
     router.refresh();
     if (onCreated) onCreated(text);
@@ -113,9 +112,9 @@ export function CreateCustomerForm({
     >
       <Input
         name="login_id"
-        label="Login ID"
-        placeholder="e.g. ananya"
-        hint="3 to 32 letters, numbers or _"
+        label="Username"
+        placeholder="e.g. ananya_shah"
+        hint="Used to sign in (or their email) and as highfis.com/username"
         pattern="[A-Za-z0-9_]{3,32}"
         title="3 to 32 letters, numbers or underscore. No spaces, dots or dashes."
         autoComplete="off"
@@ -130,15 +129,6 @@ export function CreateCustomerForm({
         title="8+ characters with a capital, a small letter, a number and a special character"
         hint="8+ characters with a capital, a small letter, a number and a special character"
         required
-      />
-      <Input
-        name="username"
-        label="Public username (optional)"
-        placeholder="Same as login ID"
-        hint="Becomes highfis.com/username. Letters, numbers or _"
-        pattern="[A-Za-z0-9_]{3,32}"
-        title="3 to 32 letters, numbers or underscore. No spaces, dots or dashes."
-        autoComplete="off"
       />
       <Input name="full_name" label="Full name" minLength={2} required />
       <Input name="email" label="Email" type="email" />

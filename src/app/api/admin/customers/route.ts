@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       const field = String(parsed.error.issues[0]?.path[0] ?? "");
       const why: Record<string, string> = {
-        login_id: "Login ID must be 3 to 32 letters, numbers or _ (no spaces, dots or dashes)",
+        login_id: "Username must be 3 to 32 letters, numbers or _ (no spaces, dots or dashes)",
         username: "Public username must be 3 to 32 letters, numbers or _ (no spaces, dots or dashes)",
         password: "Password must be at least 8 characters",
         full_name: "Enter the customer's full name",
@@ -56,14 +56,19 @@ export async function POST(request: Request) {
     const email = (d.email || `${username}@customers.highbreed.invalid`).toLowerCase();
 
     try {
-      const userId = await createAccountAsAdmin({
-        email,
-        password: d.password,
-        full_name: d.full_name,
-        username,
-        phone: d.phone,
-        designation: d.designation,
-      });
+      // An admin vouches for this account: no email code at first sign-in
+      // (accounts without an email could never receive one).
+      const userId = await createAccountAsAdmin(
+        {
+          email,
+          password: d.password,
+          full_name: d.full_name,
+          username,
+          phone: d.phone,
+          designation: d.designation,
+        },
+        { emailVerified: true }
+      );
       return NextResponse.json({
         ok: true,
         customer: { user_id: userId, login_id: username, username, full_name: d.full_name },
