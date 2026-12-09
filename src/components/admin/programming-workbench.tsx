@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Card } from "@/lib/types";
 import { Check, Copy, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const STATUS: Record<Card["status"], { label: string; dot: string }> = {
@@ -31,6 +31,11 @@ export function ProgrammingWorkbench({
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
   const [q, setQ] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 5000);
+    return () => window.clearInterval(t);
+  }, []);
   const shown = useMemo(() => {
     const t = q.trim().toUpperCase();
     return t ? cards.filter((c) => c.card_id.includes(t)) : cards;
@@ -152,10 +157,10 @@ export function ProgrammingWorkbench({
               {copied ? <Check className="h-4 w-4 text-hb-leaf" /> : <Copy className="h-4 w-4" />}
               {copied ? "Copied" : "Copy link"}
             </button>
-            {liveActivationCode(selected) ? (
+            {liveActivationCode(selected, now) ? (
               <div>
                 <p className={label}>Activation code</p>
-                <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">{liveActivationCode(selected)}</p>
+                <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">{liveActivationCode(selected, now)}</p>
               </div>
             ) : null}
           </div>

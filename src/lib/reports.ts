@@ -24,12 +24,12 @@ export type ReportRange = { from: string; to: string }; // inclusive IST dates, 
 
 export type ReportKey = "daily" | "items" | "zreport" | "log" | "inventory" | "gst";
 export const REPORTS: { key: ReportKey; title: string; blurb: string }[] = [
-  { key: "daily", title: "Daily Sales Summary", blurb: "Revenue, taxes and net sales per day" },
-  { key: "items", title: "Item-Wise / Product Mix", blurb: "What sold and the gross profit" },
-  { key: "zreport", title: "Payment & Cash Reconciliation (Z-Report)", blurb: "Cash vs UPI per day and counter" },
+  { key: "daily", title: "Daily Sales Summary Report", blurb: "Revenue, taxes and net sales per day" },
+  { key: "items", title: "Item-Wise / Product Mix Report", blurb: "What sold and the gross profit" },
+  { key: "zreport", title: "Payment & Cash Reconciliation Report (Z-Report)", blurb: "Cash vs UPI per day and counter" },
   { key: "log", title: "Raw Transaction / Invoice Log", blurb: "Every invoice, line by line" },
-  { key: "inventory", title: "Inventory & Stock Movement", blurb: "Card stock in, sold, void and closing" },
-  { key: "gst", title: "Tax / GST Summary", blurb: "Taxable value by invoice for filing" },
+  { key: "inventory", title: "Inventory & Stock Movement Report", blurb: "Card stock in, sold, void and closing" },
+  { key: "gst", title: "Tax / GST Summary Report", blurb: "Taxable value by invoice for filing" },
 ];
 
 /** Build all six reports for the range from live data. */
@@ -141,7 +141,7 @@ export async function buildReports(db: DB, range: ReportRange): Promise<Record<R
   const closing = opening + stockIn - sold - voided;
   const inventory: Sheet = {
     name: "Inventory",
-    header: ["SKU", "Item Name", "Category", "Opening Stock", "Stock In (Created)", "Sold Qty", "Damaged / Void", "Closing Stock", "Reorder Level", "Stock Status"],
+    header: ["SKU", "Item Name", "Category", "Opening Stock", "Stock In (Purchased)", "Sold Qty", "Damaged / Void", "Closing Stock", "Reorder Level", "Stock Status"],
     rows: [[SKU, ITEM, "Cards", opening, stockIn, sold, voided, closing, s.reorder_level, closing <= s.reorder_level ? "Reorder" : "In Stock"]],
   };
 

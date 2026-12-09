@@ -4,7 +4,7 @@ import { CardManagerSelect } from "@/components/admin/card-manager-select";
 import { CardRowActions } from "@/components/admin/card-row-actions";
 import type { CardStatus } from "@/lib/types";
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export type AdminCardRow = {
   card_id: string;
@@ -14,6 +14,8 @@ export type AdminCardRow = {
   manager_id: string | null;
   /** Only when a manager generated one. */
   code: string | null;
+  /** When the code stops working; the table hides it then. */
+  code_expires_at?: string | null;
   /** Super admin only. */
   token?: string;
   programming?: string;
@@ -49,6 +51,16 @@ export function AdminCardTable({
 }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"ALL" | CardStatus>("ALL");
+  // Codes last seconds to minutes: re-check every few seconds so an expired one disappears.
+  const [now, setNow] = useState(() => Date.now());
+  const hasCodes = cards.some((c) => c.code);
+  useEffect(() => {
+    if (!hasCodes) return;
+    const t = window.setInterval(() => setNow(Date.now()), 5000);
+    return () => window.clearInterval(t);
+  }, [hasCodes]);
+  const codeOf = (c: AdminCardRow) =>
+    c.code && c.code_expires_at && new Date(c.code_expires_at).getTime() > now ? c.code : null;
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -121,12 +133,12 @@ export function AdminCardTable({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm font-semibold text-hb-ink">{c.card_id}</span>
-                  {c.code ? (
+                  {codeOf(c) ? (
                     <span
                       title="Activation code"
                       className="rounded bg-hb-fog px-1.5 py-px font-mono text-xs font-medium tracking-wider text-hb-forest ring-1 ring-hb-sand"
                     >
-                      {c.code}
+                      {codeOf(c)}
                     </span>
                   ) : null}
                   <StatusLabel s={c.status} className="lg:hidden" />

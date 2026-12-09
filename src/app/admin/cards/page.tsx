@@ -35,6 +35,7 @@ export default async function AdminCardsPage() {
     manager_id: c.manager_id ?? null,
     // Hidden once used or expired (Settings → "Activation code valid for").
     code: liveActivationCode(c),
+    code_expires_at: c.code_expires_at ?? null,
     // Technical details only for the super admin.
     ...(superAdmin ? { token: c.public_token, programming: programmingLabel[c.programming_status] } : {}),
   }));

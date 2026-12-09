@@ -15,4 +15,8 @@ describe("liveActivationCode", () => {
     expect(liveActivationCode({ ...base, activated_at: "2026-12-10T11:30:00Z" }, now)).toBeNull();
     expect(liveActivationCode({ activation_code: "AB12CD" }, now)).toBeNull();
   });
+  it("hides an old manager code that was saved without an expiry time", () => {
+    expect(liveActivationCode({ ...base, code_expires_at: null }, now)).toBeNull();
+    expect(liveActivationCode({ ...base }, now)).toBeNull();
+  });
 });

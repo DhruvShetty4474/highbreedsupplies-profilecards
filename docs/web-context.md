@@ -42,3 +42,4 @@
 - npm audit reports vulnerabilities; review
 
 - 2026-12-10 Overview v5: title 'Overview' + date (no greeting), pipeline Created -> Assigned -> Chip programmed -> Active, Newest customers = clients only with views/shares + avatar, shared btnPrimary/btnSecondary.
+- 2026-12-10 Settings grouped (Pricing / Invoice / Managers & codes / Stock / Terms, sticky Save); AccountSecurity has a flat prop for admin. Report names + headers follow the client's spec exactly. liveActivationCode: no expiry recorded = hidden (HB000001/2 were legacy); tables hide a code client-side once it expires.

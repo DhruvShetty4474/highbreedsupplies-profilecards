@@ -9,13 +9,14 @@ import { REPORTS, buildReports, parseRange, type ReportKey } from "@/lib/reports
 export const metadata = { title: "Reports" };
 export const dynamic = "force-dynamic";
 
+/** Tab labels: the report names, without the trailing "Report". */
 const SHORT: Record<ReportKey, string> = {
-  daily: "Daily sales",
-  items: "Product mix",
-  zreport: "Cash & UPI",
-  log: "Invoice log",
-  inventory: "Stock movement",
-  gst: "GST summary",
+  daily: "Daily Sales Summary",
+  items: "Item-Wise / Product Mix",
+  zreport: "Cash Reconciliation (Z-Report)",
+  log: "Raw Transaction / Invoice Log",
+  inventory: "Inventory & Stock Movement",
+  gst: "Tax / GST Summary",
 };
 /** Columns that are counts, not money. */
 const COUNT = /Qty|Invoices|Stock|Level|Sold|Void|Created/i;
