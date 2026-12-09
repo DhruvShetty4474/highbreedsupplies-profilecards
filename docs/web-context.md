@@ -40,3 +40,5 @@
 - No visual (browser) pass done yet on mobile pages; verify tables/reports at 320px
 - next lint deprecated -> migrate to ESLint CLI
 - npm audit reports vulnerabilities; review
+
+- 2026-12-10 Overview v5: title 'Overview' + date (no greeting), pipeline Created -> Assigned -> Chip programmed -> Active, Newest customers = clients only with views/shares + avatar, shared btnPrimary/btnSecondary.

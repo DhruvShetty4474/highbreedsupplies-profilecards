@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, sum } from "drizzle-orm";
 import { BellRing, Check, ChevronRight, Cpu, Plus, UserX, Wallet } from "lucide-react";
 import Link from "next/link";
 import { AdminQuickActions } from "@/components/admin/quick-actions";
@@ -8,12 +8,10 @@ import { requireAdminPage } from "@/lib/auth";
 import { pendingRequestCount } from "@/lib/code-requests";
 import { fetchAdminMetrics, fetchManagers } from "@/lib/data";
 import { istMonthStart } from "@/lib/orders";
+import { avatarHue, initials } from "@/lib/utils";
+import { btnPrimary, btnSecondary } from "@/components/admin/page-header";
 
 export const metadata = { title: "Admin Overview" };
-
-function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
-}
 
 function pct(n: number, total: number) {
   if (!total || !n) return "0%";
@@ -34,7 +32,7 @@ function ago(iso: string) {
 }
 
 export default async function AdminOverviewPage() {
-  const me = await requireAdminPage();
+  await requireAdminPage();
   const db = getDb();
   const p = schema.profiles;
   const o = schema.orders;
@@ -43,9 +41,17 @@ export default async function AdminOverviewPage() {
     fetchAdminMetrics(),
     // Only the newest few: the full list lives on Customers.
     db
-      .select({ user_id: p.user_id, full_name: p.full_name, username: p.username, role: p.role, created_at: p.created_at })
+      .select({
+        user_id: p.user_id,
+        full_name: p.full_name,
+        username: p.username,
+        avatar_url: p.avatar_url,
+        views: p.stat_reaches,
+        shares: p.stat_shares,
+        created_at: p.created_at,
+      })
       .from(p)
-      .where(and(inArray(p.role, ["client", "manager"]), isNull(p.deleted_at)))
+      .where(and(eq(p.role, "client"), isNull(p.deleted_at)))
       .orderBy(desc(p.created_at))
       .limit(8),
     pendingRequestCount(db).catch(() => 0),
@@ -70,8 +76,6 @@ export default async function AdminOverviewPage() {
   }));
 
   const now = new Date();
-  const hour = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(now));
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const today = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now);
   const monthName = new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "Asia/Kolkata" }).format(now);
 
@@ -95,8 +99,8 @@ export default async function AdminOverviewPage() {
   ];
   const pipeline = [
     { label: "Created", n: total, href: "/admin/cards" },
-    { label: "Programmed", n: m.programmed, href: "/admin/programming" },
     { label: "Assigned to a manager", n: assigned?.n ?? 0, href: "/admin/managers/cards" },
+    { label: "Chip programmed", n: m.programmed, href: "/admin/programming" },
     { label: "Active (customer using it)", n: m.active, href: "/admin/cards" },
   ];
   const box = "rounded-xl border border-hb-sand/80 bg-white";
@@ -104,19 +108,17 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="space-y-5 lg:space-y-6">
-      <header className="flex animate-fade-up flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex animate-fade-up flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-[1.375rem] leading-tight text-hb-ink sm:text-[1.75rem]">
-            {greeting}, <span className="whitespace-nowrap">{me.full_name || "Admin"}</span>
-          </h1>
-          <p className="mt-0.5 text-sm text-stone-500">{today}</p>
+          <h1 className="font-display text-[1.375rem] leading-tight text-hb-ink sm:text-[1.75rem]">Overview</h1>
+          <p className="mt-1 text-sm text-stone-500">{today}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          <Link href="/admin/customers?new=1" className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3.5 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog">
-            <Plus className="h-4 w-4" /> Customer
+          <Link href="/admin/customers?new=1" className={btnSecondary}>
+            <Plus className="h-4 w-4" /> New customer
           </Link>
-          <Link href="/admin/cards" className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-hb-deep px-3.5 text-sm font-semibold text-white transition hover:brightness-110">
-            <Plus className="h-4 w-4" /> Card batch
+          <Link href="/admin/cards" className={btnPrimary}>
+            <Plus className="h-4 w-4" /> New cards
           </Link>
         </div>
       </header>
@@ -143,8 +145,8 @@ export default async function AdminOverviewPage() {
         <section aria-labelledby="att-title" className="animate-fade-up" style={{ animationDelay: "60ms" }}>
           <h2 id="att-title" className={heading}>Needs attention</h2>
           {attention.length === 0 ? (
-            <p className={`${box} flex items-center gap-3 px-4 py-3 text-sm text-hb-leaf`}>
-              <Check className="h-4 w-4 text-hb-forest" /> All clear. Nothing is waiting on you.
+            <p className={`${box} flex items-center gap-3 px-4 py-3 text-sm text-stone-500`}>
+              <Check className="h-4 w-4 text-hb-leaf" /> All clear, nothing is waiting on you
             </p>
           ) : (
             <ul className={`${box} divide-y divide-hb-sand/60 overflow-hidden`}>
@@ -187,7 +189,7 @@ export default async function AdminOverviewPage() {
             <Link href="/admin/managers" className="hb-focus rounded text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">Open Managers</Link>
           </div>
           {managerRows.length === 0 ? (
-            <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No managers yet.</p>
+            <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No managers yet</p>
           ) : (
             <div className={`${box} overflow-x-auto`}>
               <table className="w-full min-w-[420px] text-sm">
@@ -227,7 +229,7 @@ export default async function AdminOverviewPage() {
             <Link href="/admin/customers" className="hb-focus rounded text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">See all</Link>
           </div>
           {recent.length === 0 ? (
-            <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No customers yet.</p>
+            <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No customers yet</p>
           ) : (
             <ul className={`${box} flex-1 divide-y divide-hb-sand/60 overflow-hidden`}>
               {recent.map((c) => {
@@ -235,12 +237,24 @@ export default async function AdminOverviewPage() {
                 return (
                   <li key={c.user_id}>
                     <Link href={`/admin/customers/${c.user_id}`} className="hb-focus group flex items-center gap-3 px-3 py-2 transition-colors hover:bg-hb-fog">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hb-fog text-[11px] font-semibold text-hb-forest">{initials(name)}</span>
+                      <span
+                        className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold text-white"
+                        style={{ backgroundColor: `hsl(${avatarHue(name)} 38% 40%)` }}
+                      >
+                        {c.avatar_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={c.avatar_url} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          initials(name)
+                        )}
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-hb-ink">{name}</span>
-                        <span className="block truncate text-xs text-stone-500">@{c.username}</span>
+                        <span className="block truncate text-xs tabular-nums text-stone-500">
+                          {c.views.toLocaleString("en-IN")} {c.views === 1 ? "view" : "views"} · {c.shares.toLocaleString("en-IN")}{" "}
+                          {c.shares === 1 ? "share" : "shares"}
+                        </span>
                       </span>
-                      {c.role === "manager" ? <span className="shrink-0 text-[11px] font-semibold text-hb-forest">Manager</span> : null}
                       <span className="shrink-0 text-xs tabular-nums text-stone-500">{ago(c.created_at)}</span>
                     </Link>
                   </li>
