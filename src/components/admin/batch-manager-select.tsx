@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog } from "@/components/ui/dialogs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -25,7 +26,7 @@ export function BatchManagerSelect({
     setPending(false);
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      window.alert(body.error || "Could not change manager");
+      await alertDialog(body.error || "Could not change manager");
     }
     router.refresh();
   }

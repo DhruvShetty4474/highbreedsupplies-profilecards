@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog, confirmDialog } from "@/components/ui/dialogs";
 import type { CardStatus } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -37,7 +38,7 @@ export function CardRowActions({
   const blocked = status === "BLOCKED";
 
   async function release() {
-    if (!window.confirm(`Release ${cardId}? The unpaid reservation is cancelled and anyone with the card can register it again.`)) return;
+    if (!await confirmDialog(`Release ${cardId}? The unpaid reservation is cancelled and anyone with the card can register it again.`)) return;
     await send("release");
   }
 
@@ -45,7 +46,7 @@ export function CardRowActions({
     const action = blocked ? "unblock" : "block";
     if (
       action === "block" &&
-      !window.confirm(`Deactivate ${cardId}? Taps/scans will show a "card disabled" page.`)
+      !await confirmDialog(`Deactivate ${cardId}? Taps/scans will show a "card disabled" page.`)
     ) {
       return;
     }
@@ -53,13 +54,13 @@ export function CardRowActions({
   }
 
   async function remove() {
-    if (!window.confirm(`Delete ${cardId}? It disappears from the inventory and its link stops working. (Kept in records, can be restored.)`)) return;
+    if (!await confirmDialog(`Delete ${cardId}? It disappears from the inventory and its link stops working. (Kept in records, can be restored.)`)) return;
     setPending(true);
     const res = await fetch(`/api/admin/cards/${cardId}`, { method: "DELETE" });
     setPending(false);
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      window.alert(body.error || "Could not delete card");
+      await alertDialog(body.error || "Could not delete card");
       return;
     }
     router.refresh();
@@ -75,7 +76,7 @@ export function CardRowActions({
     setPending(false);
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      window.alert(body.error || "Could not update card");
+      await alertDialog(body.error || "Could not update card");
       return;
     }
     router.refresh();

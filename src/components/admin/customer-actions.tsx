@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog, confirmDialog } from "@/components/ui/dialogs";
 import { Eye, MoreHorizontal, Pencil, Power, PowerOff, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** Deactivate / reactivate a customer or manager (sign-in blocked, profile hidden, data kept). */
 export async function setCustomerActive(userId: string, name: string, active: boolean) {
-  const ok = window.confirm(
+  const ok = await confirmDialog(
     active
       ? `Reactivate ${name}? They can sign in again and their profile and card come back.`
       : `Deactivate ${name}? They are signed out, can't sign in, and their profile and card stop working. You can reactivate them later.`
@@ -18,7 +19,7 @@ export async function setCustomerActive(userId: string, name: string, active: bo
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action: active ? "reactivate" : "deactivate" }),
   });
-  if (!res.ok) window.alert((await res.json().catch(() => ({}))).error || "Could not update");
+  if (!res.ok) await alertDialog((await res.json().catch(() => ({}))).error || "Could not update");
   return res.ok;
 }
 

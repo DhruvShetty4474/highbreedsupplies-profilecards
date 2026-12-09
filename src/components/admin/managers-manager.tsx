@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog, confirmDialog } from "@/components/ui/dialogs";
 import { Input } from "@/components/ui/input";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -94,7 +95,7 @@ export function RemoveManagerButton({ userId, name, compact = false }: { userId:
   const router = useRouter();
   const [pending, setPending] = useState(false);
   async function go() {
-    if (!window.confirm(`Remove manager role from ${name}? They become a normal customer. Their cards and customers stay linked.`)) return;
+    if (!await confirmDialog(`Remove manager role from ${name}? They become a normal customer. Their cards and customers stay linked.`)) return;
     setPending(true);
     const res = await fetch(`/api/admin/customers/${userId}/role`, {
       method: "POST",
@@ -102,7 +103,7 @@ export function RemoveManagerButton({ userId, name, compact = false }: { userId:
       body: JSON.stringify({ role: "client" }),
     });
     setPending(false);
-    if (!res.ok) window.alert("Could not remove manager");
+    if (!res.ok) await alertDialog("Could not remove manager");
     router.refresh();
   }
   return (

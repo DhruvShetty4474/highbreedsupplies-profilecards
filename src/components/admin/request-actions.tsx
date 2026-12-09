@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog } from "@/components/ui/dialogs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -14,7 +15,7 @@ export function RequestActions({ id }: { id: string }) {
       body: JSON.stringify({ approve }),
     });
     setPending(false);
-    if (!res.ok) window.alert((await res.json().catch(() => ({}))).error || "Could not update");
+    if (!res.ok) await alertDialog((await res.json().catch(() => ({}))).error || "Could not update");
     router.refresh();
   }
   return (

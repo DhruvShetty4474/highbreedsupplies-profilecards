@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog, confirmDialog } from "@/components/ui/dialogs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
@@ -39,11 +40,11 @@ export function AdminsManager({ admins }: { admins: Admin[] }) {
   }
 
   async function remove(a: Admin) {
-    if (!window.confirm(`Remove admin rights from ${a.email}? They are signed out immediately.`)) return;
+    if (!await confirmDialog(`Remove admin rights from ${a.email}? They are signed out immediately.`)) return;
     const res = await fetch(`/api/admin/admins/${a.user_id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = await res.json().catch(() => ({}));
-      window.alert(json.error || "Could not remove admin");
+      await alertDialog(json.error || "Could not remove admin");
     }
     router.refresh();
   }

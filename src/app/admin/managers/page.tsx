@@ -170,14 +170,6 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
                   <td className="px-4 py-2 text-right">
                     {m.id !== "none" ? (
                       <span className="inline-flex items-center gap-1 opacity-70 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                        <Link
-                          href={`/admin/customers/${m.id}`}
-                          title={`Open ${m.name}'s profile`}
-                          aria-label={`Open ${m.name}'s profile`}
-                          className="hb-focus grid h-8 w-8 place-items-center rounded-lg text-hb-leaf transition-colors hover:bg-white hover:text-hb-forest hover:shadow-sm"
-                        >
-                          <UserRound className="h-4 w-4" />
-                        </Link>
                         <RemoveManagerButton userId={m.id} name={m.name} compact />
                       </span>
                     ) : null}
@@ -193,7 +185,7 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
               href={`/admin/customers/${q.m}`}
               className="hb-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:border-hb-leaf/40"
             >
-              <UserRound className="h-4 w-4" /> Open profile
+              <UserRound className="h-4 w-4" /> Edit their profile page
             </Link>
             <RemoveManagerButton userId={q.m} name={list[0]?.name ?? "manager"} />
           </div>

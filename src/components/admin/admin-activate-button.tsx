@@ -1,5 +1,6 @@
 "use client";
 
+import { alertDialog, confirmDialog } from "@/components/ui/dialogs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -17,7 +18,7 @@ export function AdminActivateButton({
   const [pending, setPending] = useState(false);
   async function go() {
     if (
-      !window.confirm(
+      !await confirmDialog(
         `Activate ${cardId} now?\n\nOnly do this if the payment was received. The card goes live and a paid invoice is created with you as the approver.`
       )
     )
@@ -27,7 +28,7 @@ export function AdminActivateButton({
     setPending(false);
     const j = await res.json().catch(() => ({}));
     if (!res.ok) {
-      window.alert(j.error || "Could not activate");
+      await alertDialog(j.error || "Could not activate");
       return;
     }
     router.refresh();

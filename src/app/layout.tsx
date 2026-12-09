@@ -1,3 +1,4 @@
+import { DialogHost } from "@/components/ui/dialogs";
 import type { Metadata } from "next";
 // Self-hosted (no build-time fetch from Google Fonts).
 import "@fontsource-variable/fraunces";
@@ -25,6 +26,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="font-sans antialiased">
         {children}
+        <DialogHost />
       </body>
     </html>
   );
