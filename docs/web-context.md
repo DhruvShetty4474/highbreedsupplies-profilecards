@@ -17,6 +17,9 @@
 - /admin/payroll redirects to /admin/managers/payroll (month → custom range)
 - getSessionProfile wrapped in React cache(); loading.tsx skeletons for /admin and /manager
 - Tests: run vitest from PowerShell; under Git Bash it intermittently fails with "failed to find the runner"
+## Done 2026-12-10 (Overview v3)
+- /admin: header w/ 2 create buttons (2-col on phones), Cards panel w/ segmented bar, Customers + "Sales · <month>" tiles (side by side on phones, stacked on lg), "Needs attention" list (cash to approve, code requests, customers without manager, unprogrammed cards; "All clear" when empty), quick actions + 5 newest customers (limit 5 query, no full profile scan)
+- Dotted QR restored (ZXing 8/8 at 200-2048 px); jsQR is too strict to judge QR designs
 ## Open suggestions
 - Make sure /terms page actually contains the refund policy text; /refund page still exists
 - Apply same visual pass to manager + customer dashboards
