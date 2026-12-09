@@ -53,7 +53,7 @@ export default async function AdminOverviewPage() {
       .from(p)
       .where(and(eq(p.role, "client"), isNull(p.deleted_at)))
       .orderBy(desc(p.created_at))
-      .limit(8),
+      .limit(10),
     pendingRequestCount(db).catch(() => 0),
     db.select({ n: count() }).from(o).where(and(eq(o.status, "PENDING"), eq(o.method, "CASH"))).get(),
     db.select({ n: count(), total: sum(o.amount_paise) }).from(o).where(and(eq(o.status, "PAID"), gte(o.paid_at, istMonthStart()))).get(),
@@ -223,15 +223,13 @@ export default async function AdminOverviewPage() {
         <AdminQuickActions className="animate-fade-up lg:hidden" />
         </div>
 
-        <section aria-labelledby="recent-title" className="flex animate-fade-up flex-col lg:col-span-2" style={{ animationDelay: "120ms" }}>
-          <div className="mb-2 flex items-baseline justify-between gap-2">
-            <h2 id="recent-title" className="text-[13px] font-semibold text-hb-forest">Newest customers</h2>
-            <Link href="/admin/customers" className="hb-focus rounded text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">See all</Link>
-          </div>
+        <section aria-labelledby="recent-title" className="animate-fade-up lg:col-span-2" style={{ animationDelay: "120ms" }}>
+          <h2 id="recent-title" className={heading}>Newest customers</h2>
           {recent.length === 0 ? (
             <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No customers yet</p>
           ) : (
-            <ul className={`${box} flex-1 divide-y divide-hb-sand/60 overflow-hidden`}>
+            <div className={`${box} overflow-hidden`}>
+            <ul className="divide-y divide-hb-sand/60">
               {recent.map((c) => {
                 const name = c.full_name || c.username;
                 return (
@@ -261,6 +259,14 @@ export default async function AdminOverviewPage() {
                 );
               })}
             </ul>
+            <Link
+              href="/admin/customers"
+              className="hb-focus flex items-center justify-between gap-2 border-t border-hb-sand/60 px-3 py-2.5 text-sm font-medium text-hb-forest transition-colors hover:bg-hb-fog"
+            >
+              See all {m.total_profiles.toLocaleString("en-IN")} customers
+              <ChevronRight className="h-4 w-4 text-stone-400" />
+            </Link>
+            </div>
           )}
         </section>
       </div>
