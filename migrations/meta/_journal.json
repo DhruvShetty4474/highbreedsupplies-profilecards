@@ -78,6 +78,13 @@
       "when": 1796669355661,
       "tag": "0010_wealthy_red_wolf",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796844944041,
+      "tag": "0011_known_bill_hollister",
+      "breakpoints": true
     }
   ]
 }

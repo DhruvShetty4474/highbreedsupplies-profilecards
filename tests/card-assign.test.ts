@@ -139,3 +139,32 @@ describe("customer follows their card to a new manager", () => {
     expect(await ref("u2")).toBe(b); // referred by another manager: kept
   });
 });
+
+describe("paid sales move with the card, keeping where they came from", () => {
+  it("moves PAID orders to the new manager and records the first original manager", async () => {
+    const { a, b } = await twoManagers();
+    const batch = await createBatch(db, { quantity: 1, label: "PAID", createdBy: null, baseUrl: "https://highfis.com", managerId: null });
+    const [c0] = batch.cards;
+    await db.insert(schema.orders).values({
+      id: "o1", card_id: c0.card_id, status: "PAID", amount_paise: 100, gst_rate_bp: 1800,
+      paid_at: new Date().toISOString(), invoice_no: "HB/T/1",
+    });
+    const move = (m: string | null) =>
+      cardManagerRoute(req(`/api/admin/cards/${c0.card_id}/manager`, { body: { manager_id: m } }), params({ card_id: c0.card_id }));
+    const order = async () => (await db.select().from(schema.orders).where(eq(schema.orders.id, "o1")).get())!;
+
+    await move(a);
+    let o = await order();
+    expect(o.manager_id).toBe(a);
+    expect(o.moved_from_manager_id).toBeNull(); // was "No manager"
+    expect(o.manager_moved_at).not.toBeNull();
+    const firstMove = o.manager_moved_at;
+
+    await move(b);
+    o = await order();
+    expect(o.manager_id).toBe(b);
+    expect(o.moved_from_manager_id).toBeNull(); // still the first original
+    expect(o.manager_moved_at).toBe(firstMove);
+    expect(o.invoice_no).toBe("HB/T/1"); // invoice untouched
+  });
+});

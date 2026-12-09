@@ -68,8 +68,8 @@ export type AssignManagerFilter =
 
 /**
  * Assign (or clear) a manager on matching cards — including Active / Reserved /
- * Blocked. Pending cash orders move with the card so the new manager can
- * approve payment; paid invoices keep their original manager for history.
+ * Blocked. Pending orders move so the new manager can approve payment; paid
+ * orders move too (recording the original manager), and the customer follows.
  */
 export async function assignCardsManager(
   db: DB,
@@ -120,6 +120,23 @@ export async function assignCardsManager(
         )
       ),
     db.update(schema.cards).set({ manager_id: managerId, updated_at: now }).where(where),
+    // Paid sales follow the card too (Sales, payroll, invoice access), remembering the
+    // manager they were first sold under. The invoice itself (number, amounts) never changes.
+    db
+      .update(schema.orders)
+      .set({
+        moved_from_manager_id: sql`case when ${schema.orders.manager_moved_at} is null then ${schema.orders.manager_id} else ${schema.orders.moved_from_manager_id} end`,
+        manager_moved_at: sql`coalesce(${schema.orders.manager_moved_at}, ${now})`,
+        manager_id: managerId,
+        updated_at: now,
+      })
+      .where(
+        and(
+          eq(schema.orders.status, "PAID"),
+          sql`${schema.orders.manager_id} is not ${managerId}`,
+          inArray(schema.orders.card_id, db.select({ id: schema.cards.card_id }).from(schema.cards).where(where))
+        )
+      ),
     db
       .update(schema.orders)
       .set({ manager_id: managerId, updated_at: now })

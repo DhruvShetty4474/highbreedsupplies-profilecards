@@ -276,6 +276,7 @@ export async function fetchOrdersForManager(
   range?: { from: string; to: string }
 ) {
   const mgr = alias(schema.profiles, "mgr");
+  const prev = alias(schema.profiles, "prev");
   const q = db
     .select({
       order: schema.orders,
@@ -283,10 +284,13 @@ export async function fetchOrdersForManager(
       full_name: schema.profiles.full_name,
       manager_name: mgr.full_name,
       manager_username: mgr.username,
+      moved_from_name: prev.full_name,
+      moved_from_username: prev.username,
     })
     .from(schema.orders)
     .leftJoin(schema.profiles, eq(schema.profiles.user_id, schema.orders.user_id))
     .leftJoin(mgr, eq(mgr.user_id, schema.orders.manager_id))
+    .leftJoin(prev, eq(prev.user_id, schema.orders.moved_from_manager_id))
     .orderBy(desc(schema.orders.created_at))
     .limit(500);
   const who =

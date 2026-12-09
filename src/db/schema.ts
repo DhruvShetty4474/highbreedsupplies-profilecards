@@ -315,6 +315,10 @@ export const orders = sqliteTable(
     manager_id: text("manager_id").references(() => profiles.user_id, {
       onDelete: "set null",
     }),
+    /** Manager before an admin moved this paid order's card to another manager (first move only; null = "No manager"). */
+    moved_from_manager_id: text("moved_from_manager_id"),
+    /** When the order was first moved to another manager; null if never moved. */
+    manager_moved_at: text("manager_moved_at"),
     status: text("status", { enum: ["PENDING", "PAID", "CANCELLED"] })
       .notNull()
       .default("PENDING"),

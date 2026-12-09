@@ -190,7 +190,20 @@ export async function ManagerPaymentsView(props: Props) {
                       </Link>
                     </td>
                     <td className="py-2">{order.customer_name || full_name}</td>
-                    {admin ? <td className="py-2">{mgrLabel(r)}</td> : null}
+                    {admin ? (
+                      <td className="py-2">
+                        {mgrLabel(r)}
+                        {order.manager_moved_at ? (
+                          <span
+                            className="block text-xs text-hb-leaf"
+                            title={`Moved ${when(order.manager_moved_at)}`}
+                          >
+                            Sold under{" "}
+                            {r.moved_from_name || (r.moved_from_username ? `@${r.moved_from_username}` : "No manager")}
+                          </span>
+                        ) : null}
+                      </td>
+                    ) : null}
                     <td className="py-2">{order.method}</td>
                     <td className="py-2">{when(order.paid_at)}</td>
                     <td className="py-2 text-right">{formatInr(order.amount_paise)}</td>
