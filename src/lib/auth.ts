@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth-server";
 import { fetchProfileById } from "@/lib/data";
@@ -16,11 +17,12 @@ export class AuthError extends Error {
 }
 
 /** Profile of the signed-in user, or null. Role always comes from the DB. */
-export async function getSessionProfile(): Promise<Profile | null> {
+// cache(): layout + page share one session/profile lookup per request.
+export const getSessionProfile = cache(async (): Promise<Profile | null> => {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
   return fetchProfileById(session.user.id);
-}
+});
 
 /** Better Auth user row (sign-in email + verification state). */
 export async function getSessionUser() {

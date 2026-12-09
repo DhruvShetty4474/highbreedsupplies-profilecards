@@ -5,7 +5,7 @@
  *
  * Paying is the only way a card becomes ACTIVE for a customer.
  */
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { DB } from "@/db";
 import * as schema from "@/db/schema";
@@ -270,7 +270,11 @@ export async function redeemCashCode(
  * Orders for the payments page. `managerId`: a manager's id, "none" for
  * orders without a manager, or null for every order (admins).
  */
-export async function fetchOrdersForManager(db: DB, managerId: string | null) {
+export async function fetchOrdersForManager(
+  db: DB,
+  managerId: string | null,
+  range?: { from: string; to: string }
+) {
   const mgr = alias(schema.profiles, "mgr");
   const q = db
     .select({
@@ -285,8 +289,20 @@ export async function fetchOrdersForManager(db: DB, managerId: string | null) {
     .leftJoin(mgr, eq(mgr.user_id, schema.orders.manager_id))
     .orderBy(desc(schema.orders.created_at))
     .limit(500);
-  if (managerId === "none") return q.where(isNull(schema.orders.manager_id));
-  return managerId ? q.where(eq(schema.orders.manager_id, managerId)) : q;
+  const who =
+    managerId === "none"
+      ? isNull(schema.orders.manager_id)
+      : managerId
+        ? eq(schema.orders.manager_id, managerId)
+        : undefined;
+  // A range limits PAID orders by paid_at; anything still pending always shows.
+  const when = range
+    ? or(
+        eq(schema.orders.status, "PENDING"),
+        and(gte(schema.orders.paid_at, range.from), lt(schema.orders.paid_at, range.to))
+      )
+    : undefined;
+  return who || when ? q.where(and(who, when)) : q;
 }
 
 /**
