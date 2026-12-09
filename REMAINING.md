@@ -187,3 +187,16 @@ npx wrangler tail                    # live production logs (emails print here w
 Schema changes: edit `src/db/schema.ts` → `npm run db:generate` →
 check the SQL in `migrations/` → `npm run db:migrate:local` → test →
 `npm run db:migrate:remote` → deploy.
+
+## Releasing (deploying) a new version
+
+Run **`npm run release`**, or double-click **`release.cmd`** on Windows. It:
+
+1. Checks Node 22.12+, the Cloudflare login, and that no local dev server is running (it locks the build).
+2. Runs typecheck, lint and all tests, and stops on any failure.
+3. Shows new database migrations and asks before applying them to the **live** database.
+4. Asks, then builds and deploys to highfis.com.
+5. Smoke-tests the live pages.
+
+Options: `--yes` (no questions), `--skip-tests` (not recommended).
+Roll back to the previous version: `npx wrangler rollback`.
