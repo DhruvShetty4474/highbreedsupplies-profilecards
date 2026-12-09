@@ -1,3 +1,4 @@
+import { ManagerTabs } from "@/components/admin/manager-tabs";
 import { and, count, eq, gte, isNull, sql, sum } from "drizzle-orm";
 import { getSettings } from "@/lib/settings";
 import { istMonthStart } from "@/lib/orders";
@@ -67,6 +68,7 @@ export default async function AdminManagersPage() {
 
   return (
     <div>
+      <ManagerTabs active="managers" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>

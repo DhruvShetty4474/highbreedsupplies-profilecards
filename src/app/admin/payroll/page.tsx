@@ -1,3 +1,4 @@
+import { ManagerTabs } from "@/components/admin/manager-tabs";
 import { FileSpreadsheet } from "lucide-react";
 import { PayForm } from "@/components/admin/pay-form";
 import { getDb } from "@/db";
@@ -17,6 +18,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-6">
+      <ManagerTabs active="payroll" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Admin</p>

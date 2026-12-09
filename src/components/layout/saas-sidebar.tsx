@@ -60,6 +60,8 @@ export type SidebarItem = {
   description?: string;
   /** Optional group heading; consecutive items with the same section are grouped. */
   section?: string;
+  /** Extra path prefixes that also mark this item active (e.g. Payroll under Managers). */
+  matches?: string[];
 };
 
 export function SaasSidebar({
@@ -93,9 +95,10 @@ export function SaasSidebar({
       className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-3 py-3"
     >
       {items.map((item, idx) => {
+        const under = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
         const active = item.exact
           ? pathname === item.href
-          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          : under(item.href) || (item.matches?.some(under) ?? false);
         const Icon = ICONS[item.icon] ?? LayoutDashboard;
         const showSection =
           item.section && item.section !== items[idx - 1]?.section;
@@ -117,7 +120,7 @@ export function SaasSidebar({
               aria-current={active ? "page" : undefined}
               onClick={() => setOpen(false)}
               className={cn(
-                "group hb-focus relative flex items-center gap-3 rounded-xl px-3 py-2 transition",
+                "group hb-focus relative flex items-center gap-3 rounded-xl px-3 py-2 transition-colors duration-150",
                 active
                   ? "bg-white text-hb-ink shadow-soft"
                   : "text-white/80 hover:bg-white/10 hover:text-white"
@@ -131,7 +134,7 @@ export function SaasSidebar({
                   "grid h-8 w-8 shrink-0 place-items-center rounded-lg",
                   active
                     ? "bg-hb-gold text-hb-ink"
-                    : "bg-white/10 text-hb-goldSoft"
+                    : "bg-white/10 text-hb-goldSoft transition-transform duration-150 group-hover:scale-105"
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -169,11 +172,12 @@ export function SaasSidebar({
 
   // Policies + contact, available from every signed-in panel.
   const legal = (
-    <nav aria-label="Legal" className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-[11px] text-white/60">
-      <Link href="/privacy" className="hover:text-white">Privacy policy</Link>
-      <Link href="/terms" className="hover:text-white">Terms &amp; conditions</Link>
-      <Link href="/refund" className="hover:text-white">Refund policy</Link>
-      <Link href="/contact" className="hover:text-white">Contact us</Link>
+    <nav aria-label="Legal" className="mt-3 flex items-center gap-x-3 text-[11px] text-white/50">
+      <Link href="/privacy" className="hover:text-white">Privacy</Link>
+      <span aria-hidden>·</span>
+      <Link href="/terms" className="hover:text-white">Terms</Link>
+      <span aria-hidden>·</span>
+      <Link href="/contact" className="hover:text-white">Contact</Link>
     </nav>
   );
 
@@ -205,11 +209,11 @@ export function SaasSidebar({
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-hb-ink/50 backdrop-blur-[2px]"
+            className="hb-fade absolute inset-0 bg-hb-ink/50 backdrop-blur-[2px]"
             aria-label="Close navigation"
             onClick={() => setOpen(false)}
           />
-          <aside className="relative flex h-full w-[min(88vw,300px)] flex-col overflow-hidden bg-hb-sidebar shadow-lift">
+          <aside className="hb-slide relative flex h-full w-[min(88vw,300px)] flex-col overflow-hidden bg-hb-sidebar shadow-lift">
             <div className="flex shrink-0 items-start justify-between">
               <div className="flex-1">{brand}</div>
               <button
@@ -234,7 +238,7 @@ export function SaasSidebar({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] flex-col bg-hb-sidebar lg:flex xl:w-[300px]">
         {brand}
         {nav}
-        <div className="shrink-0 border-t border-white/10 bg-black/15 p-4 text-white">
+        <div className="shrink-0 border-t border-white/10 bg-black/15 px-4 pb-5 pt-4 text-white">
           {footer}
           {legal}
         </div>

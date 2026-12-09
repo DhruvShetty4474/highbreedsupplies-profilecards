@@ -57,3 +57,27 @@ body {
     @apply min-h-dvh bg-hb-mesh;
   }
 }
+
+/* Progress bars grow in from the left. */
+@keyframes hb-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hb-grow {
+  animation: hb-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .hb-grow {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+@keyframes hb-slide-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes hb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.hb-slide { animation: hb-slide-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hb-fade { animation: hb-fade-in 0.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hb-slide, .hb-fade { animation: none !important; } }

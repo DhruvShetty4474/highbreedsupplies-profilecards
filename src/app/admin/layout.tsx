@@ -4,7 +4,6 @@ import {
   type SidebarItem,
 } from "@/components/layout/saas-sidebar";
 import { getSessionProfile } from "@/lib/auth";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminRole } from "@/lib/roles";
 import { getDb } from "@/db";
@@ -37,7 +36,8 @@ const items: SidebarItem[] = [
     section: "People",
     label: "Managers",
     icon: "users",
-    description: "All managers, payments & customers",
+    description: "Managers, payments & payroll",
+    matches: ["/admin/payroll"],
   },
   {
     href: "/admin/cards",
@@ -61,15 +61,8 @@ const items: SidebarItem[] = [
     description: "Approve extra activation codes",
   },
   {
-    href: "/admin/payroll",
-    section: "Finance",
-    label: "Payroll",
-    icon: "wallet",
-    description: "Manager salary & commission",
-  },
-  {
     href: "/admin/reports",
-    section: "Finance",
+    section: "Cards",
     label: "Reports",
     icon: "chart",
     description: "Sales, GST, stock · Excel",
@@ -104,7 +97,6 @@ export default async function AdminLayout({
     <div className="min-h-dvh bg-hb-fog">
       <SaasSidebar
         title="Admin"
-        subtitle="Provision HighCards, create customers, and program NTAG213 chips."
         items={
           profile.role === "superadmin"
             ? [
@@ -121,16 +113,11 @@ export default async function AdminLayout({
             : nav
         }
         footer={
-          <div className="space-y-3">
-            <div>
-              <p className="truncate text-sm font-semibold text-white">
-                {profile.full_name}
-              </p>
-              <p className="text-xs text-white/55">Administrator</p>
-            </div>
-            <Link href="/manager" className="block text-xs font-semibold text-hb-mint">
-              Manager dashboard (all managers) →
-            </Link>
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hb-gold text-xs font-bold text-hb-ink">
+              {(profile.full_name || "A").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+            </span>
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{profile.full_name}</p>
             <SignOutButton variant="onDark" />
           </div>
         }
