@@ -22,7 +22,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="mb-5 [&_*]:text-white">
           <HighbreedWordmark />
         </div>
-        <div className="rounded-[28px] bg-white p-6 shadow-lift sm:p-8">{children}</div>
+        <div className="rounded-2xl bg-white p-6 shadow-lift sm:p-8">{children}</div>
       </div>
     </main>
   );
@@ -38,7 +38,7 @@ function Notice({ icon, title, text, children }: {
     <Shell>
       {icon}
       <h1 className="mt-4 font-display text-3xl text-hb-ink">{title}</h1>
-      <p className="mt-3 text-sm leading-relaxed text-hb-leaf">{text}</p>
+      <p className="mt-3 text-sm leading-relaxed text-stone-500">{text}</p>
       {children}
     </Shell>
   );
@@ -89,7 +89,7 @@ export default async function ActivatePage({ params }: Props) {
       .get();
     return (
       <Notice
-        icon={<CheckCircle2 className="h-10 w-10 text-hb-action" />}
+        icon={<CheckCircle2 className="h-10 w-10 text-stone-500" />}
         title="Your HighCard is live 🎉"
         text={`Card ${card.card_id} now opens your profile whenever someone taps or scans it.`}
       >

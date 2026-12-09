@@ -69,7 +69,7 @@ function MediaBlocks({
         >
           {block.title ? (
             <div className="border-b border-hb-sand/50 px-5 py-3">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-hb-leaf">
+              <h3 className="text-sm font-semibold text-hb-forest">
                 {block.title}
               </h3>
             </div>
@@ -109,7 +109,7 @@ function MediaBlocks({
                 href={preview ? undefined : block.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-hb-mist px-4 py-3 text-sm font-semibold text-hb-action"
+                className="inline-flex items-center gap-2 rounded-xl bg-hb-mist px-4 py-3 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-mist/70"
               >
                 <FileText className="h-4 w-4" />
                 {block.title || "Download file"}
@@ -268,7 +268,7 @@ export function PublicProfileView({
           {...fade(0.28)}
           className="rounded-2xl border border-white/80 bg-white/70 p-6 shadow-soft backdrop-blur-md"
         >
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-hb-leaf">
+          <h2 className="text-sm font-semibold text-hb-forest">
             About Me
           </h2>
           <p className="mt-3 text-[15px] leading-7 text-hb-forest">
@@ -281,7 +281,7 @@ export function PublicProfileView({
       ((profile.content_blocks && profile.content_blocks.length > 0) ||
         profile.video_url) ? (
         <motion.section key="media" {...fade(0.32)} className="space-y-3">
-          <h2 className="px-1 text-xs font-semibold uppercase tracking-[0.18em] text-hb-leaf">
+          <h2 className="px-1 text-sm font-semibold text-hb-forest">
             Media & content
           </h2>
           <MediaBlocks
@@ -311,7 +311,7 @@ export function PublicProfileView({
           {...fade(0.36)}
           className="rounded-2xl border border-white/80 bg-white/70 p-6 shadow-soft backdrop-blur-md"
         >
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-hb-leaf">
+          <h2 className="text-sm font-semibold text-hb-forest">
             Social Channels
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -357,7 +357,7 @@ export function PublicProfileView({
           {...fade(0.4)}
           className="rounded-2xl border border-white/80 bg-white/70 p-6 shadow-soft backdrop-blur-md"
         >
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-hb-leaf">
+          <h2 className="text-sm font-semibold text-hb-forest">
             Business Information
           </h2>
           <dl className="mt-4 space-y-3 text-[15px]">

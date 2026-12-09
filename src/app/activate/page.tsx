@@ -19,19 +19,19 @@ export default async function ActivateHome() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-hb-mesh px-4">
-      <div className="w-full max-w-md rounded-[28px] border border-white/70 bg-white/95 p-8 text-center shadow-soft">
+      <div className="w-full max-w-md rounded-2xl border border-hb-sand/80 bg-white p-8 text-center shadow-soft">
         <div className="flex justify-center">
           <HighbreedWordmark />
         </div>
         <h1 className="mt-6 font-display text-3xl text-hb-ink">Your free trial has ended</h1>
-        <p className="mt-3 text-sm leading-relaxed text-hb-leaf">
+        <p className="mt-3 text-sm leading-relaxed text-stone-500">
           Your profile and data are safe, but they&apos;re hidden until you activate a HighCard.
           Get a card from your HIGHBREED manager, tap it on your phone (or scan its QR code),
           enter the activation code from the packaging and complete the payment. Everything goes
           live again right away.
         </p>
         <div className="mt-6 flex flex-col items-center gap-3">
-          <Link href="/login" className="text-sm font-semibold text-hb-action">
+          <Link href="/login" className="text-sm font-semibold text-hb-forest underline-offset-4 hover:underline">
             Use a different account
           </Link>
           <SignOutButton />

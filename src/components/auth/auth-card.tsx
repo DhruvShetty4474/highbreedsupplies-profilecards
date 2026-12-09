@@ -12,10 +12,10 @@ export function AuthCard({
 }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-hb-fog px-4 py-10">
-      <div className="w-full max-w-md rounded-[2rem] border border-hb-sand/80 bg-white p-7 shadow-soft sm:p-9">
+      <div className="w-full max-w-md rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft sm:p-8">
         <HighbreedWordmark />
         <h1 className="mt-8 font-display text-3xl text-hb-ink">{title}</h1>
-        {subtitle ? <p className="mt-2 text-sm leading-relaxed text-hb-leaf">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-2 text-sm leading-relaxed text-stone-500">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>
       </div>
     </main>

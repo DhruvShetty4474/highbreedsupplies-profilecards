@@ -43,3 +43,12 @@
 
 - 2026-12-10 Overview v5: title 'Overview' + date (no greeting), pipeline Created -> Assigned -> Chip programmed -> Active, Newest customers = clients only with views/shares + avatar, shared btnPrimary/btnSecondary.
 - 2026-12-10 Settings grouped (Pricing / Invoice / Managers & codes / Stock / Terms, sticky Save); AccountSecurity has a flat prop for admin. Report names + headers follow the client's spec exactly. liveActivationCode: no expiry recorded = hidden (HB000001/2 were legacy); tables hide a code client-side once it expires.
+
+## Done 2026-12-10 (customer, manager, auth, activation polish)
+- PageHeader/SectionTitle/btn styles moved to `src/components/ui/page-header.tsx` (admin/page-header re-exports). Use on every panel page.
+- Customer dashboard: Overview/Contacts/My card/Account/Help use the admin conventions (number strip, quiet lists, no eyebrows, stone-500 text, no gold text). AccountSecurity `flat` used there too.
+- Profile editor: compact header (h2 "Profile" when opened by an admin), deep-green Shown/Hidden toggle, labelled icon buttons, preview panel without gold glow.
+- Customer + manager sidebars use `components/layout/sidebar-account.tsx` (initials, name, sign out, panel links); subtitles removed like admin.
+- Manager pages: only the headers/shell changed. payments/cards/customers views are shared with the admin Managers hub and were left as approved.
+- Auth, activation, card scan, invoice: gold links -> forest, leaf text -> stone-500, no eyebrows, 2xl max radius. Gold CTA buttons (dark text) kept.
+- Visitor view (public profile): deliberately light touch: section headings sentence case, one gold link fixed. Glass cards, gold icons and green text kept.

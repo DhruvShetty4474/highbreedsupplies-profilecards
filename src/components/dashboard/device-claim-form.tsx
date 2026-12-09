@@ -33,7 +33,7 @@ export function DeviceClaimForm({ suggestions }: { suggestions: string[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-3 space-y-3 rounded-[28px] border border-white/70 bg-white/90 p-4 shadow-soft"
+      className="mt-3 space-y-3 rounded-xl border border-hb-sand/80 bg-white p-4"
     >
       <Input
         label="Public token"

@@ -162,24 +162,22 @@ export function ProfileWorkbench({
   return (
     <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
       <form onSubmit={save} className="flex w-full min-w-0 flex-1 flex-col">
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-4 sm:mb-8">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
-              {adminUserId ? "Admin · customer editor" : "Profile workbench"}
-            </p>
-            <h1 className="mt-1 font-display text-3xl text-hb-ink sm:text-4xl">
-              Block editor
-            </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-hb-leaf">
-              Add a background image, avatar, content blocks, and social links.
-              The phone preview updates as you type. Hide it for more room.
+        <header className="mb-5 flex animate-fade-up flex-wrap items-end justify-between gap-3 sm:mb-6">
+          <div className="min-w-0">
+            {adminUserId ? (
+              <h2 className="text-base font-semibold text-hb-ink">Profile</h2>
+            ) : (
+              <h1 className="font-display text-[1.375rem] leading-tight text-hb-ink sm:text-[1.75rem]">Customize profile</h1>
+            )}
+            <p className="mt-1 max-w-md text-sm text-stone-500">
+              Photo, background, content blocks and social links. The preview updates as you type.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <PreviewToggle open={showPreview} onToggle={() => togglePreview()} />
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest"
+              className="hb-focus inline-flex h-10 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:bg-hb-fog"
               onClick={() => navigator.clipboard.writeText(publicUrl)}
             >
               <Copy className="h-3.5 w-3.5" />
@@ -188,7 +186,7 @@ export function ProfileWorkbench({
             <Link
               href={`/${draft.username}`}
               target="_blank"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-hb-mist px-3 text-xs font-semibold text-hb-action"
+              className="hb-focus inline-flex h-10 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:bg-hb-fog"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Open live
@@ -197,7 +195,7 @@ export function ProfileWorkbench({
         </header>
 
         <div className="space-y-6 overflow-y-auto pb-28 xl:pb-10">
-          <section className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
+          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <h2 className="text-sm font-semibold text-hb-ink">Visible blocks</h2>
             <ul className="mt-3 divide-y divide-hb-sand/70">
               {LAYOUT_TOGGLES.map((item) => {
@@ -211,7 +209,7 @@ export function ProfileWorkbench({
                       <p className="text-sm font-medium text-hb-ink">
                         {item.label}
                       </p>
-                      <p className="text-xs text-hb-leaf">{item.hint}</p>
+                      <p className="text-xs text-stone-500">{item.hint}</p>
                     </div>
                     <button
                       type="button"
@@ -221,10 +219,11 @@ export function ProfileWorkbench({
                           [item.key]: !prev[item.key],
                         }))
                       }
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
+                      aria-pressed={on}
+                      className={`hb-focus inline-flex h-9 w-24 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
                         on
-                          ? "bg-hb-action text-white"
-                          : "bg-hb-mist text-hb-leaf"
+                          ? "bg-hb-deep text-white hover:bg-hb-forest"
+                          : "bg-hb-fog text-stone-500 ring-1 ring-hb-sand hover:text-hb-ink"
                       }`}
                     >
                       {on ? (
@@ -240,7 +239,7 @@ export function ProfileWorkbench({
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
+          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <h2 className="text-sm font-semibold text-hb-ink">Identity</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Input
@@ -288,11 +287,11 @@ export function ProfileWorkbench({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
+          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <h2 className="text-sm font-semibold text-hb-ink">
               Profile background & photo
             </h2>
-            <p className="mt-1 text-xs text-hb-leaf">
+            <p className="mt-1 text-xs text-stone-500">
               Background shows behind your name on the public card. Avatar is
               your circular photo.
             </p>
@@ -316,13 +315,13 @@ export function ProfileWorkbench({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
+          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-sm font-semibold text-hb-ink">
                   Content blocks
                 </h2>
-                <p className="text-xs text-hb-leaf">
+                <p className="text-xs text-stone-500">
                   Text, image, gallery, video, or file links.
                 </p>
               </div>
@@ -366,24 +365,25 @@ export function ProfileWorkbench({
             </div>
             <div className="mt-4 space-y-3">
               {blocks.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-hb-sand px-4 py-6 text-center text-sm text-hb-leaf">
-                  <ImageIcon className="mx-auto mb-2 h-5 w-5" />
-                  No content blocks yet — add an image or text above.
+                <p className="rounded-lg border border-dashed border-hb-sand px-4 py-6 text-center text-sm text-stone-500">
+                  <ImageIcon className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                  No content blocks yet. Add an image or text above.
                 </p>
               ) : null}
               {blocks.map((block, index) => (
                 <div
                   key={block.id}
-                  className="rounded-xl border border-hb-sand/70 bg-hb-fog/50 p-3"
+                  className="rounded-lg border border-hb-sand/70 bg-hb-fog/50 p-3"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-hb-forest">
+                    <span className="rounded bg-white px-2 py-0.5 text-xs font-medium capitalize text-hb-forest ring-1 ring-hb-sand/70">
                       {block.type}
                     </span>
                     <div className="flex gap-1">
                       <button
                         type="button"
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white"
+                        aria-label="Move up"
+                        className="hb-focus grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white text-stone-600 transition-colors hover:bg-hb-fog hover:text-hb-ink"
                         onClick={() =>
                           setBlocks((prev) =>
                             move(prev, index, -1).map((b, i) => ({
@@ -397,7 +397,8 @@ export function ProfileWorkbench({
                       </button>
                       <button
                         type="button"
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white"
+                        aria-label="Move down"
+                        className="hb-focus grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white text-stone-600 transition-colors hover:bg-hb-fog hover:text-hb-ink"
                         onClick={() =>
                           setBlocks((prev) =>
                             move(prev, index, 1).map((b, i) => ({
@@ -411,7 +412,8 @@ export function ProfileWorkbench({
                       </button>
                       <button
                         type="button"
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-hb-sand text-hb-danger"
+                        aria-label="Remove"
+                        className="hb-focus grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white text-hb-danger transition-colors hover:bg-red-50"
                         onClick={() =>
                           setBlocks((prev) =>
                             prev.filter((_, i) => i !== index)
@@ -492,7 +494,7 @@ export function ProfileWorkbench({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-hb-sand/80 bg-white/90 p-5 shadow-soft">
+          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-hb-ink">
                 Social links
@@ -523,12 +525,13 @@ export function ProfileWorkbench({
               {links.map((link, index) => (
                 <div
                   key={link.id}
-                  className="rounded-xl border border-hb-sand/70 bg-hb-fog/50 p-3"
+                  className="rounded-lg border border-hb-sand/70 bg-hb-fog/50 p-3"
                 >
                   <div className="mb-2 flex justify-end gap-1">
                     <button
                       type="button"
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white"
+                        aria-label="Move up"
+                      className="hb-focus grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white text-stone-600 transition-colors hover:bg-hb-fog hover:text-hb-ink"
                       onClick={() =>
                         setLinks((prev) =>
                           move(prev, index, -1).map((l, i) => ({
@@ -542,7 +545,8 @@ export function ProfileWorkbench({
                     </button>
                     <button
                       type="button"
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white"
+                        aria-label="Move down"
+                      className="hb-focus grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white text-stone-600 transition-colors hover:bg-hb-fog hover:text-hb-ink"
                       onClick={() =>
                         setLinks((prev) =>
                           move(prev, index, 1).map((l, i) => ({
@@ -556,7 +560,8 @@ export function ProfileWorkbench({
                     </button>
                     <button
                       type="button"
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-hb-sand text-hb-danger"
+                        aria-label="Remove"
+                      className="hb-focus grid h-8 w-8 place-items-center rounded-lg border border-hb-sand bg-white text-hb-danger transition-colors hover:bg-red-50"
                       onClick={() =>
                         setLinks((prev) => prev.filter((_, i) => i !== index))
                       }
@@ -592,7 +597,7 @@ export function ProfileWorkbench({
             {pending ? "Saving…" : "Save profile"}
           </Button>
           {message ? (
-            <p className="mt-2 text-sm font-medium text-hb-leaf">{message}</p>
+            <p className="mt-2 text-sm font-medium text-hb-forest" role="status">{message}</p>
           ) : null}
         </div>
       </form>

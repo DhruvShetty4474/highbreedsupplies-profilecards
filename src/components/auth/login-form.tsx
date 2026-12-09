@@ -92,7 +92,7 @@ export function LoginForm({
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-hb-mist p-1" role="tablist">
+      <div className="grid grid-cols-2 gap-0.5 rounded-lg border border-hb-sand bg-hb-fog p-0.5" role="tablist">
         {(
           [
             ["password", "Password"],
@@ -109,8 +109,8 @@ export function LoginForm({
               setError(null);
             }}
             className={cn(
-              "min-h-11 rounded-xl text-sm font-semibold transition",
-              mode === m ? "bg-white text-hb-ink shadow-soft" : "text-hb-leaf"
+              "hb-focus min-h-10 rounded-md text-sm font-semibold transition-colors",
+              mode === m ? "bg-white text-hb-ink shadow-sm ring-1 ring-hb-sand/80" : "text-stone-500 hover:text-hb-ink"
             )}
           >
             {label}
@@ -136,12 +136,12 @@ export function LoginForm({
             required
           />
           <div className="-mt-2 text-right">
-            <Link href="/forgot-password" className="text-xs font-semibold text-hb-action">
+            <Link href="/forgot-password" className="text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">
               Forgot password?
             </Link>
           </div>
           {notice && !error ? (
-            <p className="text-sm text-hb-action" role="status">
+            <p className="text-sm text-hb-forest" role="status">
               {notice}
             </p>
           ) : null}
@@ -164,7 +164,7 @@ export function LoginForm({
             autoComplete="email"
             required
           />
-          <p className="text-xs text-hb-leaf">
+          <p className="text-xs text-stone-500">
             We&apos;ll email you a 6-digit code — no password needed.
           </p>
           {error ? (
@@ -178,9 +178,9 @@ export function LoginForm({
         </form>
       )}
 
-      <p className="text-center text-xs leading-relaxed text-hb-leaf">
+      <p className="text-center text-xs leading-relaxed text-stone-500">
         Got a new HighCard? Scan its QR or tap it on your phone to register.{" "}
-        <Link href="/register" className="font-semibold text-hb-action">
+        <Link href="/register" className="font-semibold text-hb-forest underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

@@ -2,6 +2,7 @@ import { ManagerCardsView } from "@/components/manager/cards-view";
 import { requireManagerPage } from "@/lib/auth";
 import { isAdminRole } from "@/lib/roles";
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Manager · Cards" };
 export const dynamic = "force-dynamic";
@@ -15,9 +16,8 @@ export default async function ManagerCardsPage({ searchParams }: { searchParams:
   }
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Manager</p>
-      <h1 className="mt-1 font-display text-4xl text-hb-ink">Card inventory</h1>
-      <div className="mt-6">
+      <PageHeader title="Card inventory" sub="Cards given to you. Generate an activation code when you sell one" />
+      <div className="mt-5">
         <ManagerCardsView admin={false} managerId={me.user_id} />
       </div>
     </div>

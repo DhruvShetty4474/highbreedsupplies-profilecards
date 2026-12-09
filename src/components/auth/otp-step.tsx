@@ -96,7 +96,7 @@ export function OtpStep({
         required
       />
       {notice && !error ? (
-        <p className="text-sm text-hb-action" role="status">
+        <p className="text-sm text-hb-forest" role="status">
           {notice}
         </p>
       ) : null}
@@ -110,7 +110,7 @@ export function OtpStep({
       </Button>
       <div className="flex items-center justify-between text-sm">
         {onBack ? (
-          <button type="button" onClick={onBack} className="min-h-11 font-semibold text-hb-leaf">
+          <button type="button" onClick={onBack} className="min-h-11 font-semibold text-stone-500">
             ← Change email
           </button>
         ) : (
@@ -120,7 +120,7 @@ export function OtpStep({
           type="button"
           onClick={resend}
           disabled={cooldown > 0}
-          className="min-h-11 font-semibold text-hb-action disabled:text-hb-leaf/60"
+          className="min-h-11 font-semibold text-hb-forest underline-offset-4 hover:underline disabled:text-stone-400"
         >
           {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
         </button>

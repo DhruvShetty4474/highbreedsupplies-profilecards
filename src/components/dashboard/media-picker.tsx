@@ -47,7 +47,7 @@ export function MediaPicker({
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-sm font-medium text-hb-forest">{label}</p>
-          {hint ? <p className="text-xs text-hb-leaf">{hint}</p> : null}
+          {hint ? <p className="text-xs text-stone-500">{hint}</p> : null}
         </div>
         {value ? (
           <button
@@ -72,7 +72,7 @@ export function MediaPicker({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full place-items-center text-hb-leaf">
+          <div className="grid h-full place-items-center text-stone-400">
             <ImagePlus className="h-6 w-6 opacity-60" />
           </div>
         )}

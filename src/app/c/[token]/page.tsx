@@ -17,7 +17,7 @@ function PublicCardShell({ children }: { children: React.ReactNode }) {
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[radial-gradient(1000px_560px_at_12%_-8%,rgba(240,201,74,0.22),transparent_55%),radial-gradient(800px_480px_at_90%_0%,rgba(11,92,69,0.45),transparent_50%),linear-gradient(165deg,#062E24_0%,#0B5C45_52%,#083D30_100%)]">
       <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:56px_56px]" />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-6xl items-stretch justify-center px-0 py-0 sm:px-6 sm:py-10 lg:items-center">
-        <div className="w-full max-w-[440px] overflow-hidden bg-hb-fog shadow-lift sm:rounded-[2rem] sm:border sm:border-hb-gold/25">
+        <div className="w-full max-w-[440px] overflow-hidden bg-hb-fog shadow-lift sm:rounded-2xl sm:border sm:border-hb-gold/25">
           {children}
         </div>
       </div>
@@ -54,7 +54,7 @@ export default async function CardTokenRouterPage({ params }: Props) {
               support if you believe this is a mistake.
             </p>
           </div>
-          <div className="space-y-3 px-7 py-6 text-sm text-hb-leaf">
+          <div className="space-y-3 px-7 py-6 text-sm text-stone-500">
             <div className="flex items-center justify-between">
               <span>Card ID</span>
               <span className="font-semibold text-hb-ink">{card.card_id}</span>
@@ -79,17 +79,17 @@ export default async function CardTokenRouterPage({ params }: Props) {
     <PublicCardShell>
       <div className="p-6 pt-10">
         <HighbreedWordmark />
-        <div className="mt-8 rounded-[32px] border border-white/70 bg-white/90 px-6 py-8 shadow-soft">
-          <Hourglass className="h-9 w-9 text-hb-action" />
+        <div className="mt-8 rounded-2xl border border-hb-sand/80 bg-white px-6 py-8 shadow-soft">
+          <Hourglass className="h-9 w-9 text-amber-600" />
           <h1 className="mt-4 font-display text-3xl text-hb-ink">Activation in progress</h1>
-          <p className="mt-3 text-sm leading-relaxed text-hb-leaf">
+          <p className="mt-3 text-sm leading-relaxed text-stone-500">
             This HighCard has been registered and is waiting for payment. The
             profile will appear here as soon as it&apos;s activated.
           </p>
           {!session ? (
             <a
               href={`/login?next=${encodeURIComponent(activate)}`}
-              className="mt-6 inline-flex min-h-11 items-center font-semibold text-hb-action"
+              className="mt-6 inline-flex min-h-11 items-center font-semibold text-hb-forest underline-offset-4 hover:underline"
             >
               Is this your card? Sign in to finish →
             </a>

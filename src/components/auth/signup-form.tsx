@@ -104,9 +104,9 @@ export function SignupForm({ cardToken }: { cardToken?: string }) {
       <Button className="h-12 w-full" type="submit" disabled={pending}>
         {pending ? "Creating…" : "Create account & get code"}
       </Button>
-      <p className="text-center text-xs leading-relaxed text-hb-leaf">
+      <p className="text-center text-xs leading-relaxed text-stone-500">
         Already registered?{" "}
-        <Link href={loginHref} className="font-semibold text-hb-action">
+        <Link href={loginHref} className="font-semibold text-hb-forest underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

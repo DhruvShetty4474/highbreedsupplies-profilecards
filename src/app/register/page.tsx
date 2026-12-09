@@ -70,20 +70,17 @@ export default async function RegisterPage({
           <div className="lg:hidden">
             <HighbreedWordmark />
           </div>
-          <div className="mt-8 rounded-3xl border border-hb-sand/80 bg-white/90 p-8 shadow-soft backdrop-blur-md lg:mt-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
-              Customer registration
-            </p>
-            <h2 className="mt-2 font-display text-3xl text-hb-ink">
+          <div className="mt-8 rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft sm:p-8 lg:mt-0">
+            <h2 className="font-display text-[1.75rem] leading-tight text-hb-ink">
               Create account
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-hb-leaf">
+            <p className="mt-2 text-sm leading-relaxed text-stone-500">
               {activate
                 ? "Create your account to activate this HighCard. We'll email you a code to confirm it's you."
                 : "Start with a free trial: use your email and a password. We'll email you a code to confirm it's you."}
             </p>
             {!cardOk ? (
-              <div className="mt-6 rounded-2xl bg-hb-mist px-5 py-5 text-sm leading-relaxed text-hb-forest" role="status">
+              <div className="mt-6 rounded-lg bg-hb-fog px-5 py-5 text-sm leading-relaxed text-hb-forest ring-1 ring-hb-sand/70" role="status">
                 <p className="font-semibold text-hb-ink">This HighCard can&apos;t be registered</p>
                 <p className="mt-1">
                   It&apos;s already in use or doesn&apos;t exist. If you bought this card, contact the
@@ -99,9 +96,9 @@ export default async function RegisterPage({
             </div>
             )}
           </div>
-          <p className="mt-6 text-center text-sm text-hb-leaf">
+          <p className="mt-6 text-center text-sm text-stone-500">
             Already have an account?{" "}
-            <Link href={loginHref} className="font-semibold text-hb-action">
+            <Link href={loginHref} className="font-semibold text-hb-forest underline-offset-4 hover:underline">
               Sign in
             </Link>
           </p>

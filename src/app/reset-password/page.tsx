@@ -18,7 +18,7 @@ export default async function ResetPasswordPage({
         title="Link expired"
         subtitle="This password reset link is invalid or has expired."
       >
-        <Link href="/forgot-password" className="text-sm font-semibold text-hb-action">
+        <Link href="/forgot-password" className="text-sm font-semibold text-hb-forest underline-offset-4 hover:underline">
           Request a new link
         </Link>
       </AuthCard>

@@ -65,11 +65,9 @@ export function ActivationFlow(props: ActivationProps) {
 function StepHeader({ n, title, text }: { n: number; title: string; text: string }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
-        Step {n} of 2
-      </p>
-      <h1 className="mt-1 font-display text-3xl text-hb-ink">{title}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-hb-leaf">{text}</p>
+      <p className="text-xs font-medium tabular-nums text-stone-500">Step {n} of 2</p>
+      <h1 className="mt-1 font-display text-[1.75rem] leading-tight text-hb-ink">{title}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-stone-500">{text}</p>
     </div>
   );
 }
@@ -269,17 +267,17 @@ function PayStep(props: ActivationProps) {
           </p>
         ) : null}
 
-        <div className="rounded-2xl border border-hb-sand/80 bg-hb-fog/60 p-4 text-sm">
+        <div className="rounded-lg border border-hb-sand/80 bg-hb-fog/60 p-4 text-sm">
           {managerName ? (
-            <p className="mb-3 text-hb-leaf">
+            <p className="mb-3 text-stone-500">
               Your manager: <span className="font-semibold text-hb-ink">{managerName}</span>
             </p>
           ) : null}
-          <div className="flex justify-between text-hb-leaf">
+          <div className="flex justify-between text-stone-500">
             <span>HighCard + digital profile</span>
             <span>{price.taxable}</span>
           </div>
-          <div className="mt-1 flex justify-between text-hb-leaf">
+          <div className="mt-1 flex justify-between text-stone-500">
             <span>GST ({price.gstPercent}%)</span>
             <span>{price.tax}</span>
           </div>
@@ -323,7 +321,7 @@ function PayStep(props: ActivationProps) {
               type="button"
               onClick={useLocation}
               disabled={locating}
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-hb-action disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-hb-forest underline-offset-4 hover:underline disabled:opacity-60"
             >
               <LocateFixed className="h-4 w-4" />
               {locating ? "Finding you…" : "Use my location"}
@@ -340,7 +338,7 @@ function PayStep(props: ActivationProps) {
           />
         </div>
 
-        <label className="flex min-h-11 items-start gap-3 rounded-2xl bg-hb-mist/70 p-3 text-sm text-hb-forest">
+        <label className="flex min-h-11 items-start gap-3 rounded-lg bg-hb-fog p-3 text-sm text-hb-forest ring-1 ring-hb-sand/70">
           <input type="checkbox" name="terms" className="mt-0.5 h-5 w-5 shrink-0 accent-hb-action" required />
           <span>
             I agree to the terms &amp; conditions: {termsText}
@@ -377,10 +375,10 @@ function PayStep(props: ActivationProps) {
           </Button>
         </div>
         {!razorpayEnabled ? (
-          <p className="text-xs text-hb-leaf">UPI payments are coming soon. Cash is available now.</p>
+          <p className="text-xs text-stone-500">UPI payments are coming soon. Cash is available now.</p>
         ) : null}
-        <p className="flex items-center gap-2 text-xs text-hb-leaf">
-          <ShieldCheck className="h-4 w-4 text-hb-action" />
+        <p className="flex items-center gap-2 text-xs text-stone-500">
+          <ShieldCheck className="h-4 w-4 text-stone-500" />
           UPI payments are processed securely by Razorpay.
         </p>
       </form>

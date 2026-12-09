@@ -31,12 +31,12 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <div className="space-y-4 text-sm text-hb-leaf">
+      <div className="space-y-4 text-sm text-stone-500">
         <p role="status">
           If an account exists for that email, a reset link is on its way. The
           link is valid for 1 hour.
         </p>
-        <Link href="/login" className="font-semibold text-hb-action">
+        <Link href="/login" className="font-semibold text-hb-forest underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </div>
@@ -54,8 +54,8 @@ export function ForgotPasswordForm() {
       <Button className="h-12 w-full" type="submit" disabled={pending}>
         {pending ? "Sending…" : "Send reset link"}
       </Button>
-      <p className="text-center text-xs text-hb-leaf">
-        <Link href="/login" className="font-semibold text-hb-action">
+      <p className="text-center text-xs text-stone-500">
+        <Link href="/login" className="font-semibold text-hb-forest underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </p>

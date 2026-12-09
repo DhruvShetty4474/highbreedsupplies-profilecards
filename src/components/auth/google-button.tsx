@@ -42,7 +42,7 @@ export function GoogleButton({ next = "/dashboard" }: { next?: string }) {
         type="button"
         onClick={go}
         disabled={pending}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-hb-sand bg-white text-sm font-semibold text-hb-ink shadow-soft transition hover:bg-hb-fog disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-hb-sand bg-white text-sm font-semibold text-hb-ink transition-colors hover:bg-hb-fog disabled:opacity-60"
       >
         <GoogleIcon />
         {pending ? "Redirecting…" : "Continue with Google"}
@@ -52,7 +52,7 @@ export function GoogleButton({ next = "/dashboard" }: { next?: string }) {
           {error}
         </p>
       ) : null}
-      <div className="flex items-center gap-3 py-1 text-[11px] uppercase tracking-[0.18em] text-hb-leaf">
+      <div className="flex items-center gap-3 py-1 text-xs text-stone-500">
         <span className="h-px flex-1 bg-hb-sand" />
         or
         <span className="h-px flex-1 bg-hb-sand" />

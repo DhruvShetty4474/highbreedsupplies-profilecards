@@ -71,14 +71,11 @@ export default async function LoginPage({
           <div className="lg:hidden">
             <HighbreedWordmark />
           </div>
-          <div className="mt-8 rounded-3xl border border-hb-sand/80 bg-white/90 p-8 shadow-soft backdrop-blur-md lg:mt-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
-              Account access
-            </p>
-            <h2 className="mt-2 font-display text-3xl text-hb-ink">
+          <div className="mt-8 rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft sm:p-8 lg:mt-0">
+            <h2 className="font-display text-[1.75rem] leading-tight text-hb-ink">
               Welcome back
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-hb-leaf">
+            <p className="mt-2 text-sm leading-relaxed text-stone-500">
               Sign in with your password, or get a one-time code by email.
             </p>
             <div className="mt-8">
@@ -94,14 +91,14 @@ export default async function LoginPage({
               />
             </div>
           </div>
-          <p className="mt-6 text-center text-sm leading-relaxed text-hb-leaf">
+          <p className="mt-6 text-center text-sm leading-relaxed text-stone-500">
             New here?{" "}
-            <Link href="/register" className="font-semibold text-hb-action">
+            <Link href="/register" className="font-semibold text-hb-forest underline-offset-4 hover:underline">
               Register with email
             </Link>
             {" · "}Admins can also create customer accounts.
           </p>
-          <nav className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-hb-leaf">
+          <nav className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-500 [&_a:hover]:text-hb-ink [&_a]:transition-colors">
             <Link href="/privacy">Privacy policy</Link>
             <Link href="/terms">Terms &amp; conditions</Link>
             <Link href="/refund">Refund policy</Link>

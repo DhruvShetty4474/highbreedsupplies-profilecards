@@ -51,7 +51,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   return (
     <main className="min-h-dvh bg-hb-fog px-3 py-6 print:bg-white print:p-0">
       <div className="mx-auto mb-4 flex max-w-[860px] items-center justify-between gap-3 print:hidden">
-        <Link href="/go" className="inline-flex min-h-11 items-center font-semibold text-hb-action">
+        <Link href="/go" className="inline-flex min-h-11 items-center font-semibold text-hb-forest underline-offset-4 hover:underline">
           ← Back
         </Link>
         <PrintButton />
