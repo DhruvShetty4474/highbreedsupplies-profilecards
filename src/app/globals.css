@@ -84,3 +84,7 @@ body {
 dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes hb-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { dialog.hb-dialog[open] { animation: none; } }
+/* Dropdown menus: fade and rise a few pixels from where they open. */
+@keyframes hb-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.hb-menu { animation: hb-menu-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top right; }
+@media (prefers-reduced-motion: reduce) { .hb-menu { animation: none; } }

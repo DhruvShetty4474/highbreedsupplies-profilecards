@@ -27,6 +27,13 @@
 ## Done 2026-12-10 (Share pages)
 - /admin/share: 2 queries instead of 2 per person; customers + managers (Manager tag); search; per-row copy link / open page / QR & tools; views, shares, saved, leads columns (md+), compact line on phones
 - /admin/share/[userId] now accepts managers (was 404)
+## Done 2026-12-10 (remaining admin screens polish; Managers hub untouched)
+- Shared `src/components/admin/page-header.tsx`: PageHeader, SectionTitle, NumberStrip, btnPrimary/btnSecondary. Use these on any new admin page.
+- Customers: searchable list (customer-list.tsx), create form moved into a dialog (`?new=1` opens it; Overview "+ Customer" uses it), 1 query instead of 2 per customer.
+- Cards / NFC / Requests / Reports / Settings / Admins: no uppercase eyebrows, stone-500 secondary text, rounded-xl hairline boxes, status = dot + label, segmented filters, report tabs (underline, like hub tabs). NFC picker got a search box.
+- Contrast fixes: no gold text or white-on-gold buttons (Activate is deep green). `.hb-menu` = dropdown entrance animation (reduced-motion safe).
+- Not changed on purpose: ui/Input + ui/Button (shared with customer app, still rounded-2xl), SharePagePanel, AccountSecurity layout.
+
 ## Open suggestions
 - Make sure /terms page actually contains the refund policy text; /refund page still exists
 - Apply same visual pass to manager + customer dashboards

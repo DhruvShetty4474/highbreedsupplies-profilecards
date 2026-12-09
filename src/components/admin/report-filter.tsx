@@ -38,11 +38,11 @@ export function ReportFilter({ from, to }: { from: string; to: string }) {
 
   const list = presets();
   const input =
-    "hb-focus h-10 w-full min-w-0 rounded-xl border border-hb-sand bg-white px-2 text-sm text-hb-ink [color-scheme:light] sm:w-auto sm:px-3";
+    "hb-focus h-10 w-full min-w-0 rounded-lg border border-hb-sand bg-white px-2 text-sm tabular-nums text-hb-ink [color-scheme:light] sm:w-auto sm:px-3";
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-hb-sand/80 bg-white p-4 shadow-soft lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div role="group" aria-label="Date range" className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-lg border border-hb-sand bg-hb-fog p-0.5">
         {list.map((p) => {
           const on = p.from === from && p.to === to;
           return (
@@ -50,8 +50,9 @@ export function ReportFilter({ from, to }: { from: string; to: string }) {
               key={p.label}
               type="button"
               onClick={() => go(p.from, p.to)}
-              className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                on ? "bg-hb-deep text-white" : "border border-hb-sand bg-white text-hb-forest hover:bg-hb-mist"
+              aria-pressed={on}
+              className={`hb-focus rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                on ? "bg-white text-hb-ink shadow-sm ring-1 ring-hb-sand/80" : "text-stone-500 hover:text-hb-ink"
               }`}
             >
               {p.label}
@@ -60,7 +61,7 @@ export function ReportFilter({ from, to }: { from: string; to: string }) {
         })}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex">
-        <CalendarDays className="hidden h-4 w-4 text-hb-leaf sm:block" />
+        <CalendarDays aria-hidden className="hidden h-4 w-4 text-stone-400 sm:block" />
         <input
           type="date"
           aria-label="From"
@@ -69,7 +70,7 @@ export function ReportFilter({ from, to }: { from: string; to: string }) {
           onChange={(e) => e.target.value && go(e.target.value, to)}
           className={input}
         />
-        <span className="text-sm text-hb-leaf">to</span>
+        <span className="text-sm text-stone-500">to</span>
         <input
           type="date"
           aria-label="To"

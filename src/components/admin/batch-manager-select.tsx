@@ -37,7 +37,7 @@ export function BatchManagerSelect({
       defaultValue={managerId ?? ""}
       disabled={pending}
       onChange={(e) => change(e.target.value)}
-      className="h-10 max-w-[220px] rounded-xl border border-hb-sand bg-white px-3 text-sm text-hb-ink"
+      className="hb-focus h-9 max-w-[220px] rounded-lg border border-hb-sand bg-white px-2.5 text-sm text-hb-ink"
     >
       <option value="">Unallocated</option>
       {managers.map((m) => (

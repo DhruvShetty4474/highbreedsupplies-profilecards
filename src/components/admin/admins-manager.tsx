@@ -50,23 +50,23 @@ export function AdminsManager({ admins }: { admins: Admin[] }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <section className="rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft">
-        <h2 className="font-display text-2xl text-hb-ink">Admins</h2>
+    <div className="grid animate-fade-up items-start gap-5 lg:grid-cols-2">
+      <section className="rounded-xl border border-hb-sand/80 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-hb-ink">Admins</h2>
         {admins.length === 0 ? (
-          <p className="mt-4 text-sm text-hb-leaf">No admins yet.</p>
+          <p className="mt-4 text-sm text-stone-500">No admins yet</p>
         ) : (
-          <ul className="mt-4 divide-y divide-hb-sand/70">
+          <ul className="mt-3 divide-y divide-hb-sand/60">
             {admins.map((a) => (
               <li key={a.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-semibold text-hb-ink">{a.full_name}</p>
-                  <p className="truncate text-xs text-hb-leaf">{a.email}</p>
+                  <p className="font-medium text-hb-ink">{a.full_name}</p>
+                  <p className="truncate text-xs text-stone-500">{a.email}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => remove(a)}
-                  className="min-h-11 text-sm font-semibold text-hb-danger"
+                  className="hb-focus inline-flex h-9 items-center rounded-lg border border-red-200 bg-white px-3 text-xs font-semibold text-hb-danger transition-colors hover:bg-red-50"
                 >
                   Remove admin
                 </button>
@@ -76,9 +76,9 @@ export function AdminsManager({ admins }: { admins: Admin[] }) {
         )}
       </section>
 
-      <section className="rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft">
-        <h2 className="font-display text-2xl text-hb-ink">Add an admin</h2>
-        <p className="mt-1 text-sm text-hb-leaf">
+      <section className="rounded-xl border border-hb-sand/80 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-hb-ink">Add an admin</h2>
+        <p className="mt-1 text-sm text-stone-500">
           If the email already has an account it&apos;s promoted (password not needed). Otherwise a new
           account is created with this password.
         </p>
@@ -93,7 +93,7 @@ export function AdminsManager({ admins }: { admins: Admin[] }) {
             autoComplete="new-password"
           />
           {msg ? (
-            <p className={msg.ok ? "text-sm text-hb-action" : "text-sm text-hb-danger"} role="status">
+            <p className={msg.ok ? "text-sm text-hb-leaf" : "text-sm text-hb-danger"} role="status">
               {msg.text}
             </p>
           ) : null}

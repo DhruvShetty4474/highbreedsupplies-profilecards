@@ -112,7 +112,7 @@ export default async function AdminOverviewPage() {
           <p className="mt-0.5 text-sm text-stone-500">{today}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          <Link href="/admin/customers" className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3.5 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog">
+          <Link href="/admin/customers?new=1" className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3.5 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog">
             <Plus className="h-4 w-4" /> Customer
           </Link>
           <Link href="/admin/cards" className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-hb-deep px-3.5 text-sm font-semibold text-white transition hover:brightness-110">

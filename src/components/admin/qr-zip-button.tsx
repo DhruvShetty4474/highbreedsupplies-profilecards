@@ -43,7 +43,7 @@ export function QrZipButton({
         disabled={Boolean(busy)}
         className={
           className ??
-          "hb-focus inline-flex h-9 items-center gap-1.5 rounded-xl border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest hover:bg-hb-mist disabled:opacity-60"
+          "hb-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:bg-hb-fog disabled:opacity-60"
         }
       >
         <QrCode className="h-4 w-4" />

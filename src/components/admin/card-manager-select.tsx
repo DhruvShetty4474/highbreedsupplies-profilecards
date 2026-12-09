@@ -39,7 +39,7 @@ export function CardManagerSelect({
       defaultValue={managerId ?? ""}
       disabled={pending}
       onChange={(e) => change(e.target.value)}
-      className="h-9 max-w-[180px] rounded-xl border border-hb-sand bg-white px-2 text-xs text-hb-ink"
+      className="hb-focus h-9 w-full max-w-[200px] rounded-lg border border-hb-sand bg-white px-2 text-xs text-hb-ink"
     >
       <option value="">Unallocated</option>
       {managers.map((m) => (

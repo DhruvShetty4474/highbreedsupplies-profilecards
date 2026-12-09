@@ -125,7 +125,7 @@ export function BusinessSettingsForm({ settings }: { settings: BusinessSettings 
           {pending ? "Saving…" : "Save business settings"}
         </Button>
         {msg ? (
-          <p className={msg.ok ? "text-sm text-hb-action" : "text-sm text-hb-danger"} role="status">
+          <p className={msg.ok ? "text-sm text-hb-leaf" : "text-sm text-hb-danger"} role="status">
             {msg.text}
           </p>
         ) : null}

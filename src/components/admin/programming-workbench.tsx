@@ -4,15 +4,17 @@ import { liveActivationCode } from "@/lib/card-code";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Card } from "@/lib/types";
+import { Check, Copy, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-const STATUS: Record<Card["status"], { label: string; cls: string }> = {
-  UNCLAIMED: { label: "Not active", cls: "bg-slate-200 text-slate-700" },
-  RESERVED: { label: "Awaiting payment", cls: "bg-orange-100 text-orange-800" },
-  ACTIVE: { label: "Active", cls: "bg-emerald-100 text-emerald-800" },
-  BLOCKED: { label: "Deactivated", cls: "bg-red-100 text-red-700" },
+const STATUS: Record<Card["status"], { label: string; dot: string }> = {
+  UNCLAIMED: { label: "Not active", dot: "bg-stone-300" },
+  RESERVED: { label: "Awaiting payment", dot: "bg-amber-500" },
+  ACTIVE: { label: "Active", dot: "bg-hb-leaf" },
+  BLOCKED: { label: "Deactivated", dot: "bg-hb-danger" },
 };
+const label = "text-xs font-medium text-stone-500";
 
 export function ProgrammingWorkbench({
   cards,
@@ -28,6 +30,11 @@ export function ProgrammingWorkbench({
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [q, setQ] = useState("");
+  const shown = useMemo(() => {
+    const t = q.trim().toUpperCase();
+    return t ? cards.filter((c) => c.card_id.includes(t)) : cards;
+  }, [cards, q]);
 
   async function copyUrl() {
     if (!selected) return;
@@ -84,66 +91,71 @@ export function ProgrammingWorkbench({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-      <aside className="rounded-[28px] border border-white/70 bg-white/90 p-4 shadow-soft">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-hb-leaf">
-          Select card
+    <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside className="rounded-xl border border-hb-sand/80 bg-white p-3">
+        <label className="relative block">
+          <span className="sr-only">Find a card</span>
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Find a card, e.g. 000123"
+            className="hb-focus h-10 w-full rounded-lg border border-hb-sand bg-white pl-9 pr-3 text-sm text-hb-ink placeholder:text-stone-400"
+          />
+        </label>
+        <p className="mb-1 mt-3 px-1 text-xs tabular-nums text-stone-500">
+          {shown.length} of {cards.length} cards
         </p>
-        <div className="mt-3 max-h-[420px] space-y-1 overflow-y-auto">
-          {cards.map((card) => (
-            <button
-              key={card.card_id}
-              type="button"
-              onClick={() => setCardId(card.card_id)}
-              className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left text-sm transition ${
-                card.card_id === cardId
-                  ? "border-hb-action bg-hb-action/10 text-hb-ink ring-1 ring-hb-action"
-                  : "border-transparent bg-hb-mist/60 text-hb-forest hover:bg-hb-mist"
-              }`}
-            >
-              <span className="font-mono font-semibold">{card.card_id}</span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS[card.status].cls}`}>
-                {STATUS[card.status].label}
-              </span>
-            </button>
-          ))}
+        <div className="max-h-[420px] space-y-0.5 overflow-y-auto">
+          {shown.map((card) => {
+            const on = card.card_id === cardId;
+            return (
+              <button
+                key={card.card_id}
+                type="button"
+                onClick={() => setCardId(card.card_id)}
+                aria-pressed={on}
+                className={`hb-focus flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                  on ? "bg-hb-fog text-hb-ink ring-1 ring-hb-sand" : "text-hb-forest hover:bg-hb-fog/70"
+                }`}
+              >
+                <span className={`font-mono ${on ? "font-semibold" : "font-medium"}`}>{card.card_id}</span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-stone-500">
+                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STATUS[card.status].dot}`} />
+                  {STATUS[card.status].label}
+                </span>
+              </button>
+            );
+          })}
+          {shown.length === 0 ? <p className="px-3 py-6 text-center text-sm text-stone-500">No card matches</p> : null}
         </div>
       </aside>
 
-      <section className="space-y-4 rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-soft">
+      <section className="space-y-4 rounded-xl border border-hb-sand/80 bg-white p-5">
         <div>
-          <p className="text-sm text-hb-leaf">Selected</p>
-          <p className="font-display text-3xl text-hb-ink">
-            {selected?.card_id ?? "—"}
-          </p>
+          <p className={label}>Selected card</p>
+          <p className="mt-0.5 font-mono text-2xl font-semibold text-hb-ink">{selected?.card_id ?? "None"}</p>
         </div>
 
         {selected ? (
-          <div className="grid gap-3 rounded-2xl bg-hb-mist/70 p-4 text-sm sm:grid-cols-[1fr_auto]">
+          <div className="grid gap-4 rounded-lg border border-hb-sand/70 bg-hb-fog/60 p-4 text-sm sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
-                Link to write on the chip
-              </p>
-              <p className="mt-1 break-all font-mono text-hb-ink">
-                {selected.nfc_url}
-              </p>
+              <p className={label}>Link to write on the chip</p>
+              <p className="mt-1 break-all font-mono text-hb-ink">{selected.nfc_url}</p>
             </div>
-            <Button
+            <button
               type="button"
-              variant="outline"
               onClick={copyUrl}
-              className="self-start"
+              className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border border-hb-sand bg-white px-3.5 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog"
             >
-              {copied ? "Copied ✓" : "Copy link"}
-            </Button>
+              {copied ? <Check className="h-4 w-4 text-hb-leaf" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : "Copy link"}
+            </button>
             {liveActivationCode(selected) ? (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hb-leaf">
-                  Activation code
-                </p>
-                <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">
-                  {liveActivationCode(selected)}
-                </p>
+                <p className={label}>Activation code</p>
+                <p className="mt-1 font-mono text-lg tracking-[0.2em] text-hb-ink">{liveActivationCode(selected)}</p>
               </div>
             ) : null}
           </div>
@@ -156,7 +168,7 @@ export function ProgrammingWorkbench({
             </Button>
 
             {payload ? (
-              <pre className="overflow-x-auto rounded-2xl bg-hb-ink p-4 text-xs text-hb-mint">
+              <pre className="overflow-x-auto rounded-lg bg-hb-ink p-4 text-xs text-hb-mint">
                 {JSON.stringify(payload, null, 2)}
               </pre>
             ) : null}
@@ -168,16 +180,12 @@ export function ProgrammingWorkbench({
               hint="Tap the card with your writer app's Read, then paste the URL it shows"
             />
 
-            <Button
-              variant="secondary"
-              onClick={verify}
-              disabled={!cardId || !readback || pending}
-            >
+            <Button variant="secondary" onClick={verify} disabled={!cardId || !readback || pending}>
               Verify read-back & sync state
             </Button>
 
             {message ? (
-              <p className="text-sm text-hb-action" role="status">
+              <p className="text-sm text-hb-forest" role="status">
                 {message}
               </p>
             ) : null}

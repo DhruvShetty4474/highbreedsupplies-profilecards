@@ -1,99 +1,70 @@
+import { desc, inArray } from "drizzle-orm";
 import { requireAdminPage } from "@/lib/auth";
-import { fetchClientProfilesForAdmin, fetchStats } from "@/lib/data";
-import { CustomerActions } from "@/components/admin/customer-actions";
-import { CreateCustomerForm } from "@/components/admin/create-customer-form";
-import Link from "next/link";
+import { getDb, schema } from "@/db";
+import { avatarHue, initials } from "@/lib/utils";
+import { CreateCustomerDialog } from "@/components/admin/create-customer-form";
+import { CustomerList, type CustomerRow } from "@/components/admin/customer-list";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata = { title: "Customers" };
 
-export default async function AdminCustomersPage() {
-  const me = await requireAdminPage();
-  const customers = await Promise.all(
-    (await fetchClientProfilesForAdmin()).map(async (p) => ({
+export default async function AdminCustomersPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  await requireAdminPage();
+  const sp = await searchParams;
+  const p = schema.profiles;
+  // One query (was 2 per customer): the counters live on the profile row.
+  const profiles = await getDb()
+    .select({
       user_id: p.user_id,
-      login_id: p.username,
-      profile: p,
-      stats: await fetchStats(p.user_id),
-    }))
-  );
+      full_name: p.full_name,
+      username: p.username,
+      avatar_url: p.avatar_url,
+      role: p.role,
+      deleted_at: p.deleted_at,
+      views: p.stat_reaches,
+      shares: p.stat_shares,
+      saves: p.stat_contact_saves,
+    })
+    .from(p)
+    .where(inArray(p.role, ["client", "manager"]))
+    .orderBy(desc(p.created_at));
+
+  const rows: CustomerRow[] = profiles.map((x) => {
+    const name = x.full_name || x.username;
+    return {
+      user_id: x.user_id,
+      name,
+      username: x.username,
+      avatar_url: x.avatar_url,
+      hue: avatarHue(name),
+      initials: initials(name),
+      manager: x.role === "manager",
+      deactivated: Boolean(x.deleted_at),
+      views: x.views,
+      shares: x.shares,
+      saves: x.saves,
+    };
+  });
+  const managers = rows.filter((r) => r.manager).length;
+  const off = rows.filter((r) => r.deactivated).length;
+  const people = rows.length - managers;
 
   return (
-    <div>
-      <header className="mb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">
-          Accounts
-        </p>
-        <h1 className="mt-1 font-display text-4xl text-hb-ink">Customers</h1>
-        {me.role === "superadmin" ? (
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-hb-leaf">
-            Create login IDs here, or customers can self-register at{" "}
-            <Link href="/register" className="font-semibold text-hb-action">
-              /register
-            </Link>
-            . Self-registered users appear in this list so you can edit and share
-            their pages.
-          </p>
-        ) : null}
-      </header>
-
-      <section className="mb-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-hb-leaf">
-          Create customer
-        </h2>
-        <CreateCustomerForm />
-      </section>
-
-      <section className="rounded-2xl border border-hb-sand/80 bg-white shadow-soft">
-        <div className="hidden grid-cols-[1.2fr_1fr_1.2fr_auto] gap-3 border-b border-hb-sand bg-hb-fog/70 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-hb-leaf md:grid">
-          <span>Customer</span>
-          <span>Login ID</span>
-          <span>Metrics</span>
-          <span>Actions</span>
-        </div>
-        <ul className="divide-y divide-hb-sand/70">
-          {customers.map((c) => {
-            const stats = c.stats;
-            return (
-              <li
-                key={c.user_id}
-                className="flex flex-col gap-3 px-5 py-4 text-sm md:grid md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-hb-ink">
-                    {c.profile.full_name}
-                    {c.profile.deactivated ? (
-                      <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 ring-1 ring-red-200">
-                        Deactivated
-                      </span>
-                    ) : null}
-                    {c.profile.role === "manager" ? (
-                      <span className="ml-2 rounded-full bg-hb-mist px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-hb-action">
-                        Manager
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className="truncate text-xs text-hb-leaf">
-                    @{c.profile.username}
-                  </p>
-                </div>
-                <p className="font-medium text-hb-forest">{c.login_id}</p>
-                <p className="text-xs text-hb-leaf">
-                  {stats.reaches} reaches · {stats.shares} shares ·{" "}
-                  {stats.contact_saves} saves
-                </p>
-                <div className="md:justify-self-end">
-                  <CustomerActions
-                    userId={c.user_id}
-                    username={c.profile.username}
-                    name={c.profile.full_name || c.profile.username}
-                    deactivated={c.profile.deactivated}
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+    <div className="space-y-5">
+      <PageHeader
+        title="Customers"
+        sub={
+          <>
+            {people} {people === 1 ? "customer" : "customers"} · {managers} {managers === 1 ? "manager" : "managers"}
+            {off ? ` · ${off} deactivated` : ""}. Open a name to edit their page.
+          </>
+        }
+      >
+        <CreateCustomerDialog openOnLoad={sp.new === "1"} />
+      </PageHeader>
+      <div className="animate-fade-up [animation-delay:60ms]">
+        <CustomerList rows={rows} />
+      </div>
     </div>
   );
 }

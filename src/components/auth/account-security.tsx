@@ -8,7 +8,7 @@ import { FormEvent, useState } from "react";
 
 function Notice({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <p className={`text-sm ${ok ? "text-hb-action" : "text-hb-danger"}`} role={ok ? "status" : "alert"}>
+    <p className={`text-sm ${ok ? "text-hb-leaf" : "text-hb-danger"}`} role={ok ? "status" : "alert"}>
       {children}
     </p>
   );
@@ -99,7 +99,7 @@ export function AccountSecurity({
         <p className="mt-1 text-sm text-hb-leaf">
           {email} ·{" "}
           {emailVerified ? (
-            <span className="font-semibold text-hb-action">Verified</span>
+            <span className="font-semibold text-hb-leaf">Verified</span>
           ) : (
             <span className="font-semibold text-hb-danger">Not verified</span>
           )}

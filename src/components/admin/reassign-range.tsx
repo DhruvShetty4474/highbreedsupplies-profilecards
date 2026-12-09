@@ -49,7 +49,7 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-3xl border border-hb-sand/80 bg-white p-5 shadow-soft md:grid-cols-2"
+      className="grid gap-3 rounded-xl border border-hb-sand/80 bg-white p-5 md:grid-cols-2"
     >
       <Input
         name="from_card_id"
@@ -86,7 +86,7 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
             {pending ? "Updating…" : "Reassign series"}
           </Button>
           <QrZipButton
-            className="hb-focus inline-flex h-12 items-center gap-2 rounded-2xl border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-forest hover:bg-hb-mist disabled:opacity-60"
+            className="hb-focus inline-flex h-11 items-center gap-2 rounded-2xl border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog disabled:opacity-60"
             getQuery={() => {
               const f = new FormData(formRef.current!);
               const from = String(f.get("from_card_id") || "").trim();
@@ -101,7 +101,7 @@ export function ReassignRange({ managers }: { managers: ManagerOption[] }) {
             {error}
           </p>
         ) : null}
-        {result ? <p className="mt-2 text-sm text-hb-action">{result}</p> : null}
+        {result ? <p className="mt-2 text-sm text-hb-forest" role="status">{result}</p> : null}
       </div>
     </form>
   );

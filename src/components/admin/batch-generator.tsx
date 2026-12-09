@@ -50,9 +50,9 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-3xl border border-hb-sand/80 bg-white p-5 shadow-soft md:grid-cols-2"
+      className="grid gap-3 rounded-xl border border-hb-sand/80 bg-white p-5 md:grid-cols-2"
     >
-      <div className="md:col-span-2 inline-flex w-fit rounded-2xl border border-hb-sand bg-hb-mist/60 p-1 text-sm font-semibold" role="tablist">
+      <div className="md:col-span-2 inline-flex w-fit rounded-lg border border-hb-sand bg-hb-fog p-0.5 text-sm font-semibold" role="tablist">
         {(["single", "batch"] as const).map((m) => (
           <button
             key={m}
@@ -60,7 +60,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className={`rounded-xl px-4 py-2 ${mode === m ? "bg-white text-hb-ink shadow-soft" : "text-hb-leaf"}`}
+            className={`hb-focus rounded-md px-3.5 py-1.5 transition-colors ${mode === m ? "bg-white text-hb-ink shadow-sm ring-1 ring-hb-sand/80" : "text-stone-500 hover:text-hb-ink"}`}
           >
             {m === "single" ? "Single card" : "Batch"}
           </button>
@@ -113,7 +113,7 @@ export function BatchGenerator({ managers }: { managers: ManagerOption[] }) {
           </p>
         ) : null}
         {result ? (
-          <p className="mt-2 text-sm text-hb-action">{result}</p>
+          <p className="mt-2 text-sm text-hb-forest" role="status">{result}</p>
         ) : null}
       </div>
     </form>

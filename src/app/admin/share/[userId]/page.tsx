@@ -5,6 +5,7 @@ import { fetchSharePrefs } from "@/lib/data";
 import { publicProfileUrl } from "@/lib/share-prefs";
 import { appUrl } from "@/lib/utils";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -30,9 +31,9 @@ export default async function AdminShareCustomerPage({ params }: Props) {
     <div>
       <Link
         href="/admin/share"
-        className="hb-focus rounded text-sm font-medium text-stone-500 transition-colors hover:text-hb-ink"
+        className="hb-focus inline-flex items-center gap-1 rounded text-sm font-medium text-stone-500 transition-colors hover:text-hb-ink"
       >
-        ← Share pages
+        <ChevronLeft className="h-4 w-4" /> Share pages
       </Link>
       <div className="mt-4">
         <SharePagePanel

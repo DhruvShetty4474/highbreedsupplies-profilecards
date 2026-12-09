@@ -41,9 +41,9 @@ export function ProgrammingHelp() {
         onClick={() => setOpen(true)}
         aria-label="How to use NFC programming"
         title="How to use"
-        className="hb-focus inline-flex h-11 items-center gap-2 rounded-full border border-hb-sand bg-white px-4 text-sm font-semibold text-hb-action shadow-soft"
+        className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3.5 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog"
       >
-        <Info className="h-5 w-5" />
+        <Info className="h-4 w-4" />
         How to use
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="How to program a HighCard" className="max-w-lg">
@@ -51,10 +51,10 @@ export function ProgrammingHelp() {
           {STEPS.map((s) => (
             <div key={s.title}>
               <p className="font-semibold text-hb-ink">{s.title}</p>
-              <p className="mt-1 text-sm leading-relaxed text-hb-leaf">{s.body}</p>
+              <p className="mt-1 text-sm leading-relaxed text-stone-600">{s.body}</p>
             </div>
           ))}
-          <p className="rounded-xl bg-hb-mist px-4 py-3 text-xs leading-relaxed text-hb-forest">
+          <p className="rounded-lg bg-hb-fog px-4 py-3 text-xs leading-relaxed text-hb-forest ring-1 ring-hb-sand/70">
             Programming only writes the chip. The card stays unclaimed until a customer scans it,
             registers, enters the activation code and pays.
           </p>

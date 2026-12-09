@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { AdminsManager } from "@/components/admin/admins-manager";
 import { getDb, schema } from "@/db";
 import { requireSuperAdminPage } from "@/lib/auth";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata = { title: "Admins" };
 
@@ -19,16 +20,12 @@ export default async function AdminsPage() {
     .where(eq(schema.profiles.role, "admin"));
 
   return (
-    <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-hb-leaf">Super admin</p>
-      <h1 className="mt-1 font-display text-4xl text-hb-ink">Admins</h1>
-      <p className="mt-2 max-w-2xl text-sm text-hb-leaf">
-        Only you can see this page. Admins can run everything else in the console, but they
-        can&apos;t create or remove admins, and they never see your account.
-      </p>
-      <div className="mt-8">
-        <AdminsManager admins={admins} />
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Admins"
+        sub="Only you can see this page. Admins run everything else in the console, but they can't create or remove admins, and they never see your account."
+      />
+      <AdminsManager admins={admins} />
     </div>
   );
 }

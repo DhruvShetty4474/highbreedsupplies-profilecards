@@ -50,8 +50,8 @@ export function CustomerActions({
   }, [open]);
 
   const btn =
-    "hb-focus inline-flex h-9 items-center gap-1.5 rounded-xl border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition hover:bg-hb-mist";
-  const item = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-hb-mist";
+    "hb-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:bg-hb-fog";
+  const item = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-hb-fog";
 
   return (
     <div className="flex items-center gap-2">
@@ -70,9 +70,9 @@ export function CustomerActions({
           <MoreHorizontal className="h-4 w-4" />
         </button>
         {open ? (
-          <div role="menu" className="absolute right-0 z-30 mt-2 w-48 rounded-2xl border border-hb-sand/80 bg-white p-1.5 shadow-lift">
+          <div role="menu" className="hb-menu absolute right-0 z-30 mt-2 w-48 rounded-xl border border-hb-sand/80 bg-white p-1 shadow-lift">
             <Link role="menuitem" href={`/admin/customers/${userId}`} className={`${item} text-hb-forest`}>
-              <Pencil className="h-4 w-4" /> Edit + preview
+              <Pencil className="h-4 w-4" /> Edit profile
             </Link>
             <a role="menuitem" href={`/${username}`} target="_blank" rel="noreferrer" className={`${item} text-hb-forest`}>
               <Eye className="h-4 w-4" /> Visitor view
@@ -85,7 +85,7 @@ export function CustomerActions({
                 setOpen(false);
                 if (await setCustomerActive(userId, name, deactivated)) router.refresh();
               }}
-              className={`${item} ${deactivated ? "text-hb-action" : "text-orange-700"}`}
+              className={`${item} ${deactivated ? "text-hb-forest" : "text-hb-danger"}`}
             >
               {deactivated ? <Power className="h-4 w-4" /> : <PowerOff className="h-4 w-4" />}
               {deactivated ? "Reactivate" : "Deactivate"}
@@ -106,8 +106,8 @@ export function CustomerStatusButton({ userId, name, deactivated }: { userId: st
       onClick={async () => {
         if (await setCustomerActive(userId, name, deactivated)) router.refresh();
       }}
-      className={`hb-focus inline-flex h-10 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-semibold ${
-        deactivated ? "border-hb-action/40 text-hb-action" : "border-orange-300 text-orange-700"
+      className={`hb-focus inline-flex h-10 items-center gap-1.5 rounded-lg border bg-white px-3.5 text-sm font-semibold transition-colors ${
+        deactivated ? "border-hb-sand text-hb-forest hover:bg-hb-fog" : "border-red-200 text-hb-danger hover:bg-red-50"
       }`}
     >
       {deactivated ? <Power className="h-4 w-4" /> : <PowerOff className="h-4 w-4" />}

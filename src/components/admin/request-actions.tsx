@@ -24,7 +24,7 @@ export function RequestActions({ id }: { id: string }) {
         type="button"
         disabled={pending}
         onClick={() => decide(true)}
-        className="h-9 rounded-xl bg-hb-deep px-4 text-xs font-semibold text-white disabled:opacity-50"
+        className="hb-focus h-9 rounded-lg bg-hb-deep px-4 text-xs font-semibold text-white transition-colors hover:bg-hb-forest disabled:opacity-50"
       >
         Approve
       </button>
@@ -32,7 +32,7 @@ export function RequestActions({ id }: { id: string }) {
         type="button"
         disabled={pending}
         onClick={() => decide(false)}
-        className="h-9 rounded-xl border border-hb-sand bg-white px-4 text-xs font-semibold text-hb-danger disabled:opacity-50"
+        className="hb-focus h-9 rounded-lg border border-hb-sand bg-white px-4 text-xs font-semibold text-hb-danger transition-colors hover:bg-red-50 disabled:opacity-50"
       >
         Reject
       </button>

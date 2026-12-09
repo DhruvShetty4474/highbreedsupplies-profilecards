@@ -83,20 +83,20 @@ export function CardRowActions({
   }
 
   const btn =
-    "hb-focus inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition disabled:opacity-50";
+    "hb-focus inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:opacity-50";
   const item =
-    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-hb-mist disabled:opacity-50";
+    "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-hb-fog disabled:opacity-50";
 
   return (
     <div className="flex items-center gap-2">
-      <CardQrButton cardId={cardId} className={`${btn} border-hb-sand bg-white text-hb-forest hover:bg-hb-mist`}>
+      <CardQrButton cardId={cardId} className={`${btn} border-hb-sand bg-white text-hb-forest hover:bg-hb-fog`}>
         <QrCode className="h-4 w-4" />
         QR
       </CardQrButton>
       {status === "RESERVED" ? (
         <AdminActivateButton
           cardId={cardId}
-          className={`${btn} border-transparent bg-hb-action text-white hover:bg-hb-forest`}
+          className={`${btn} border-transparent bg-hb-deep text-white hover:bg-hb-forest`}
         />
       ) : null}
 
@@ -108,14 +108,14 @@ export function CardRowActions({
           aria-expanded={menu}
           aria-label={`More actions for ${cardId}`}
           disabled={pending}
-          className={`${btn} w-9 justify-center border-hb-sand bg-white px-0 text-hb-forest hover:bg-hb-mist`}
+          className={`${btn} w-9 justify-center border-hb-sand bg-white px-0 text-hb-forest hover:bg-hb-fog`}
         >
           {pending ? "…" : <MoreHorizontal className="h-4 w-4" />}
         </button>
         {menu ? (
           <div
             role="menu"
-            className="absolute right-0 z-30 mt-2 w-52 rounded-2xl border border-hb-sand/80 bg-white p-1.5 shadow-lift"
+            className="hb-menu absolute right-0 z-30 mt-2 w-52 rounded-xl border border-hb-sand/80 bg-white p-1 shadow-lift"
           >
             {status === "RESERVED" ? (
               <button type="button" role="menuitem" onClick={() => { setMenu(false); void release(); }} className={`${item} text-hb-forest`}>
@@ -126,13 +126,13 @@ export function CardRowActions({
               type="button"
               role="menuitem"
               onClick={() => { setMenu(false); void toggle(); }}
-              className={`${item} ${blocked ? "text-hb-action" : "text-orange-700"}`}
+              className={`${item} ${blocked ? "text-hb-forest" : "text-hb-danger"}`}
             >
               {blocked ? <Power className="h-4 w-4" /> : <PowerOff className="h-4 w-4" />}
               {blocked ? "Reactivate card" : "Deactivate card"}
             </button>
             {isSuperAdmin ? (
-              <a role="menuitem" href={`/api/admin/cards/${cardId}/programming-data`} className={`${item} text-hb-leaf`}>
+              <a role="menuitem" href={`/api/admin/cards/${cardId}/programming-data`} className={`${item} text-stone-600`}>
                 <Code2 className="h-4 w-4" /> Programming data
               </a>
             ) : null}
