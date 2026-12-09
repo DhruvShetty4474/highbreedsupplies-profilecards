@@ -167,6 +167,16 @@ export function SaasSidebar({
     </div>
   );
 
+  // Policies + contact, available from every signed-in panel.
+  const legal = (
+    <nav aria-label="Legal" className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-[11px] text-white/60">
+      <Link href="/privacy" className="hover:text-white">Privacy policy</Link>
+      <Link href="/terms" className="hover:text-white">Terms &amp; conditions</Link>
+      <Link href="/refund" className="hover:text-white">Refund policy</Link>
+      <Link href="/contact" className="hover:text-white">Contact us</Link>
+    </nav>
+  );
+
   return (
     <>
       {/* Mobile / tablet top bar */}
@@ -214,6 +224,7 @@ export function SaasSidebar({
             {nav}
             <div className="shrink-0 border-t border-white/10 bg-black/20 p-4 text-white">
               {footer}
+              {legal}
             </div>
           </aside>
         </div>
@@ -225,6 +236,7 @@ export function SaasSidebar({
         {nav}
         <div className="shrink-0 border-t border-white/10 bg-black/15 p-4 text-white">
           {footer}
+          {legal}
         </div>
       </aside>
     </>
