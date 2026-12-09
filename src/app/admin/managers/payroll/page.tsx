@@ -10,7 +10,8 @@ export const metadata = { title: "Managers · Payroll" };
 /** Salary + commission for the month the date range starts in; all managers or the one picked. */
 export default async function HubPayrollPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;
-  const month = rangeMonth(parseRange(q));
+  const range = parseRange(q);
+  const month = rangeMonth(range);
   const all = await buildPayroll(getDb(), month);
   const rows = q.m ? all.filter((r) => r.manager_id === q.m) : all;
   const total = rows.reduce((a, r) => a + r.total_paise, 0);
@@ -20,7 +21,8 @@ export default async function HubPayrollPage({ searchParams }: { searchParams: P
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-hb-leaf">
-          Payroll for <b className="text-hb-ink">{monthLabel}</b> (the month your date range starts in)
+          Payroll for <b className="text-hb-ink">{monthLabel}</b>
+          {range.preset === "all" ? " (this month; pick a date range to see another month)" : " (the month your date range starts in)"}
         </p>
         <a
           href={`/api/admin/payroll/export?month=${month}`}

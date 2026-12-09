@@ -4,8 +4,15 @@ import { parseRange, rangeMonth } from "@/lib/date-range";
 const now = new Date("2026-12-10T10:00:00Z");
 
 describe("parseRange", () => {
-  it("defaults to this month in IST", () => {
+  it("defaults to all time", () => {
     const r = parseRange({}, now);
+    expect(r.preset).toBe("all");
+    expect(r.label).toBe("All time");
+    expect(r.from < "2000").toBe(true);
+    expect(r.to > "9000").toBe(true);
+  });
+  it("this month in IST", () => {
+    const r = parseRange({ r: "this-month" }, now);
     expect(r.preset).toBe("this-month");
     expect(r.from).toBe("2026-11-30T18:30:00.000Z");
     expect(r.to).toBe("2026-12-31T18:30:00.000Z");
@@ -25,13 +32,14 @@ describe("parseRange", () => {
     expect(r.from).toBe("2026-11-30T18:30:00.000Z");
     expect(r.to).toBe("2026-12-05T18:30:00.000Z");
   });
-  it("garbage or reversed falls back to this month", () => {
-    expect(parseRange({ r: "custom", from: "nope", to: "x" }, now).preset).toBe("this-month");
-    expect(parseRange({ r: "custom", from: "2026-12-09", to: "2026-12-01" }, now).preset).toBe("this-month");
-    expect(parseRange({ r: "weird" }, now).preset).toBe("this-month");
+  it("garbage or reversed falls back to all time", () => {
+    expect(parseRange({ r: "custom", from: "nope", to: "x" }, now).preset).toBe("all");
+    expect(parseRange({ r: "custom", from: "2026-12-09", to: "2026-12-01" }, now).preset).toBe("all");
+    expect(parseRange({ r: "weird" }, now).preset).toBe("all");
   });
   it("rangeMonth uses IST month of start", () => {
-    expect(rangeMonth(parseRange({}, now))).toBe("2026-12");
+    expect(rangeMonth(parseRange({}, now), now)).toBe("2026-12");
+    expect(rangeMonth(parseRange({ r: "this-month" }, now))).toBe("2026-12");
     expect(rangeMonth(parseRange({ r: "last-month" }, now))).toBe("2026-11");
   });
 });

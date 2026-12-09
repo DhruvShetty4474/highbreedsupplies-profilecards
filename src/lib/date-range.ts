@@ -1,5 +1,5 @@
 /** Date ranges for admin manager views. All boundaries are IST midnights, `to` exclusive. */
-export type RangePreset = "this-month" | "last-month" | "30d" | "custom";
+export type RangePreset = "all" | "this-month" | "last-month" | "30d" | "custom";
 export type Range = { from: string; to: string; preset: RangePreset; label: string };
 
 const IST = 5.5 * 3600_000;
@@ -18,7 +18,10 @@ function monthRange(now: Date, offset: number, preset: RangePreset): Range {
   return { from: iso(from), to: iso(istMidnight(y, m + 1, 1)), preset, label };
 }
 
+const ALL: Range = { from: "1970-01-01T00:00:00.000Z", to: "9999-12-31T00:00:00.000Z", preset: "all", label: "All time" };
+
 export function parseRange(q: { r?: string; from?: string; to?: string }, now = new Date()): Range {
+  if (q.r === "this-month") return monthRange(now, 0, "this-month");
   if (q.r === "last-month") return monthRange(now, -1, "last-month");
   if (q.r === "30d") {
     const ist = new Date(now.getTime() + IST);
@@ -36,11 +39,11 @@ export function parseRange(q: { r?: string; from?: string; to?: string }, now = 
       }
     }
   }
-  return monthRange(now, 0, "this-month");
+  return ALL;
 }
 
-/** "YYYY-MM" (IST) of the range start: the payroll month. */
-export function rangeMonth(r: Range): string {
-  const d = new Date(new Date(r.from).getTime() + IST);
+/** "YYYY-MM" (IST) of the range start: the payroll month. All time → the current month. */
+export function rangeMonth(r: Range, now = new Date()): string {
+  const d = new Date((r.preset === "all" ? now.getTime() : new Date(r.from).getTime()) + IST);
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }

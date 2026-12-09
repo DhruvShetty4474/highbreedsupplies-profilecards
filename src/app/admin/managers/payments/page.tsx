@@ -8,7 +8,9 @@ export default async function HubPaymentsPage({ searchParams }: { searchParams: 
   const range = parseRange(q);
   return (
     <div className="space-y-2">
-      <p className="text-xs text-hb-leaf">Paid &amp; invoiced: {range.label}. Cash waiting shows everything still open.</p>
+      {range.preset !== "all" ? (
+        <p className="text-xs text-hb-leaf">Paid &amp; invoiced: {range.label}. Cash waiting shows everything still open.</p>
+      ) : null}
       <ManagerPaymentsView admin managerId={q.m || null} range={range} showStats={false} />
     </div>
   );

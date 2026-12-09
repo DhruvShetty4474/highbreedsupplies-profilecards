@@ -8,7 +8,7 @@ export default async function HubCustomersPage({ searchParams }: { searchParams:
   const range = parseRange(q);
   return (
     <div className="space-y-3">
-      <p className="text-xs text-hb-leaf">Customers who joined: {range.label}.</p>
+      {range.preset !== "all" ? <p className="text-xs text-hb-leaf">Customers who joined: {range.label}.</p> : null}
       <ManagerCustomersView admin managerId={q.m || null} range={range} />
     </div>
   );

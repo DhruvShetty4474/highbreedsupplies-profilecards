@@ -8,7 +8,8 @@ import { CalendarDays, ChevronDown, Users } from "lucide-react";
 type Option = { user_id: string; full_name: string; username: string };
 
 const PRESETS = [
-  { v: "", label: "This month" },
+  { v: "", label: "All time" },
+  { v: "this-month", label: "This month" },
   { v: "last-month", label: "Last month" },
   { v: "30d", label: "Last 30 days" },
   { v: "custom", label: "Custom…" },
