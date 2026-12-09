@@ -6,7 +6,7 @@ import { Plus, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { btnPrimary, btnSecondary } from "@/components/admin/page-header";
-import { alertDialog } from "@/components/ui/dialogs";
+import { successDialog } from "@/components/ui/dialogs";
 
 /** "+ New customer" button opening the form in a native <dialog>. Opens on load with ?new=1 (Overview shortcut). */
 export function CreateCustomerDialog({ openOnLoad = false }: { openOnLoad?: boolean }) {
@@ -54,7 +54,7 @@ export function CreateCustomerDialog({ openOnLoad = false }: { openOnLoad?: bool
             onCancel={() => ref.current?.close()}
             onCreated={(text) => {
               ref.current?.close();
-              void alertDialog(text);
+              void successDialog("Customer created", text);
             }}
           />
         </div>
@@ -99,7 +99,7 @@ export function CreateCustomerForm({
       return;
     }
     const body = await res.json();
-    const text = `Created ${body.customer.full_name}. They sign in with login ID "${body.customer.login_id}" and the password you set. Their page is highfis.com/${body.customer.username}.`;
+    const text = `${body.customer.full_name} can sign in with login ID "${body.customer.login_id}" and the password you set. Their page is highfis.com/${body.customer.username}.`;
     (e.target as HTMLFormElement).reset();
     router.refresh();
     if (onCreated) onCreated(text);

@@ -1,24 +1,26 @@
 "use client";
 
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /**
  * In-app replacements for window.confirm / window.alert.
  * `await confirmDialog("Remove X? Details…")` → true/false. Mount <DialogHost /> once (root layout).
  */
-type Req = { kind: "confirm" | "alert"; text: string; resolve: (ok: boolean) => void };
+type Req = { kind: "confirm" | "alert" | "success"; text: string; heading?: string; resolve: (ok: boolean) => void };
 
 let push: ((r: Req) => void) | null = null;
 
-function ask(kind: Req["kind"], text: string) {
+function ask(kind: Req["kind"], text: string, heading?: string) {
   return new Promise<boolean>((resolve) => {
-    if (!push) return resolve(kind === "alert" ? true : window.confirm(text)); // host not mounted: fall back
-    push({ kind, text, resolve });
+    if (!push) return resolve(kind === "confirm" ? window.confirm(text) : true); // host not mounted: fall back
+    push({ kind, text, heading, resolve });
   });
 }
 export const confirmDialog = (text: string) => ask("confirm", text);
 export const alertDialog = (text: string) => ask("alert", text).then(() => undefined);
+/** Something worked: green tick, your heading, then the details. */
+export const successDialog = (heading: string, text: string) => ask("success", text, heading).then(() => undefined);
 
 const DANGER = /^(remove|delete|deactivate|release|block)/i;
 
@@ -58,9 +60,10 @@ export function DialogHost() {
     setQueue((q) => q.slice(1));
   }
 
-  const { title, body } = split(cur?.text ?? "");
+  const success = cur?.kind === "success";
+  const { title, body } = success ? { title: cur?.heading ?? "Done", body: cur?.text ?? "" } : split(cur?.text ?? "");
   const danger = cur?.kind === "confirm" && DANGER.test(cur.text);
-  const Icon = cur?.kind === "alert" || danger ? AlertTriangle : Info;
+  const Icon = success ? CheckCircle2 : cur?.kind === "alert" || danger ? AlertTriangle : Info;
 
   return (
     <dialog
@@ -79,7 +82,11 @@ export function DialogHost() {
           <div className="flex gap-4">
             <span
               className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-                danger || cur.kind === "alert" ? "bg-red-50 text-hb-danger" : "bg-hb-fog text-hb-forest"
+                success
+                  ? "bg-emerald-50 text-hb-leaf"
+                  : danger || cur.kind === "alert"
+                    ? "bg-red-50 text-hb-danger"
+                    : "bg-hb-fog text-hb-forest"
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -89,7 +96,7 @@ export function DialogHost() {
                 {title || (cur.kind === "alert" ? "Something went wrong" : "Are you sure?")}
               </h2>
               {body ? (
-                <p id="hb-dlg-body" className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-hb-leaf">
+                <p id="hb-dlg-body" className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-stone-600">
                   {body}
                 </p>
               ) : null}
@@ -113,7 +120,7 @@ export function DialogHost() {
                 danger ? "bg-hb-danger" : "bg-hb-deep"
               }`}
             >
-              {cur.kind === "alert" ? "OK" : danger ? (title.split(" ")[0] || "Confirm") : "Confirm"}
+              {cur.kind !== "confirm" ? "OK" : danger ? (title.split(" ")[0] || "Confirm") : "Confirm"}
             </button>
           </div>
         </div>

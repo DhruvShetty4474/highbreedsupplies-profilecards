@@ -2,7 +2,7 @@
 
 import { Plus, X } from "lucide-react";
 import { useRef } from "react";
-import { alertDialog } from "@/components/ui/dialogs";
+import { successDialog } from "@/components/ui/dialogs";
 import { AddManagerForm } from "@/components/admin/managers-manager";
 
 /** "+ Add manager" button opening the form in a native <dialog> (focus trap + Esc for free). */
@@ -50,7 +50,7 @@ export function AddManagerDialog() {
             onCancel={() => ref.current?.close()}
             onDone={(text) => {
               ref.current?.close();
-              void alertDialog(text);
+              void successDialog(text.includes("is now a manager") ? "Manager added" : "Manager created", text);
             }}
           />
         </div>
