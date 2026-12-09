@@ -23,6 +23,9 @@
     }
   ],
   "observability": { "enabled": true },
+  // Run the Worker near D1 (APAC) instead of wherever the visitor lands (e.g. AMS):
+  // pages make several sequential D1 queries, each was a cross-continent round trip.
+  "placement": { "mode": "smart" },
   // Non-secret settings. Secrets (BETTER_AUTH_SECRET, R2 keys, RESEND_API_KEY,
   // ...) are set with `npx wrangler secret put NAME` — never commit them.
   "vars": {

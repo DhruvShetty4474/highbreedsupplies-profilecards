@@ -164,9 +164,9 @@ export default async function AdminOverviewPage() {
                   <li key={p.user_id} className="animate-fade-up" style={{ animationDelay: `${120 + i * 40}ms` }}>
                     <Link
                       href={`/admin/customers/${p.user_id}`}
-                      className="hb-focus group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-hb-fog/60 sm:px-5"
+                      className="hb-focus group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-hb-fog sm:px-5"
                     >
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hb-fog text-xs font-bold text-hb-forest ring-1 ring-hb-sand transition-colors group-hover:bg-hb-deep group-hover:text-white">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hb-fog text-xs font-bold text-hb-forest ring-1 ring-hb-sand">
                         {initials(name)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -176,7 +176,7 @@ export default async function AdminOverviewPage() {
                       {p.role === "manager" ? (
                         <span className="rounded-full bg-hb-fog px-2 py-0.5 text-[11px] font-semibold text-hb-forest">Manager</span>
                       ) : null}
-                      <ChevronRight className="h-4 w-4 shrink-0 text-hb-leaf/50 transition-transform group-hover:translate-x-0.5 group-hover:text-hb-forest" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-hb-leaf/50 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </li>
                 );

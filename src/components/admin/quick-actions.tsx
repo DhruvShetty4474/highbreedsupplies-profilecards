@@ -20,9 +20,9 @@ export function AdminQuickActions() {
             key={href}
             href={href}
             style={{ animationDelay: `${120 + i * 40}ms` }}
-            className="hb-focus group flex animate-fade-up items-center gap-3 rounded-xl border border-hb-sand/80 bg-white p-3 transition lg:min-h-[96px] lg:flex-col lg:items-start lg:gap-2 lg:p-4 hover:-translate-y-0.5 hover:border-hb-leaf/40 hover:shadow-soft active:translate-y-0"
+            className="hb-focus group flex animate-fade-up items-center gap-3 rounded-xl border border-hb-sand/80 bg-white p-3 transition lg:min-h-[96px] lg:flex-col lg:items-start lg:gap-2 lg:p-4 hover:-translate-y-0.5 hover:border-hb-sand hover:bg-hb-fog hover:shadow-soft active:translate-y-0"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-hb-fog text-hb-forest transition-colors group-hover:bg-hb-deep group-hover:text-white">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-hb-fog text-hb-forest">
               <Icon className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1 lg:w-full">

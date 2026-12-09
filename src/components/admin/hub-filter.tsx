@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
+import { CalendarDays, ChevronDown, Users } from "lucide-react";
 
 type Option = { user_id: string; full_name: string; username: string };
 
@@ -14,7 +15,24 @@ const PRESETS = [
 ];
 
 const field =
-  "hb-focus h-10 w-full rounded-xl border border-hb-sand bg-white px-3 text-sm text-hb-ink sm:w-auto";
+  "hb-focus h-10 w-full rounded-xl border border-hb-sand bg-white px-3 text-sm text-hb-ink shadow-sm transition-colors hover:border-hb-leaf/40 sm:w-auto";
+
+/** Native <select> (keeps mobile pickers + a11y), styled: leading icon, custom chevron. */
+function Select({ icon: Icon, className, ...p }: React.SelectHTMLAttributes<HTMLSelectElement> & { icon: typeof Users }) {
+  return (
+    <span className="relative block w-full sm:w-auto">
+      <Icon aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hb-leaf" />
+      <select
+        {...p}
+        className={cn(
+          "hb-focus h-10 w-full cursor-pointer appearance-none rounded-xl border border-hb-sand bg-white pl-9 pr-9 text-sm font-medium text-hb-ink shadow-sm transition-colors hover:border-hb-leaf/40 sm:min-w-[11rem]",
+          className
+        )}
+      />
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hb-leaf" />
+    </span>
+  );
+}
 
 /** Manager + date range, kept in the URL so every tab shares it. */
 export function HubFilter({ managers }: { managers: Option[] }) {
@@ -39,17 +57,17 @@ export function HubFilter({ managers }: { managers: Option[] }) {
   return (
     <div className={cn("flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center", pending && "opacity-70")} aria-busy={pending}>
       <label className="sr-only" htmlFor="hub-m">Manager</label>
-      <select id="hub-m" className={field} value={params.get("m") ?? ""} onChange={(e) => go({ m: e.target.value })}>
+      <Select id="hub-m" icon={Users} value={params.get("m") ?? ""} onChange={(e) => go({ m: e.target.value })}>
         <option value="">All managers</option>
         <option value="none">No manager</option>
         {managers.map((m) => (
           <option key={m.user_id} value={m.user_id}>{m.full_name || m.username}</option>
         ))}
-      </select>
+      </Select>
       <label className="sr-only" htmlFor="hub-r">Date range</label>
-      <select
+      <Select
         id="hub-r"
-        className={field}
+        icon={CalendarDays}
         value={custom ? "custom" : r}
         onChange={(e) => {
           const v = e.target.value;
@@ -58,7 +76,7 @@ export function HubFilter({ managers }: { managers: Option[] }) {
         }}
       >
         {PRESETS.map((p) => <option key={p.v} value={p.v}>{p.label}</option>)}
-      </select>
+      </Select>
       {custom ? (
         <form
           className="flex items-center gap-2"

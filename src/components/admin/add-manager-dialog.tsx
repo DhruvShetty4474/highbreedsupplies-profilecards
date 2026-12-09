@@ -22,14 +22,24 @@ export function AddManagerDialog() {
         onClick={(e) => e.target === ref.current && ref.current?.close()}
         className="hb-dialog w-[min(92vw,560px)] rounded-2xl bg-transparent p-0 backdrop:bg-hb-ink/50 backdrop:backdrop-blur-[2px]"
       >
-        <div className="rounded-2xl bg-hb-fog p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 id="add-mgr-title" className="font-display text-2xl text-hb-ink">Add manager</h2>
-            <button type="button" aria-label="Close" onClick={() => ref.current?.close()} className="hb-focus grid h-9 w-9 place-items-center rounded-xl hover:bg-white">
+        <div className="overflow-hidden rounded-2xl bg-white p-5 shadow-lift sm:p-6">
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <h2 id="add-mgr-title" className="font-display text-2xl text-hb-ink">Add manager</h2>
+              <p className="mt-1 text-sm text-hb-leaf">
+                Create a new manager login, or enter an existing customer&apos;s email to make them a manager.
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => ref.current?.close()}
+              className="hb-focus -mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-hb-leaf transition-colors hover:bg-hb-fog hover:text-hb-ink"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <AddManagerForm />
+          <AddManagerForm bare onCancel={() => ref.current?.close()} />
         </div>
       </dialog>
     </>

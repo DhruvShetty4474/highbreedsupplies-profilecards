@@ -1,14 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 const PATTERN = "(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}";
 
 /** Admin → Managers: add a manager (promote a customer or create an account). */
-export function AddManagerForm() {
+export function AddManagerForm({ bare = false, onCancel }: { bare?: boolean; onCancel?: () => void } = {}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -41,7 +41,10 @@ export function AddManagerForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft sm:grid-cols-2">
+    <form
+      onSubmit={submit}
+      className={bare ? "grid gap-4 sm:grid-cols-2" : "grid gap-3 rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft sm:grid-cols-2"}
+    >
       <Input name="full_name" label="Full name" required />
       <Input name="email" type="email" label="Email" required />
       <Input name="phone" type="tel" label="Phone (optional)" />
@@ -59,16 +62,35 @@ export function AddManagerForm() {
           {msg.text}
         </p>
       ) : null}
-      <div className="flex gap-3 sm:col-span-2">
-        <Button type="submit" disabled={pending}>
+      <div
+        className={
+          bare
+            ? "-mx-5 -mb-5 mt-2 flex flex-col-reverse gap-2 border-t border-hb-sand/70 bg-hb-fog/60 px-5 py-4 sm:col-span-2 sm:flex-row sm:justify-end sm:-mx-6 sm:-mb-6 sm:px-6"
+            : "flex gap-3 sm:col-span-2"
+        }
+      >
+        {onCancel ? (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="hb-focus h-11 rounded-xl px-4 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-sand/40"
+          >
+            Cancel
+          </button>
+        ) : null}
+        <button
+          type="submit"
+          disabled={pending}
+          className="hb-focus h-11 rounded-xl bg-hb-deep px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+        >
           {pending ? "Saving…" : "Add manager"}
-        </Button>
+        </button>
       </div>
     </form>
   );
 }
 
-export function RemoveManagerButton({ userId, name }: { userId: string; name: string }) {
+export function RemoveManagerButton({ userId, name, compact = false }: { userId: string; name: string; compact?: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   async function go() {
@@ -84,8 +106,20 @@ export function RemoveManagerButton({ userId, name }: { userId: string; name: st
     router.refresh();
   }
   return (
-    <button type="button" onClick={go} disabled={pending} className="text-hb-danger">
-      {pending ? "…" : "Remove"}
+    <button
+      type="button"
+      onClick={go}
+      disabled={pending}
+      title={`Remove ${name} as manager`}
+      aria-label={`Remove ${name} as manager`}
+      className={
+        compact
+          ? "hb-focus grid h-8 w-8 place-items-center rounded-lg text-hb-leaf transition-colors hover:bg-red-50 hover:text-hb-danger disabled:opacity-50"
+          : "hb-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-xs font-semibold text-hb-danger transition-colors hover:bg-red-50 disabled:opacity-50"
+      }
+    >
+      <Trash2 className="h-4 w-4" />
+      {compact ? null : pending ? "Removing…" : "Remove manager"}
     </button>
   );
 }

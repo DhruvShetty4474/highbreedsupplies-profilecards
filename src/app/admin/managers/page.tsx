@@ -1,6 +1,6 @@
 import { and, count, eq, gte, isNull, lt, sql, sum } from "drizzle-orm";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, UserRound } from "lucide-react";
 import { RemoveManagerButton } from "@/components/admin/managers-manager";
 import { CountUp } from "@/components/admin/count-up";
 import { getDb, schema } from "@/db";
@@ -112,7 +112,7 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
             {q.m ? "Selected manager" : "All managers"}
           </h2>
           {q.m ? (
-            <Link href={`/admin/managers${withManager(q, "")}`} className="text-sm font-semibold text-hb-action hover:underline">Show all</Link>
+            <Link href={`/admin/managers${withManager(q, "")}`} className="hb-focus rounded text-sm font-semibold text-hb-forest underline-offset-4 hover:underline">Show all managers</Link>
           ) : (
             <p className="text-xs text-hb-leaf">Tap a manager to filter every tab</p>
           )}
@@ -122,7 +122,7 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
         <ul className="space-y-3 md:hidden">
           {list.map((m) => (
             <li key={m.id} className="rounded-2xl border border-hb-sand/80 bg-white shadow-soft">
-              <Link href={`/admin/managers${withManager(q, m.id)}`} className="hb-focus flex items-center gap-3 p-4">
+              <Link href={`/admin/managers${withManager(q, m.id)}`} className="hb-focus flex items-center gap-3 rounded-2xl p-4 transition-colors active:bg-hb-fog">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold text-hb-ink">{m.name}</span>
                   <span className="block text-xs text-hb-leaf">
@@ -154,9 +154,9 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
             </thead>
             <tbody className="divide-y divide-hb-sand/70 tabular-nums">
               {list.map((m) => (
-                <tr key={m.id} className="group transition-colors hover:bg-hb-fog/60">
+                <tr key={m.id} className="group transition-colors hover:bg-hb-fog">
                   <td className="px-5 py-3">
-                    <Link href={`/admin/managers${withManager(q, m.id)}`} className="hb-focus rounded font-semibold text-hb-ink group-hover:text-hb-action">
+                    <Link href={`/admin/managers${withManager(q, m.id)}`} className="hb-focus rounded font-semibold text-hb-ink underline-offset-4 hover:underline">
                       {m.name}
                     </Link>
                     {m.username ? <span className="block text-xs text-hb-leaf">@{m.username}</span> : null}
@@ -167,12 +167,19 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
                   <td className={`px-3 py-3 text-right ${m.waiting ? "font-semibold text-hb-danger" : ""}`}>{m.waiting}</td>
                   <td className="px-3 py-3 text-right">{m.cards}</td>
                   <td className="px-3 py-3 text-right">{m.customers}</td>
-                  <td className="px-5 py-3 text-right text-xs font-semibold whitespace-nowrap">
+                  <td className="px-4 py-2 text-right">
                     {m.id !== "none" ? (
-                      <>
-                        <Link href={`/admin/customers/${m.id}`} className="text-hb-action">Profile</Link>
-                        {" · "}<RemoveManagerButton userId={m.id} name={m.name} />
-                      </>
+                      <span className="inline-flex items-center gap-1 opacity-70 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        <Link
+                          href={`/admin/customers/${m.id}`}
+                          title={`Open ${m.name}'s profile`}
+                          aria-label={`Open ${m.name}'s profile`}
+                          className="hb-focus grid h-8 w-8 place-items-center rounded-lg text-hb-leaf transition-colors hover:bg-white hover:text-hb-forest hover:shadow-sm"
+                        >
+                          <UserRound className="h-4 w-4" />
+                        </Link>
+                        <RemoveManagerButton userId={m.id} name={m.name} compact />
+                      </span>
                     ) : null}
                   </td>
                 </tr>
@@ -181,11 +188,15 @@ export default async function ManagersOverviewPage({ searchParams }: { searchPar
           </table>
         </div>
         {q.m && q.m !== "none" ? (
-          <p className="mt-3 text-xs text-hb-leaf">
-            <Link href={`/admin/customers/${q.m}`} className="font-semibold text-hb-action">Open profile</Link>
-            {" · "}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              href={`/admin/customers/${q.m}`}
+              className="hb-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:border-hb-leaf/40"
+            >
+              <UserRound className="h-4 w-4" /> Open profile
+            </Link>
             <RemoveManagerButton userId={q.m} name={list[0]?.name ?? "manager"} />
-          </p>
+          </div>
         ) : null}
       </section>
     </div>
