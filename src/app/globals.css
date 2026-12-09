@@ -84,7 +84,3 @@ body {
 dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes hb-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { dialog.hb-dialog[open] { animation: none; } }
-/* Chart bars grow up from the baseline. */
-@keyframes hb-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.hb-grow-y { transform-origin: bottom; animation: hb-grow-y 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
-@media (prefers-reduced-motion: reduce) { .hb-grow-y { animation: none !important; } }

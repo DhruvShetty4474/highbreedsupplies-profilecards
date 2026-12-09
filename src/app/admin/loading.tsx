@@ -10,8 +10,9 @@ export default function Loading() {
         <div className="space-y-5 lg:col-span-3 lg:space-y-6">
           <div className="h-28 rounded-xl bg-white" />
           <div className="h-52 rounded-xl bg-white" />
+          <div className="h-36 rounded-xl bg-white" />
         </div>
-        <div className="h-72 rounded-xl bg-white lg:col-span-2" />
+        <div className="h-[34rem] rounded-xl bg-white lg:col-span-2" />
       </div>
     </div>
   );

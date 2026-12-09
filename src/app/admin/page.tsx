@@ -1,13 +1,12 @@
-import { and, count, desc, eq, gte, inArray, isNull, sql, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, sum } from "drizzle-orm";
 import { BellRing, Check, ChevronRight, Cpu, Plus, UserX, Wallet } from "lucide-react";
 import Link from "next/link";
 import { AdminQuickActions } from "@/components/admin/quick-actions";
 import { CountUp } from "@/components/admin/count-up";
-import { ActivationsChart, type DayCount } from "@/components/admin/activations-chart";
 import { getDb, schema } from "@/db";
 import { requireAdminPage } from "@/lib/auth";
 import { pendingRequestCount } from "@/lib/code-requests";
-import { fetchAdminMetrics } from "@/lib/data";
+import { fetchAdminMetrics, fetchManagers } from "@/lib/data";
 import { istMonthStart } from "@/lib/orders";
 
 export const metadata = { title: "Admin Overview" };
@@ -26,9 +25,6 @@ function pct(n: number, total: number) {
 const inr = (paise: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
 
-const IST_MS = 5.5 * 3600_000;
-const istDay = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 10);
-
 function ago(iso: string) {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   if (d <= 0) return "Today";
@@ -42,32 +38,36 @@ export default async function AdminOverviewPage() {
   const db = getDb();
   const p = schema.profiles;
   const o = schema.orders;
-  const since = new Date(Date.now() - 29 * 86_400_000);
-  const istDayExpr = sql<string>`substr(datetime(${schema.cards.activated_at}, '+330 minutes'), 1, 10)`;
-  const [m, recent, pending, cashWaiting, month, noManager, perDay] = await Promise.all([
+  const c = schema.cards;
+  const [m, recent, pending, cashWaiting, month, noManager, assigned, mgrs, mgrCards, mgrSales, mgrCusts] = await Promise.all([
     fetchAdminMetrics(),
-    // Only the 5 newest: the full list lives on Customers.
+    // Only the newest few: the full list lives on Customers.
     db
       .select({ user_id: p.user_id, full_name: p.full_name, username: p.username, role: p.role, created_at: p.created_at })
       .from(p)
       .where(and(inArray(p.role, ["client", "manager"]), isNull(p.deleted_at)))
       .orderBy(desc(p.created_at))
-      .limit(5),
+      .limit(8),
     pendingRequestCount(db).catch(() => 0),
     db.select({ n: count() }).from(o).where(and(eq(o.status, "PENDING"), eq(o.method, "CASH"))).get(),
     db.select({ n: count(), total: sum(o.amount_paise) }).from(o).where(and(eq(o.status, "PAID"), gte(o.paid_at, istMonthStart()))).get(),
     db.select({ n: count() }).from(p).where(and(eq(p.role, "client"), isNull(p.deleted_at), isNull(p.referred_by))).get(),
-    db
-      .select({ day: istDayExpr, n: count() })
-      .from(schema.cards)
-      .where(and(isNull(schema.cards.deleted_at), gte(schema.cards.activated_at, new Date(Date.parse(istDay(since.getTime())) - IST_MS).toISOString())))
-      .groupBy(istDayExpr),
+    db.select({ n: count() }).from(c).where(and(isNull(c.deleted_at), isNotNull(c.manager_id))).get(),
+    fetchManagers(),
+    db.select({ id: c.manager_id, n: count() }).from(c).where(isNull(c.deleted_at)).groupBy(c.manager_id),
+    db.select({ id: o.manager_id, n: count(), total: sum(o.amount_paise) }).from(o).where(eq(o.status, "PAID")).groupBy(o.manager_id),
+    db.select({ id: p.referred_by, n: count() }).from(p).where(and(eq(p.role, "client"), isNull(p.deleted_at))).groupBy(p.referred_by),
   ]);
-  const byDay = new Map(perDay.map((r) => [r.day, r.n]));
-  const days: DayCount[] = Array.from({ length: 30 }, (_, i) => {
-    const day = istDay(since.getTime() + i * 86_400_000);
-    return { day, n: byDay.get(day) ?? 0 };
-  });
+  const idx = <T extends { id: string | null }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
+  const cardsBy = idx(mgrCards), salesBy = idx(mgrSales), custsBy = idx(mgrCusts);
+  const managerRows = mgrs.slice(0, 5).map((x) => ({
+    id: x.user_id,
+    name: x.full_name || x.username,
+    cards: cardsBy.get(x.user_id)?.n ?? 0,
+    sold: salesBy.get(x.user_id)?.n ?? 0,
+    sales: Number(salesBy.get(x.user_id)?.total ?? 0),
+    customers: custsBy.get(x.user_id)?.n ?? 0,
+  }));
 
   const now = new Date();
   const hour = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(now));
@@ -92,6 +92,12 @@ export default async function AdminOverviewPage() {
     { label: "Not active", value: m.unclaimed, sub: m.blocked ? `${m.blocked} blocked` : "Waiting to be claimed", href: "/admin/cards" },
     { label: "Customers", value: m.total_profiles, sub: `${m.total_leads} ${m.total_leads === 1 ? "lead" : "leads"} from share pages`, href: "/admin/customers" },
     { label: `Sales · ${monthName}`, money: inr(Number(month?.total ?? 0)), sub: `${month?.n ?? 0} ${month?.n === 1 ? "card" : "cards"} sold`, href: "/admin/managers?r=this-month" },
+  ];
+  const pipeline = [
+    { label: "Created", n: total, href: "/admin/cards" },
+    { label: "Programmed", n: m.programmed, href: "/admin/programming" },
+    { label: "Assigned to a manager", n: assigned?.n ?? 0, href: "/admin/managers/cards" },
+    { label: "Active (customer using it)", n: m.active, href: "/admin/cards" },
   ];
   const box = "rounded-xl border border-hb-sand/80 bg-white";
   const heading = "mb-2 text-[13px] font-semibold text-hb-forest";
@@ -155,14 +161,67 @@ export default async function AdminOverviewPage() {
           )}
         </section>
 
-        <div className="animate-fade-up [animation-delay:90ms]">
-          <ActivationsChart days={days} />
-        </div>
+        <section aria-labelledby="pipe-title" className="animate-fade-up [animation-delay:90ms]">
+          <h2 id="pipe-title" className={heading}>Card pipeline</h2>
+          <div className={`${box} space-y-3.5 p-4 sm:p-5`}>
+            {pipeline.map((st) => (
+              <Link key={st.label} href={st.href} className="hb-focus group block rounded-md">
+                <span className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="text-hb-ink group-hover:underline group-hover:underline-offset-4">{st.label}</span>
+                  <span className="tabular-nums text-hb-ink">
+                    <span className="font-semibold">{st.n}</span>
+                    <span className="ml-1.5 text-xs text-stone-500">{pct(st.n, total)}</span>
+                  </span>
+                </span>
+                <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-stone-100" aria-hidden>
+                  <span className="hb-grow block h-full origin-left rounded-full bg-[#147A5A]" style={{ width: `${st.n ? Math.max((st.n / Math.max(total, 1)) * 100, 1.5) : 0}%` }} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="mgr-title" className="animate-fade-up [animation-delay:110ms]">
+          <div className="mb-2 flex items-baseline justify-between gap-2">
+            <h2 id="mgr-title" className="text-[13px] font-semibold text-hb-forest">Managers</h2>
+            <Link href="/admin/managers" className="hb-focus rounded text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">Open Managers</Link>
+          </div>
+          {managerRows.length === 0 ? (
+            <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No managers yet.</p>
+          ) : (
+            <div className={`${box} overflow-x-auto`}>
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b border-hb-sand/60 text-left text-xs text-stone-500">
+                    <th className="px-4 py-2 font-medium">Manager</th>
+                    <th className="px-3 py-2 text-right font-medium">Cards</th>
+                    <th className="px-3 py-2 text-right font-medium">Sold</th>
+                    <th className="px-3 py-2 text-right font-medium">Sales</th>
+                    <th className="px-4 py-2 text-right font-medium">Customers</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hb-sand/60 tabular-nums">
+                  {managerRows.map((r) => (
+                    <tr key={r.id} className="transition-colors hover:bg-hb-fog">
+                      <td className="px-4 py-2.5">
+                        <Link href={`/admin/managers?m=${r.id}`} className="hb-focus rounded font-medium text-hb-ink underline-offset-4 hover:underline">{r.name}</Link>
+                      </td>
+                      <td className="px-3 py-2.5 text-right">{r.cards}</td>
+                      <td className="px-3 py-2.5 text-right">{r.sold}</td>
+                      <td className="px-3 py-2.5 text-right">{inr(r.sales)}</td>
+                      <td className="px-4 py-2.5 text-right">{r.customers}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
         {/* Phones/tablets only: the sidebar is behind the menu button there. */}
         <AdminQuickActions className="animate-fade-up lg:hidden" />
         </div>
 
-        <section aria-labelledby="recent-title" className="animate-fade-up lg:col-span-2" style={{ animationDelay: "120ms" }}>
+        <section aria-labelledby="recent-title" className="flex animate-fade-up flex-col lg:col-span-2" style={{ animationDelay: "120ms" }}>
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <h2 id="recent-title" className="text-[13px] font-semibold text-hb-forest">Newest customers</h2>
             <Link href="/admin/customers" className="hb-focus rounded text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">See all</Link>
@@ -170,7 +229,7 @@ export default async function AdminOverviewPage() {
           {recent.length === 0 ? (
             <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No customers yet.</p>
           ) : (
-            <ul className={`${box} divide-y divide-hb-sand/60 overflow-hidden`}>
+            <ul className={`${box} flex-1 divide-y divide-hb-sand/60 overflow-hidden`}>
               {recent.map((c) => {
                 const name = c.full_name || c.username;
                 return (

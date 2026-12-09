@@ -21,7 +21,7 @@
 - /admin: header w/ 2 create buttons (2-col on phones), Cards panel w/ segmented bar, Customers + "Sales · <month>" tiles (side by side on phones, stacked on lg), "Needs attention" list (cash to approve, code requests, customers without manager, unprogrammed cards; "All clear" when empty), quick actions + 5 newest customers (limit 5 query, no full profile scan)
 - Dotted QR restored (ZXing 8/8 at 200-2048 px); jsQR is too strict to judge QR designs
 ## Done 2026-12-10 (Overview v4)
-- Desktop 2 cols: left = Needs attention + ActivationsChart (30 IST days, single series, CSS bars, hover tooltip, sr-only table); right = Newest customers. Shortcuts only < lg (sidebar hidden there)
+- Desktop 2 cols: left = Needs attention + Card pipeline (created/programmed/assigned/active bars) + Managers mini table; right = 8 newest customers stretched to column height. (30-day chart removed: too sparse with real data, user disliked it.) Shortcuts only < lg (sidebar hidden there)
 - Secondary text neutral (stone-500), chevrons stone-400, ₹ without paise, no tiny Active bar, smaller phone greeting
 - Design tools named by user (hallmark, astryx, hairline, 21st, unslop) are NOT installed on this machine
 ## Open suggestions
