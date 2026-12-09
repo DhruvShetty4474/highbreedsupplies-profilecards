@@ -10,29 +10,25 @@ const actions = [
   { href: "/admin/reports", label: "Reports", hint: "Sales, GST · Excel", icon: BarChart3 },
 ];
 
-export function AdminQuickActions() {
+/** Compact list of shortcuts: 2 columns on phones/tablets, one list in the desktop column. */
+export function AdminQuickActions({ className = "" }: { className?: string }) {
   return (
-    <section aria-labelledby="qa-title">
-      <h2 id="qa-title" className="mb-3 text-sm font-semibold text-hb-forest">Quick actions</h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
-        {actions.map(({ href, label, hint, icon: Icon }, i) => (
-          <Link
-            key={href}
-            href={href}
-            style={{ animationDelay: `${120 + i * 40}ms` }}
-            className="hb-focus group flex animate-fade-up items-center gap-3 rounded-xl border border-hb-sand/80 bg-white p-3 transition lg:min-h-[96px] lg:flex-col lg:items-start lg:gap-2 lg:p-4 hover:-translate-y-0.5 hover:border-hb-sand hover:bg-hb-fog hover:shadow-soft active:translate-y-0"
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-hb-fog text-hb-forest">
-              <Icon className="h-4 w-4" />
-            </span>
-            <span className="min-w-0 flex-1 lg:w-full">
-              <span className="block truncate text-sm font-semibold text-hb-ink">{label}</span>
-              <span className="block truncate text-xs text-hb-leaf">{hint}</span>
-            </span>
-            <ChevronRight className="hidden h-4 w-4 shrink-0 text-hb-leaf/60 transition-transform group-hover:translate-x-0.5 sm:block lg:hidden" />
-          </Link>
+    <section aria-labelledby="qa-title" className={className}>
+      <h2 id="qa-title" className="mb-2 text-[13px] font-semibold text-hb-forest">Shortcuts</h2>
+      <ul className="grid grid-cols-2 overflow-hidden rounded-xl border border-hb-sand/80 bg-white sm:grid-cols-3 lg:grid-cols-1">
+        {actions.map(({ href, label, hint, icon: Icon }) => (
+          <li key={href} className="border-b border-r border-hb-sand/60 last:border-b-0 lg:border-r-0">
+            <Link href={href} className="hb-focus group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-hb-fog">
+              <Icon className="h-4 w-4 shrink-0 text-hb-leaf" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-hb-ink">{label}</span>
+                <span className="hidden truncate text-xs text-hb-leaf sm:block">{hint}</span>
+              </span>
+              <ChevronRight className="hidden h-4 w-4 shrink-0 text-hb-sand transition-colors group-hover:text-hb-leaf lg:block" />
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
