@@ -1,4 +1,4 @@
-import { BarChart3, ChevronRight, CreditCard, Cpu, ReceiptText, Share2, UserPlus } from "lucide-react";
+import { BarChart3, CreditCard, Cpu, ReceiptText, Share2, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 const actions = [
@@ -15,16 +15,16 @@ export function AdminQuickActions({ className = "" }: { className?: string }) {
   return (
     <section aria-labelledby="qa-title" className={className}>
       <h2 id="qa-title" className="mb-2 text-[13px] font-semibold text-hb-forest">Shortcuts</h2>
-      <ul className="grid grid-cols-2 overflow-hidden rounded-xl border border-hb-sand/80 bg-white sm:grid-cols-3 lg:grid-cols-1">
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hb-sand/80 bg-hb-sand/60 sm:grid-cols-3">
         {actions.map(({ href, label, hint, icon: Icon }) => (
-          <li key={href} className="border-b border-r border-hb-sand/60 last:border-b-0 lg:border-r-0">
+          <li key={href} className="bg-white">
             <Link href={href} className="hb-focus group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-hb-fog">
-              <Icon className="h-4 w-4 shrink-0 text-hb-leaf" />
+              <Icon className="h-4 w-4 shrink-0 text-stone-500" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-hb-ink">{label}</span>
-                <span className="hidden truncate text-xs text-hb-leaf sm:block">{hint}</span>
+                <span className="hidden truncate text-xs text-stone-500 sm:block">{hint}</span>
               </span>
-              <ChevronRight className="hidden h-4 w-4 shrink-0 text-hb-sand transition-colors group-hover:text-hb-leaf lg:block" />
+              
             </Link>
           </li>
         ))}

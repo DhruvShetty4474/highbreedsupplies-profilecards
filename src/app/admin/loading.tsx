@@ -6,10 +6,12 @@ export default function Loading() {
         <div className="h-4 w-40 rounded bg-hb-sand/50" />
       </div>
       <div className="h-28 rounded-xl bg-white" />
-      <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-64 rounded-xl bg-white" />
-        ))}
+      <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
+        <div className="space-y-5 lg:col-span-3 lg:space-y-6">
+          <div className="h-28 rounded-xl bg-white" />
+          <div className="h-52 rounded-xl bg-white" />
+        </div>
+        <div className="h-72 rounded-xl bg-white lg:col-span-2" />
       </div>
     </div>
   );

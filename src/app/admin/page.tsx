@@ -1,13 +1,14 @@
-import { and, count, desc, eq, gte, inArray, isNull, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, sql, sum } from "drizzle-orm";
 import { BellRing, Check, ChevronRight, Cpu, Plus, UserX, Wallet } from "lucide-react";
 import Link from "next/link";
 import { AdminQuickActions } from "@/components/admin/quick-actions";
 import { CountUp } from "@/components/admin/count-up";
+import { ActivationsChart, type DayCount } from "@/components/admin/activations-chart";
 import { getDb, schema } from "@/db";
 import { requireAdminPage } from "@/lib/auth";
 import { pendingRequestCount } from "@/lib/code-requests";
 import { fetchAdminMetrics } from "@/lib/data";
-import { formatInr, istMonthStart } from "@/lib/orders";
+import { istMonthStart } from "@/lib/orders";
 
 export const metadata = { title: "Admin Overview" };
 
@@ -20,6 +21,13 @@ function pct(n: number, total: number) {
   const p = (n / total) * 100;
   return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
+
+/** Rupees without paise: "₹0", "₹12,500". */
+const inr = (paise: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
+
+const IST_MS = 5.5 * 3600_000;
+const istDay = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 10);
 
 function ago(iso: string) {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
@@ -34,7 +42,9 @@ export default async function AdminOverviewPage() {
   const db = getDb();
   const p = schema.profiles;
   const o = schema.orders;
-  const [m, recent, pending, cashWaiting, month, noManager] = await Promise.all([
+  const since = new Date(Date.now() - 29 * 86_400_000);
+  const istDayExpr = sql<string>`substr(datetime(${schema.cards.activated_at}, '+330 minutes'), 1, 10)`;
+  const [m, recent, pending, cashWaiting, month, noManager, perDay] = await Promise.all([
     fetchAdminMetrics(),
     // Only the 5 newest: the full list lives on Customers.
     db
@@ -47,7 +57,17 @@ export default async function AdminOverviewPage() {
     db.select({ n: count() }).from(o).where(and(eq(o.status, "PENDING"), eq(o.method, "CASH"))).get(),
     db.select({ n: count(), total: sum(o.amount_paise) }).from(o).where(and(eq(o.status, "PAID"), gte(o.paid_at, istMonthStart()))).get(),
     db.select({ n: count() }).from(p).where(and(eq(p.role, "client"), isNull(p.deleted_at), isNull(p.referred_by))).get(),
+    db
+      .select({ day: istDayExpr, n: count() })
+      .from(schema.cards)
+      .where(and(isNull(schema.cards.deleted_at), gte(schema.cards.activated_at, new Date(Date.parse(istDay(since.getTime())) - IST_MS).toISOString())))
+      .groupBy(istDayExpr),
   ]);
+  const byDay = new Map(perDay.map((r) => [r.day, r.n]));
+  const days: DayCount[] = Array.from({ length: 30 }, (_, i) => {
+    const day = istDay(since.getTime() + i * 86_400_000);
+    return { day, n: byDay.get(day) ?? 0 };
+  });
 
   const now = new Date();
   const hour = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(now));
@@ -68,10 +88,10 @@ export default async function AdminOverviewPage() {
 
   const stats = [
     { label: "Cards", value: total, sub: `${m.programmed} programmed · ${m.batches} ${m.batches === 1 ? "batch" : "batches"}`, href: "/admin/cards" },
-    { label: "Active", value: m.active, sub: `${pct(m.active, total)} of cards`, href: "/admin/cards", bar: total ? (m.active / total) * 100 : 0 },
+    { label: "Active", value: m.active, sub: `${pct(m.active, total)} of cards`, href: "/admin/cards" },
     { label: "Not active", value: m.unclaimed, sub: m.blocked ? `${m.blocked} blocked` : "Waiting to be claimed", href: "/admin/cards" },
     { label: "Customers", value: m.total_profiles, sub: `${m.total_leads} ${m.total_leads === 1 ? "lead" : "leads"} from share pages`, href: "/admin/customers" },
-    { label: `Sales · ${monthName}`, money: formatInr(Number(month?.total ?? 0)), sub: `${month?.n ?? 0} ${month?.n === 1 ? "card" : "cards"} sold`, href: "/admin/managers?r=this-month" },
+    { label: `Sales · ${monthName}`, money: inr(Number(month?.total ?? 0)), sub: `${month?.n ?? 0} ${month?.n === 1 ? "card" : "cards"} sold`, href: "/admin/managers?r=this-month" },
   ];
   const box = "rounded-xl border border-hb-sand/80 bg-white";
   const heading = "mb-2 text-[13px] font-semibold text-hb-forest";
@@ -80,10 +100,10 @@ export default async function AdminOverviewPage() {
     <div className="space-y-5 lg:space-y-6">
       <header className="flex animate-fade-up flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl leading-tight text-hb-ink sm:text-[1.75rem]">
-            {greeting}, {me.full_name || "Admin"}
+          <h1 className="font-display text-[1.375rem] leading-tight text-hb-ink sm:text-[1.75rem]">
+            {greeting}, <span className="whitespace-nowrap">{me.full_name || "Admin"}</span>
           </h1>
-          <p className="mt-0.5 text-sm text-hb-leaf">{today}</p>
+          <p className="mt-0.5 text-sm text-stone-500">{today}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
           <Link href="/admin/customers" className="hb-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3.5 text-sm font-semibold text-hb-forest transition-colors hover:bg-hb-fog">
@@ -103,21 +123,17 @@ export default async function AdminOverviewPage() {
             href={st.href}
             className={`hb-focus group flex flex-col bg-white px-4 py-3.5 transition-colors hover:bg-hb-fog sm:px-5 sm:py-4 ${i === stats.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}
           >
-            <span className="text-xs font-medium text-hb-leaf">{st.label}</span>
+            <span className="text-xs font-medium text-stone-500">{st.label}</span>
             <span className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-hb-ink sm:text-[1.75rem]">
               {st.money ?? <CountUp value={st.value ?? 0} />}
             </span>
-            {st.bar !== undefined ? (
-              <span className="mt-2 block h-1 overflow-hidden rounded-full bg-hb-fog" aria-hidden>
-                <span className="hb-grow block h-full origin-left rounded-full bg-hb-forest" style={{ width: `${Math.max(st.bar, 2)}%` }} />
-              </span>
-            ) : null}
-            <span className="mt-auto truncate pt-1.5 text-xs text-hb-leaf">{st.sub}</span>
+            <span className="mt-auto truncate pt-1.5 text-xs text-stone-500">{st.sub}</span>
           </Link>
         ))}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
+      <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
+        <div className="space-y-5 lg:col-span-3 lg:space-y-6">
         <section aria-labelledby="att-title" className="animate-fade-up" style={{ animationDelay: "60ms" }}>
           <h2 id="att-title" className={heading}>Needs attention</h2>
           {attention.length === 0 ? (
@@ -129,9 +145,9 @@ export default async function AdminOverviewPage() {
               {attention.map(({ n, icon: Icon, href, text, urgent }) => (
                 <li key={href}>
                   <Link href={href} className="hb-focus group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-hb-fog">
-                    <Icon className={`h-4 w-4 shrink-0 ${urgent ? "text-hb-danger" : "text-hb-leaf"}`} />
+                    <Icon className={`h-4 w-4 shrink-0 ${urgent ? "text-hb-danger" : "text-stone-500"}`} />
                     <span className="min-w-0 flex-1 text-sm text-hb-ink">{text(n)}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-hb-sand transition-colors group-hover:text-hb-leaf" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-stone-400 transition-colors group-hover:text-hb-ink" />
                   </Link>
                 </li>
               ))}
@@ -139,15 +155,20 @@ export default async function AdminOverviewPage() {
           )}
         </section>
 
-        <AdminQuickActions className="animate-fade-up [animation-delay:90ms]" />
+        <div className="animate-fade-up [animation-delay:90ms]">
+          <ActivationsChart days={days} />
+        </div>
+        {/* Phones/tablets only: the sidebar is behind the menu button there. */}
+        <AdminQuickActions className="animate-fade-up lg:hidden" />
+        </div>
 
-        <section aria-labelledby="recent-title" className="animate-fade-up" style={{ animationDelay: "120ms" }}>
+        <section aria-labelledby="recent-title" className="animate-fade-up lg:col-span-2" style={{ animationDelay: "120ms" }}>
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <h2 id="recent-title" className="text-[13px] font-semibold text-hb-forest">Newest customers</h2>
             <Link href="/admin/customers" className="hb-focus rounded text-xs font-semibold text-hb-forest underline-offset-4 hover:underline">See all</Link>
           </div>
           {recent.length === 0 ? (
-            <p className={`${box} px-4 py-3 text-sm text-hb-leaf`}>No customers yet.</p>
+            <p className={`${box} px-4 py-3 text-sm text-stone-500`}>No customers yet.</p>
           ) : (
             <ul className={`${box} divide-y divide-hb-sand/60 overflow-hidden`}>
               {recent.map((c) => {
@@ -158,10 +179,10 @@ export default async function AdminOverviewPage() {
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hb-fog text-[11px] font-semibold text-hb-forest">{initials(name)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-hb-ink">{name}</span>
-                        <span className="block truncate text-xs text-hb-leaf">@{c.username}</span>
+                        <span className="block truncate text-xs text-stone-500">@{c.username}</span>
                       </span>
                       {c.role === "manager" ? <span className="shrink-0 text-[11px] font-semibold text-hb-forest">Manager</span> : null}
-                      <span className="shrink-0 text-xs tabular-nums text-hb-leaf">{ago(c.created_at)}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-stone-500">{ago(c.created_at)}</span>
                     </Link>
                   </li>
                 );
