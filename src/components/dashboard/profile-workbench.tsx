@@ -250,10 +250,10 @@ export function ProfileWorkbench({
 
           <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <SectionHead title="Photos" hint="A wide cover photo behind your name, and a round profile photo" />
-            <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_200px]">
+            <div className="mt-4 divide-y divide-hb-sand/60 [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
               <MediaPicker
-                label="Profile background image"
-                hint="Wide cover photo (16:7). Upload or paste a URL."
+                label="Cover photo"
+                hint="Wide photo behind your name (16:7)"
                 kind="banner"
                 forUserId={adminUserId}
                 value={draft.banner_url}
@@ -261,7 +261,7 @@ export function ProfileWorkbench({
               />
               <MediaPicker
                 label="Profile photo"
-                hint="Square works best."
+                hint="The round photo. Square works best"
                 kind="avatar"
                 forUserId={adminUserId}
                 value={draft.avatar_url}

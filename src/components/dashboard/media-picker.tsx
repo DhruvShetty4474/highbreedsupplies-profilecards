@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { uploadMedia } from "@/lib/upload-client";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
@@ -42,77 +41,82 @@ export function MediaPicker({
     }
   }
 
+  const banner = kind === "banner";
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-sm font-medium text-hb-forest">{label}</p>
-          {hint ? <p className="text-xs text-stone-500">{hint}</p> : null}
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="flex w-full shrink-0 justify-center sm:w-56">
+        <div
+          className={
+            banner
+              ? "relative aspect-[16/7] w-full overflow-hidden rounded-lg border border-hb-sand bg-hb-fog"
+              : "relative aspect-square w-24 overflow-hidden rounded-full border border-hb-sand bg-hb-fog"
+          }
+        >
+          {value ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={value} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="grid h-full place-items-center text-stone-400">
+              <ImagePlus className="h-5 w-5 opacity-60" />
+            </div>
+          )}
         </div>
-        {value ? (
+      </div>
+
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-hb-ink">{label}</p>
+            {hint ? <p className="text-xs text-stone-500">{hint}</p> : null}
+          </div>
+          {value ? (
+            <button
+              type="button"
+              className="hb-focus inline-flex shrink-0 items-center gap-1 rounded px-1 text-xs font-semibold text-hb-danger hover:underline"
+              onClick={() => onChange(null)}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Remove
+            </button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={(e) => onFile(e.target.files?.[0])}
+          />
           <button
             type="button"
-            className="hb-focus inline-flex items-center gap-1 rounded px-1 text-xs font-semibold text-hb-danger hover:underline"
-            onClick={() => onChange(null)}
+            disabled={pending}
+            onClick={() => inputRef.current?.click()}
+            className="hb-focus inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-hb-forest px-3.5 text-sm font-medium text-white transition-colors hover:bg-hb-forest/90 disabled:opacity-50"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            Remove
+            {pending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ImagePlus className="h-4 w-4" />
+            )}
+            {pending ? "Uploading…" : "Upload"}
           </button>
+          <div className="min-w-0 flex-1">
+            <Input
+              aria-label={`${label} link`}
+              value={value ?? ""}
+              placeholder="or paste an image link (https://…)"
+              onChange={(e) => onChange(e.target.value || null)}
+            />
+          </div>
+        </div>
+        {error ? (
+          <p className="text-xs text-hb-danger" role="alert">
+            {error}
+          </p>
         ) : null}
       </div>
-
-      <div
-        className={
-          kind === "banner"
-            ? "relative aspect-[16/7] overflow-hidden rounded-lg border border-hb-sand bg-hb-fog"
-            : "relative mx-auto aspect-square w-28 overflow-hidden rounded-full border border-hb-sand bg-hb-fog"
-        }
-      >
-        {value ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="grid h-full place-items-center text-stone-400">
-            <ImagePlus className="h-6 w-6 opacity-60" />
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          className="hidden"
-          onChange={(e) => onFile(e.target.files?.[0])}
-        />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={pending}
-          onClick={() => inputRef.current?.click()}
-        >
-          {pending ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <ImagePlus className="h-3.5 w-3.5" />
-          )}
-          {pending ? "Uploading…" : "Upload image"}
-        </Button>
-      </div>
-
-      <Input
-        label="Or paste image URL"
-        value={value ?? ""}
-        placeholder="https://…"
-        onChange={(e) => onChange(e.target.value || null)}
-      />
-      {error ? (
-        <p className="text-xs text-hb-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }
