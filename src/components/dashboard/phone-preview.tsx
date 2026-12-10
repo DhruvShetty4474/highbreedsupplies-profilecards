@@ -11,7 +11,7 @@ export function PhoneFrame({ profile }: { profile: Profile }) {
   const onCover = profile.layout?.show_hero ?? DEFAULT_PROFILE_LAYOUT.show_hero;
   const ink = onCover ? "text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]" : "text-hb-ink";
   return (
-    <div className="hb-keep-light relative mx-auto w-[288px] rounded-[44px] bg-[#111816] p-[7px] shadow-[0_24px_48px_-24px_rgba(17,24,22,0.55)] ring-1 ring-black/5">
+    <div className="relative mx-auto w-[288px] rounded-[44px] bg-[#111816] p-[7px] shadow-[0_24px_48px_-24px_rgba(17,24,22,0.55)] ring-1 ring-black/5">
       {/* side buttons */}
       <span aria-hidden className="absolute -left-[2px] top-[104px] h-10 w-[2px] rounded-l bg-[#111816]" />
       <span aria-hidden className="absolute -left-[2px] top-[156px] h-10 w-[2px] rounded-l bg-[#111816]" />
