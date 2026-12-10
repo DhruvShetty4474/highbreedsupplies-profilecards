@@ -54,3 +54,4 @@
 - Visitor view (public profile): deliberately light touch: section headings sentence case, one gold link fixed. Glass cards, gold icons and green text kept.
 
 - 2026-12-11 Profile editor: sections Your details > Photos > What shows (switches) > Content > Social links; sticky save bar. Phone preview has a status bar + slimmer bezel. Help: one policy open at a time (details name + OpenFromHash fallback). Share page uses brandedQrSvg(url) without card tag.
+- 2026-12-11 Profile editor: header spans both columns so preview aligns with first section; compact h-10 rounded-lg fields scoped to editor (16px on mobile); save bar aligned; Help 'Contact us' row removed.

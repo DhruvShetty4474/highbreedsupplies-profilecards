@@ -34,11 +34,6 @@ export default function HelpPage() {
             </div>
           </details>
         ))}
-        <a href="#contact" className="hb-focus flex items-center gap-3 px-4 py-3 text-sm text-hb-ink transition-colors hover:bg-hb-fog">
-          <Mail className="h-4 w-4 shrink-0 text-stone-500" />
-          <span className="flex-1 font-medium">Contact us</span>
-          <ChevronDown className="h-4 w-4 text-stone-400" />
-        </a>
       </div>
 
       <section id="contact" className="animate-fade-up scroll-mt-6 rounded-xl border border-hb-sand/80 bg-white p-5 sm:p-6">
