@@ -7,7 +7,8 @@ import { QR_LOGO_DATA_URI } from "@/lib/qr-logo";
  * inside the bottom-right corner. Error correction H (~30%) keeps it
  * scannable with both covered (verified with a decoder at print sizes).
  */
-export function brandedQrSvg(text: string, cardId: string) {
+/** `cardId` is optional: without it (profile share QR) there is no corner tag. */
+export function brandedQrSvg(text: string, cardId?: string) {
   const qr = QRCode.create(text, { errorCorrectionLevel: "H" });
   const n = qr.modules.size;
   const data = qr.modules.data;
@@ -26,7 +27,7 @@ export function brandedQrSvg(text: string, cardId: string) {
   // Card-number tag inside the bottom-right corner.
   const tagRows = 4;
   const tagCols = Math.min(n - 9, 16);
-  const inTag = (r: number, c: number) => r >= n - tagRows && c >= n - tagCols;
+  const inTag = (r: number, c: number) => Boolean(cardId) && r >= n - tagRows && c >= n - tagCols;
 
   const inEye = (r: number, c: number) =>
     (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
@@ -69,9 +70,11 @@ export function brandedQrSvg(text: string, cardId: string) {
   const ty = quiet + (n - tagRows) * cell + gap;
   const tw = tagCols * cell - gap;
   const th = tagRows * cell - gap;
-  const tag =
+  const tag = !cardId
+    ? ""
+    :
     `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="${cell * 1.2}" fill="${ink}"/>` +
-    `<text x="${tx + tw / 2}" y="${ty + th / 2}" dominant-baseline="central" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${Math.min(cell * 2.6, (tw / cardId.length) * 1.55)}" font-weight="800" letter-spacing="0.5" fill="#ffffff">${cardId}</text>`;
+    `<text x="${tx + tw / 2}" y="${ty + th / 2}" dominant-baseline="central" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${Math.min(cell * 2.6, (tw / cardId!.length) * 1.55)}" font-weight="800" letter-spacing="0.5" fill="#ffffff">${cardId}</text>`;
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}">` +

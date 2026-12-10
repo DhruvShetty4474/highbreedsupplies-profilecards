@@ -54,13 +54,13 @@ export default async function DashboardSettingsPage() {
                 </a>
               </li>
               <li>
-                <Link href="/terms" className={link}>Terms &amp; conditions</Link>
+                <Link href="/dashboard/help#terms" className={link}>Terms &amp; conditions</Link>
               </li>
               <li>
-                <Link href="/privacy" className={link}>Privacy policy</Link>
+                <Link href="/dashboard/help#privacy" className={link}>Privacy policy</Link>
               </li>
               <li>
-                <Link href="/refund" className={link}>Refund policy</Link>
+                <Link href="/dashboard/help#refund" className={link}>Refund policy</Link>
               </li>
             </ul>
             <div className="mt-5">

@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { qrDataUrl } from "@/lib/share-prefs";
 import { cn } from "@/lib/utils";
 import {
   Copy,
@@ -97,14 +96,16 @@ export function SharePagePanel({
   const [toast, setToast] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const [qrSrc, setQrSrc] = useState("");
+  // Same dotted HIGHBREED QR as the cards (logo in the middle, no card-number tag).
+  const [qrSvg, setQrSvg] = useState("");
   useEffect(() => {
     let live = true;
-    qrDataUrl(pageUrl, 640).then((url) => live && setQrSrc(url));
+    import("@/lib/qr-design").then(({ brandedQrSvg }) => live && setQrSvg(brandedQrSvg(pageUrl)));
     return () => {
       live = false;
     };
   }, [pageUrl]);
+  const qrSrc = qrSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}` : "";
 
   function flash(msg: string) {
     setToast(msg);
@@ -148,11 +149,10 @@ export function SharePagePanel({
         break;
       }
       case "download_qr": {
-        const a = document.createElement("a");
-        a.href = qrSrc;
-        a.download = `${username}-highbreed-qr.png`;
-        a.click();
-        flash("QR download started");
+        if (!qrSvg) break;
+        const { svgToPng, saveBytes } = await import("@/lib/qr-png");
+        saveBytes(await svgToPng(qrSvg, 1024), `${username}-highbreed-qr.png`, "image/png");
+        flash("QR downloaded");
         break;
       }
       case "share_text": {

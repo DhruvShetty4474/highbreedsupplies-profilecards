@@ -1,7 +1,6 @@
 "use client";
 
 import { VideoEmbed } from "@/components/profile/video-embed";
-import { HighbreedMark } from "@/components/brand/logo";
 import { LeadCapture } from "@/components/profile/lead-capture";
 import { socialVisual } from "@/components/profile/social-styles";
 import { Button } from "@/components/ui/button";
@@ -360,25 +359,24 @@ export function PublicProfileView({
           <h2 className="text-sm font-semibold text-hb-forest">
             Business Information
           </h2>
-          <dl className="mt-4 space-y-3 text-[15px]">
+          {/* Label above value so long emails never get cut off on a phone. */}
+          <dl className="mt-3 divide-y divide-hb-sand/50 text-[15px]">
             {profile.email ? (
-              <div className="flex justify-between gap-4 border-b border-hb-sand/50 pb-3">
-                <dt className="text-hb-leaf">Email</dt>
-                <dd className="truncate font-medium text-hb-ink">
-                  {profile.email}
-                </dd>
+              <div className="py-2.5 first:pt-0 last:pb-0">
+                <dt className="text-xs text-hb-leaf">Email</dt>
+                <dd className="mt-0.5 break-all font-medium text-hb-ink">{profile.email}</dd>
               </div>
             ) : null}
             {profile.phone ? (
-              <div className="flex justify-between gap-4 border-b border-hb-sand/50 pb-3">
-                <dt className="text-hb-leaf">Phone</dt>
-                <dd className="font-medium text-hb-ink">{profile.phone}</dd>
+              <div className="py-2.5 first:pt-0 last:pb-0">
+                <dt className="text-xs text-hb-leaf">Phone</dt>
+                <dd className="mt-0.5 font-medium tabular-nums text-hb-ink">{profile.phone}</dd>
               </div>
             ) : null}
             {profile.location ? (
-              <div className="flex justify-between gap-4">
-                <dt className="text-hb-leaf">Location</dt>
-                <dd className="font-medium text-hb-ink">{profile.location}</dd>
+              <div className="py-2.5 first:pt-0 last:pb-0">
+                <dt className="text-xs text-hb-leaf">Location</dt>
+                <dd className="mt-0.5 font-medium text-hb-ink">{profile.location}</dd>
               </div>
             ) : null}
           </dl>
@@ -411,14 +409,14 @@ export function PublicProfileView({
               />
             ) : (
               <div className="h-full w-full bg-hb-banner">
-                <div className="absolute inset-0 opacity-55 [background:radial-gradient(circle_at_18%_22%,rgba(240,201,74,0.55),transparent_42%),radial-gradient(circle_at_88%_12%,rgba(11,92,69,0.45),transparent_48%)]" />
+                <div className="absolute inset-0 [background:radial-gradient(120%_90%_at_85%_0%,rgba(20,122,90,0.45),transparent_60%)]" />
               </div>
             )}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" />
             <button
               type="button"
               onClick={shareProfile}
-              className="absolute right-3 top-3 hb-focus inline-flex h-10 items-center gap-2 rounded-full border border-white/35 bg-black/25 px-3.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md sm:right-4 sm:top-4"
+              className={cn("absolute right-3 hb-focus inline-flex h-10", compact ? "top-10 h-9" : "top-3 sm:right-4 sm:top-4", " items-center gap-2 rounded-full border border-white/35 bg-black/25 px-3.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md")}
             >
               <Share2 className="h-3.5 w-3.5" />
               Share
@@ -443,14 +441,23 @@ export function PublicProfileView({
               ) : (
                 <div
                   className={cn(
-                    "grid place-items-center overflow-hidden rounded-full bg-hb-banner",
+                    "grid place-items-center overflow-hidden rounded-full bg-hb-forest",
                     compact ? "h-24 w-24" : "h-[120px] w-[120px]"
                   )}
                 >
-                  <HighbreedMark
-                    size="md"
-                    className="rounded-full border-0 shadow-none"
-                  />
+                  <span
+                    className={cn(
+                      "font-display text-white",
+                      compact ? "text-3xl" : "text-4xl"
+                    )}
+                  >
+                    {(profile.full_name || profile.username || "?")
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((w) => w[0]!.toUpperCase())
+                      .join("")}
+                  </span>
                 </div>
               )}
             </div>
