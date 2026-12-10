@@ -1,9 +1,10 @@
 import { getSessionProfile } from "@/lib/auth";
 import { fetchLeadsForUser, fetchStats } from "@/lib/data";
-import { ArrowUpRight, ChevronRight, CreditCard, ExternalLink, Users, Wrench } from "lucide-react";
+import { ArrowUpRight, Briefcase, ChevronRight, CreditCard, ExternalLink, Users, Wrench } from "lucide-react";
+import { isAdminRole } from "@/lib/roles";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader, SectionTitle, btnPrimary } from "@/components/ui/page-header";
+import { PageHeader, SectionTitle, btnPrimary, btnSecondary } from "@/components/ui/page-header";
 
 export const metadata = { title: "Overview" };
 
@@ -20,7 +21,9 @@ export default async function DashboardHomePage() {
     { label: "Contacts saved", value: stats.contact_saves, hint: "People who saved you to their phone" },
     { label: "Profile shares", value: stats.shares, hint: "Times your page was shared" },
   ];
+  const canManage = profile.role === "manager" || isAdminRole(profile.role);
   const actions = [
+    ...(canManage ? [{ href: "/manager", label: "Manager dashboard", icon: Briefcase }] : []),
     { href: "/dashboard/pages", label: "Edit your profile", icon: Wrench },
     { href: "/dashboard/devices", label: "Your HighCard", icon: CreditCard },
     { href: "/dashboard/contacts", label: "Contacts and leads", icon: Users },
@@ -30,6 +33,11 @@ export default async function DashboardHomePage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Overview" sub={`@${profile.username} · how people find and save your card`}>
+        {canManage ? (
+          <Link href="/manager" className={btnSecondary}>
+            <Briefcase className="h-4 w-4" /> Manager dashboard
+          </Link>
+        ) : null}
         <Link href={`/${profile.username}`} target="_blank" className={btnPrimary}>
           View public page <ExternalLink className="h-4 w-4" />
         </Link>

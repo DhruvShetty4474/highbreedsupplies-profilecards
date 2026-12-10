@@ -1,0 +1,80 @@
+"use client";
+
+import { useRef } from "react";
+import { HighbreedMark } from "@/components/brand/logo";
+
+/**
+ * The HighCard on the sign-in panel: CSS 3D (no WebGL), a slow float and a gentle
+ * tilt toward the pointer. Pure transforms on one element, so it stays on the GPU.
+ * Reduced motion: no float, no tilt.
+ */
+export function HighCard3D() {
+  const stage = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+
+  function onMove(e: React.PointerEvent) {
+    if (e.pointerType !== "mouse" || !stage.current || !card.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = stage.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const el = card.current!;
+      el.style.setProperty("--ry", `${(-18 + x * 16).toFixed(2)}deg`);
+      el.style.setProperty("--rx", `${(10 - y * 12).toFixed(2)}deg`);
+      el.style.setProperty("--shine", `${(50 + x * 60).toFixed(1)}%`);
+    });
+  }
+
+  function onLeave() {
+    cancelAnimationFrame(frame.current);
+    card.current?.style.removeProperty("--ry");
+    card.current?.style.removeProperty("--rx");
+    card.current?.style.removeProperty("--shine");
+  }
+
+  return (
+    <div
+      ref={stage}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="hb-card-stage grid w-full place-items-center py-6 [perspective:1100px]"
+      aria-hidden="true"
+    >
+      <div className="hb-card-float relative w-[340px] 2xl:w-[400px]">
+        {/* floor shadow */}
+        <div className="hb-card-shadow absolute inset-x-10 -bottom-10 h-8 rounded-[50%] bg-black/45 blur-xl" />
+        <div
+          ref={card}
+          className="hb-card relative aspect-[1.586] [transform-style:preserve-3d]"
+        >
+          {/* card edge (thickness) */}
+          <div className="absolute inset-0 rounded-2xl bg-[#04170f] [transform:translateZ(-5px)]" />
+          <div className="absolute inset-0 rounded-2xl bg-[#05201a] [transform:translateZ(-2.5px)]" />
+          {/* front face */}
+          <div className="absolute inset-0 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0f4636_0%,#072a20_58%,#0b3a2d_100%)] p-6 ring-1 ring-white/10">
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_calc(var(--shine,50%)-18%),rgba(255,255,255,0.10)_var(--shine,50%),transparent_calc(var(--shine,50%)+18%))] transition-[background] duration-200" />
+            <div className="relative flex h-full flex-col justify-between">
+              <div className="flex items-start justify-between">
+                <HighbreedMark size="sm" className="h-9 w-9 rounded-lg" />
+                <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#E8C35A]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                  <path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M5 10a2.5 2.5 0 0 1 0 4" />
+                </svg>
+              </div>
+              <div className="h-8 w-11 rounded-md bg-[linear-gradient(135deg,#f3d77a,#b8901f)] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.15)]" />
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="font-display text-lg text-white">HIGHBREED</p>
+                  <p className="font-mono text-[11px] tracking-widest text-white/50">HB000128</p>
+                </div>
+                <p className="text-[10px] font-medium text-[#E8C35A]">Tap or scan</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
