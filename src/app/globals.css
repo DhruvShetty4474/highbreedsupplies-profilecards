@@ -22,6 +22,8 @@
 html {
   scroll-behavior: smooth;
 }
+/* Lenis handles wheel smoothing; native smooth would double-ease. */
+html.lenis { scroll-behavior: auto; }
 
 body {
   color: var(--foreground);
@@ -91,15 +93,13 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
 
 /* Sign-in HighCard: slow float + pointer tilt (transforms only). */
 .hb-card {
-  transform: rotateX(var(--rx, 10deg)) rotateY(calc(var(--ry, -18deg) + var(--flip, 0deg))) rotateZ(-4deg);
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: rotateX(9deg) rotateY(-16deg) rotateZ(-4deg);
   will-change: transform;
 }
 .hb-card-float { animation: hb-card-float 6s ease-in-out infinite; }
-.hb-card-shadow { animation: hb-card-shadow 6s ease-in-out infinite; transition: translate 0.5s ease-out; }
+.hb-card-shadow { animation: hb-card-shadow 6s ease-in-out infinite; }
 @keyframes hb-card-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes hb-card-shadow { 0%, 100% { opacity: 0.9; transform: scaleX(1); } 50% { opacity: 0.6; transform: scaleX(0.9); } }
 @media (prefers-reduced-motion: reduce) {
   .hb-card-float, .hb-card-shadow { animation: none; }
-  .hb-card { transition: none; }
 }

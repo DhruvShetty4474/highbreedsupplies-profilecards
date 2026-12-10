@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HighbreedMark } from "@/components/brand/logo";
 
 /**
  * The HighCard on the sign-in panel: CSS 3D (no WebGL). It floats slowly, tilts toward
- * the pointer with a moving specular light, and flips to its QR side on click / Enter.
- * Transforms and CSS variables only, so it stays on the GPU. Reduced motion: no float or tilt.
+ * the pointer with a moving light, and flips to its QR side on click / Enter.
+ * One eased rAF loop writes transforms only (GPU-friendly) and sleeps when settled.
+ * Reduced motion: no float or tilt; the flip is instant.
  */
 export function HighCard3D() {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
+  const light = useRef<HTMLDivElement>(null);
+  const shadow = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
 
@@ -24,26 +27,69 @@ export function HighCard3D() {
     };
   }, []);
 
+  // One rAF loop eases every value toward its target (no CSS transitions to fight).
+  const target = useRef({ rx: 9, ry: -16, lx: 0, ly: 0, sx: 0, flip: 0 });
+  const cur = useRef({ ...target.current });
+  const running = useRef(false);
+  const reduced = useRef(false);
+
+  const tick = useCallback(() => {
+    const t = target.current;
+    const c = cur.current;
+    let moving = false;
+    for (const k of Object.keys(t) as (keyof typeof t)[]) {
+      const ease = k === "flip" ? 0.09 : 0.1;
+      const d = t[k] - c[k];
+      if (Math.abs(d) > 0.01) {
+        c[k] += d * ease;
+        moving = true;
+      } else c[k] = t[k];
+    }
+    if (card.current) {
+      card.current.style.transform = `rotateX(${c.rx}deg) rotateY(${c.ry + c.flip}deg) rotateZ(-4deg)`;
+    }
+    if (light.current) light.current.style.transform = `translate3d(${c.lx}%, ${c.ly}%, 0)`;
+    if (shadow.current) shadow.current.style.transform = `translate3d(${c.sx}px, 0, 0)`;
+    if (moving) frame.current = requestAnimationFrame(tick);
+    else running.current = false;
+  }, []);
+
+  const kick = useCallback(() => {
+    if (reduced.current) {
+      cur.current = { ...target.current };
+      running.current = true;
+      tick();
+      return;
+    }
+    if (!running.current) {
+      running.current = true;
+      frame.current = requestAnimationFrame(tick);
+    }
+  }, [tick]);
+
+  useEffect(() => {
+    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    kick();
+    return () => cancelAnimationFrame(frame.current);
+  }, [kick]);
+
+  useEffect(() => {
+    target.current.flip = flipped ? 180 : 0;
+    kick();
+  }, [flipped, kick]);
+
   function onMove(e: React.PointerEvent) {
-    if (e.pointerType !== "mouse" || !stage.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (e.pointerType !== "mouse" || !stage.current || reduced.current) return;
     const r = stage.current.getBoundingClientRect();
     const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
     const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      const s = stage.current!.style;
-      s.setProperty("--ry", `${(-16 + x * 22).toFixed(2)}deg`);
-      s.setProperty("--rx", `${(9 - y * 16).toFixed(2)}deg`);
-      s.setProperty("--lx", `${(50 + x * 90).toFixed(1)}%`);
-      s.setProperty("--ly", `${(35 + y * 90).toFixed(1)}%`);
-      s.setProperty("--sx", `${(-x * 28).toFixed(1)}px`);
-    });
+    Object.assign(target.current, { ry: -16 + x * 22, rx: 9 - y * 16, lx: x * 60, ly: y * 60, sx: -x * 28 });
+    kick();
   }
 
   function onLeave() {
-    cancelAnimationFrame(frame.current);
-    for (const k of ["--ry", "--rx", "--lx", "--ly", "--sx"]) stage.current?.style.removeProperty(k);
+    Object.assign(target.current, { rx: 9, ry: -16, lx: 0, ly: 0, sx: 0 });
+    kick();
   }
 
   const flip = () => setFlipped((f) => !f);
@@ -60,7 +106,7 @@ export function HighCard3D() {
 
       <div className="hb-card-float relative w-[340px] 2xl:w-[400px]">
         {/* floor shadow, moves opposite to the tilt */}
-        <div className="hb-card-shadow absolute inset-x-8 -bottom-12 h-10 rounded-[50%] bg-black/55 blur-2xl [translate:var(--sx,0px)_0]" />
+        <div className="hb-card-shadow absolute inset-x-8 -bottom-12 h-10"><div ref={shadow} className="h-full w-full rounded-[50%] bg-black/55 blur-2xl" /></div>
 
         <div
           ref={card}
@@ -75,7 +121,6 @@ export function HighCard3D() {
               flip();
             }
           }}
-          style={{ ["--flip" as string]: flipped ? "180deg" : "0deg" }}
           className="hb-card hb-focus relative aspect-[1.586] cursor-pointer rounded-[18px] [transform-style:preserve-3d]"
         >
           {/* edge: stacked layers give the card real thickness */}
@@ -103,7 +148,7 @@ export function HighCard3D() {
               ))}
             </svg>
             {/* specular light that follows the pointer */}
-            <div className="absolute inset-0 transition-[background] duration-150 [background:radial-gradient(circle_at_var(--lx,30%)_var(--ly,20%),rgba(255,255,255,0.22),rgba(255,255,255,0.05)_28%,transparent_55%)]" />
+            <div ref={light} className="pointer-events-none absolute -inset-1/2 will-change-transform [background:radial-gradient(circle_at_40%_35%,rgba(255,255,255,0.22),rgba(255,255,255,0.05)_18%,transparent_34%)]" />
             {/* rim light on the top edge + gold foil border */}
             <div className="absolute inset-0 rounded-[18px] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.4)]" />
             <div className="absolute inset-[7px] rounded-[12px] ring-1 ring-[#E8C35A]/25" />
@@ -164,7 +209,6 @@ export function HighCard3D() {
           </div>
         </div>
       </div>
-      <p className="mt-14 text-xs text-white/50">Click the card to turn it over</p>
     </div>
   );
 }

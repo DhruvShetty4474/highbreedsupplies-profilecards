@@ -1,4 +1,5 @@
 import { DialogHost } from "@/components/ui/dialogs";
+import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import type { Metadata } from "next";
 // Self-hosted (no build-time fetch from Google Fonts).
 import "@fontsource-variable/fraunces";
@@ -27,6 +28,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {children}
         <DialogHost />
+        <SmoothScroll />
       </body>
     </html>
   );
