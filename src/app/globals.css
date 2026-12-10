@@ -91,8 +91,8 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
 
 /* Sign-in HighCard: slow float + pointer tilt (transforms only). */
 .hb-card {
-  transform: rotateX(var(--rx, 10deg)) rotateY(var(--ry, -18deg)) rotateZ(-4deg);
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: rotateX(var(--rx, 10deg)) rotateY(calc(var(--ry, -18deg) + var(--flip, 0deg))) rotateZ(-4deg);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: transform;
 }
 .hb-card-float { animation: hb-card-float 6s ease-in-out infinite; }
