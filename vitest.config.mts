@@ -14,6 +14,8 @@ export default defineConfig({
     // Process better-auth through Vite so our next/headers mock applies to it.
     server: { deps: { inline: [/better-auth/] } },
     // Password hashing (scrypt) is deliberately slow.
+    // Two workers: scrypt hashing in parallel runs out of memory on busy machines ("Deriving bits failed").
+    maxWorkers: 2,
     testTimeout: 30_000,
     hookTimeout: 30_000,
     env: {
