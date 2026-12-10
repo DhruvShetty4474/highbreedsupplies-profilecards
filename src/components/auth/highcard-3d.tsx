@@ -12,7 +12,18 @@ import { HighbreedMark } from "@/components/brand/logo";
  */
 const REST = { x: -0.75, y: -0.6 }; // matches the .hb-card resting pose in globals.css
 
-export function HighCard3D() {
+/** "metal" = brushed anodized metal; "classic" = the earlier green card. Both style front and back. */
+export type CardFinish = "metal" | "classic";
+/** Change this to switch the card used on the sign-in page. */
+export const DEFAULT_CARD_FINISH: CardFinish = "classic";
+
+const EDGE: Record<CardFinish, (i: number) => string> = {
+  metal: () => "linear-gradient(135deg,#c9d3cf 0%,#5b6b65 35%,#e9efe9 55%,#46554f 80%,#a9b6b0 100%)",
+  classic: (i) => (i === 3 ? "#8a6a14" : "#06261d"),
+};
+
+export function HighCard3D({ finish = DEFAULT_CARD_FINISH }: { finish?: CardFinish }) {
+  const Surface = finish === "metal" ? MetalSurface : ClassicSurface;
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const contact = useRef<HTMLDivElement>(null);
@@ -153,14 +164,14 @@ export function HighCard3D() {
               className="absolute inset-0 rounded-[18px]"
               style={{
                 transform: `translateZ(${-i * 1.2}px)`,
-                background: "linear-gradient(135deg,#c9d3cf 0%,#5b6b65 35%,#e9efe9 55%,#46554f 80%,#a9b6b0 100%)",
+                background: EDGE[finish](i),
               }}
             />
           ))}
 
           {/* FRONT */}
           <div className="absolute inset-0 overflow-hidden rounded-[18px] [backface-visibility:hidden]">
-            <MetalSurface light="var(--lx)" />
+            <Surface light="var(--lx)" />
 
             <div className="relative flex h-full flex-col justify-between p-6">
               <div className="flex items-start justify-between">
@@ -200,7 +211,7 @@ export function HighCard3D() {
 
           {/* BACK */}
           <div className="absolute inset-0 overflow-hidden rounded-[18px] [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(6.5px)]">
-            <MetalSurface light="var(--lb)" />
+            <Surface light="var(--lb)" />
             <div className="absolute inset-x-0 top-5 h-9 bg-[linear-gradient(180deg,#111_0%,#000_50%,#1a1a1a_100%)] shadow-[0_1px_0_rgba(255,255,255,0.12)]" />
             <div className="relative flex h-full items-end gap-5 px-6 pb-5">
               <div className="grid h-[52%] shrink-0 aspect-square place-items-center rounded-lg bg-white p-1.5 shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
@@ -215,6 +226,27 @@ export function HighCard3D() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The earlier green card face: soft gradient, light brushing, rings, one soft light spot. */
+function ClassicSurface({ light }: { light: string }) {
+  return (
+    <>
+      <div className="absolute inset-0 bg-[linear-gradient(140deg,#125240_0%,#0a3a2c_38%,#062a20_70%,#0b3d2f_100%)]" />
+      <div className="absolute inset-0 opacity-[0.18] mix-blend-overlay [background:repeating-linear-gradient(100deg,rgba(255,255,255,0.35)_0px,rgba(255,255,255,0)_1px,rgba(0,0,0,0.25)_2px,rgba(255,255,255,0)_3px)]" />
+      <svg className="absolute -right-10 -top-10 h-56 w-56 text-white/[0.04]" viewBox="0 0 100 100" aria-hidden="true">
+        {[18, 30, 42, 54].map((r) => (
+          <circle key={r} cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="1.2" />
+        ))}
+      </svg>
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: `radial-gradient(circle at ${light} var(--ly), rgba(255,255,255,0.22), rgba(255,255,255,0.05) 18%, transparent 34%)` }}
+      />
+      <div className="absolute inset-0 rounded-[18px] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.4)]" />
+      <div className="absolute inset-[7px] rounded-[12px] ring-1 ring-[#E8C35A]/25" />
+    </>
   );
 }
 
