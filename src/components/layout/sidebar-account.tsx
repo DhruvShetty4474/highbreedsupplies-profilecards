@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { DarkPreviewToggle } from "@/components/layout/dark-preview-toggle";
 
 /** Sidebar footer shared by the customer and manager panels (same look as the admin one). */
 export function SidebarAccount({
@@ -15,6 +16,7 @@ export function SidebarAccount({
   const initials = (name || "?").split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return (
     <div className="space-y-3">
+      <DarkPreviewToggle />
       {links.length ? (
         <ul className="space-y-0.5">
           {links.map((l) => (

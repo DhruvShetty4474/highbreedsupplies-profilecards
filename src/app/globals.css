@@ -88,3 +88,25 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
 @keyframes hb-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .hb-menu { animation: hb-menu-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top right; }
 @media (prefers-reduced-motion: reduce) { .hb-menu { animation: none; } }
+
+/* ---------- TEMPORARY dark preview (toggle in the sidebar). Delete this block + dark-preview-toggle.tsx to remove. ---------- */
+html.hb-dark { color-scheme: dark; --background: #101412; --foreground: #e8e6e1; }
+html.hb-dark body,
+html.hb-dark .min-h-dvh.bg-hb-fog { background-color: #101412; }
+html.hb-dark main :is([class*="bg-white"], [class*="bg-hb-mist"], [class*="bg-[#FFF8E6]"]):not(.hb-keep-light, .hb-keep-light *) {
+  background-color: #181d1a;
+}
+html.hb-dark main :is(.bg-hb-fog, [class*="bg-hb-fog/"]):not(.hb-keep-light, .hb-keep-light *) { background-color: #1f2521; }
+html.hb-dark main [role="switch"] > span { background-color: #fff !important; }
+html.hb-dark main :is(input, textarea, select):not(.hb-keep-light *) { background-color: #131715; color: #e8e6e1; }
+html.hb-dark main :is(.text-hb-ink, h1, h2, h3, label > span:first-child):not(.hb-keep-light, .hb-keep-light *) { color: #ecebe6; }
+html.hb-dark main :is([class*="text-stone-4"], [class*="text-stone-5"], [class*="text-stone-6"]):not(.hb-keep-light *) { color: #9aa29d; }
+html.hb-dark main :is(.text-hb-forest, .text-hb-leaf, [class*="text-hb-forest/"]):not(.hb-keep-light, .hb-keep-light *) { color: #7fcfab; }
+html.hb-dark main :is([class*="border-hb-sand"], [class*="border-stone"], [class*="divide-hb-sand"] > *, [class*="ring-hb-sand"]):not(.hb-keep-light, .hb-keep-light *) {
+  border-color: rgba(255, 255, 255, 0.09);
+  --tw-ring-color: rgba(255, 255, 255, 0.09);
+}
+html.hb-dark main [class*="text-[#5C4A12]"] { color: #e9c46a; }
+html.hb-dark main [class*="border-hb-gold/"] { border-color: rgba(233, 196, 106, 0.3); }
+html.hb-dark main ::placeholder { color: #66706a; }
+html.hb-dark :is(.hb-dialog > div) { background-color: #181d1a; color: #e8e6e1; }
