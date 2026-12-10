@@ -22,7 +22,7 @@ export default function HelpPage() {
       {/* Policies open right here (no new page). Native <details>: keyboard + screen readers for free. */}
       <div className="animate-fade-up divide-y divide-hb-sand/60 overflow-hidden rounded-xl border border-hb-sand/80 bg-white">
         {POLICIES.map(({ id, label, icon: Icon, Text }) => (
-          <details key={id} id={id} className="group scroll-mt-6">
+          <details key={id} id={id} name="policies" className="group scroll-mt-6">
             <summary className="hb-focus flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm text-hb-ink transition-colors hover:bg-hb-fog [&::-webkit-details-marker]:hidden">
               <Icon className="h-4 w-4 shrink-0 text-stone-500" />
               <span className="flex-1 font-medium">{label}</span>

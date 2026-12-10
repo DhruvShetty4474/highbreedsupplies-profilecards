@@ -52,3 +52,5 @@
 - Manager pages: only the headers/shell changed. payments/cards/customers views are shared with the admin Managers hub and were left as approved.
 - Auth, activation, card scan, invoice: gold links -> forest, leaf text -> stone-500, no eyebrows, 2xl max radius. Gold CTA buttons (dark text) kept.
 - Visitor view (public profile): deliberately light touch: section headings sentence case, one gold link fixed. Glass cards, gold icons and green text kept.
+
+- 2026-12-11 Profile editor: sections Your details > Photos > What shows (switches) > Content > Social links; sticky save bar. Phone preview has a status bar + slimmer bezel. Help: one policy open at a time (details name + OpenFromHash fallback). Share page uses brandedQrSvg(url) without card tag.

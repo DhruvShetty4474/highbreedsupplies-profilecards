@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-/** /dashboard/help#terms opens the matching <details> section and scrolls to it. */
+/** /dashboard/help#terms opens the matching <details> section; opening one closes the others. */
 export function OpenFromHash() {
   useEffect(() => {
     const open = () => {
@@ -12,9 +12,21 @@ export function OpenFromHash() {
         el.scrollIntoView({ block: "start" });
       }
     };
+    // One policy open at a time (also for browsers without <details name> support).
+    const onToggle = (e: Event) => {
+      const d = e.target;
+      if (!(d instanceof HTMLDetailsElement) || !d.open || !d.name) return;
+      document.querySelectorAll<HTMLDetailsElement>(`details[name="${d.name}"]`).forEach((o) => {
+        if (o !== d) o.open = false;
+      });
+    };
     open();
     window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
+    document.addEventListener("toggle", onToggle, true);
+    return () => {
+      window.removeEventListener("hashchange", open);
+      document.removeEventListener("toggle", onToggle, true);
+    };
   }, []);
   return null;
 }

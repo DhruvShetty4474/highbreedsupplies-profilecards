@@ -52,7 +52,7 @@ export function MediaPicker({
         {value ? (
           <button
             type="button"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-hb-danger"
+            className="hb-focus inline-flex items-center gap-1 rounded px-1 text-xs font-semibold text-hb-danger hover:underline"
             onClick={() => onChange(null)}
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -64,7 +64,7 @@ export function MediaPicker({
       <div
         className={
           kind === "banner"
-            ? "relative aspect-[16/7] overflow-hidden rounded-2xl border border-hb-sand bg-hb-fog"
+            ? "relative aspect-[16/7] overflow-hidden rounded-lg border border-hb-sand bg-hb-fog"
             : "relative mx-auto aspect-square w-28 overflow-hidden rounded-full border border-hb-sand bg-hb-fog"
         }
       >

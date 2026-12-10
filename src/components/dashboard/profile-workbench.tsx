@@ -16,10 +16,9 @@ import {
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   Copy,
   ExternalLink,
-  Eye,
-  EyeOff,
   ImageIcon,
   Plus,
   Save,
@@ -54,6 +53,7 @@ export function ProfileWorkbench({
   adminUserId?: string;
 }) {
   const [draft, setDraft] = useState(profile);
+  const [copied, setCopied] = useState(false);
   const [links, setLinks] = useState<SocialLink[]>(
     (profile.social_links ?? []).map((l, i) => ({
       ...l,
@@ -178,10 +178,14 @@ export function ProfileWorkbench({
             <button
               type="button"
               className="hb-focus inline-flex h-10 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:bg-hb-fog"
-              onClick={() => navigator.clipboard.writeText(publicUrl)}
+              onClick={() => {
+                void navigator.clipboard.writeText(publicUrl);
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              }}
             >
-              <Copy className="h-3.5 w-3.5" />
-              Copy URL
+              {copied ? <Check className="h-3.5 w-3.5 text-hb-leaf" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? "Copied" : "Copy link"}
             </button>
             <Link
               href={`/${draft.username}`}
@@ -189,58 +193,14 @@ export function ProfileWorkbench({
               className="hb-focus inline-flex h-10 items-center gap-1.5 rounded-lg border border-hb-sand bg-white px-3 text-xs font-semibold text-hb-forest transition-colors hover:bg-hb-fog"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Open live
+              Open page
             </Link>
           </div>
         </header>
 
-        <div className="space-y-6 overflow-y-auto pb-28 xl:pb-10">
+        <div className="space-y-5 pb-6">
           <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
-            <h2 className="text-sm font-semibold text-hb-ink">Visible blocks</h2>
-            <ul className="mt-3 divide-y divide-hb-sand/70">
-              {LAYOUT_TOGGLES.map((item) => {
-                const on = layout[item.key];
-                return (
-                  <li
-                    key={item.key}
-                    className="flex items-center justify-between gap-3 py-3"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-hb-ink">
-                        {item.label}
-                      </p>
-                      <p className="text-xs text-stone-500">{item.hint}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLayout((prev) => ({
-                          ...prev,
-                          [item.key]: !prev[item.key],
-                        }))
-                      }
-                      aria-pressed={on}
-                      className={`hb-focus inline-flex h-9 w-24 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                        on
-                          ? "bg-hb-deep text-white hover:bg-hb-forest"
-                          : "bg-hb-fog text-stone-500 ring-1 ring-hb-sand hover:text-hb-ink"
-                      }`}
-                    >
-                      {on ? (
-                        <Eye className="h-3.5 w-3.5" />
-                      ) : (
-                        <EyeOff className="h-3.5 w-3.5" />
-                      )}
-                      {on ? "Shown" : "Hidden"}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
-            <h2 className="text-sm font-semibold text-hb-ink">Identity</h2>
+            <SectionHead title="Your details" hint="Name, headline and contact details shown on your page" />
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Input
                 label="Display name"
@@ -288,14 +248,8 @@ export function ProfileWorkbench({
           </section>
 
           <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
-            <h2 className="text-sm font-semibold text-hb-ink">
-              Profile background & photo
-            </h2>
-            <p className="mt-1 text-xs text-stone-500">
-              Background shows behind your name on the public card. Avatar is
-              your circular photo.
-            </p>
-            <div className="mt-4 grid gap-6">
+            <SectionHead title="Photos" hint="A wide cover photo behind your name, and a round profile photo" />
+            <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_200px]">
               <MediaPicker
                 label="Profile background image"
                 hint="Wide cover photo (16:7). Upload or paste a URL."
@@ -316,14 +270,42 @@ export function ProfileWorkbench({
           </section>
 
           <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
+            <SectionHead title="What shows on your page" hint="Turn parts of your public page on or off" />
+            <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
+              {LAYOUT_TOGGLES.map((item) => {
+                const on = layout[item.key];
+                return (
+                  <li key={item.key} className="flex items-center justify-between gap-3 border-b border-hb-sand/50 py-2.5">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-hb-ink">{item.label}</p>
+                      <p className="truncate text-xs text-stone-500">{item.hint}</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      aria-label={item.label}
+                      onClick={() => setLayout((prev) => ({ ...prev, [item.key]: !prev[item.key] }))}
+                      className={`hb-focus relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                        on ? "bg-hb-forest" : "bg-stone-300"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                          on ? "translate-x-[22px]" : "translate-x-0.5"
+                        }`}
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-hb-ink">
-                  Content blocks
-                </h2>
-                <p className="text-xs text-stone-500">
-                  Text, image, gallery, video, or file links.
-                </p>
+                <SectionHead title="Content" hint="Add text, images, a gallery, a video or a file" />
               </div>
               <div className="flex flex-wrap gap-1">
                 {(
@@ -496,9 +478,7 @@ export function ProfileWorkbench({
 
           <section className="rounded-xl border border-hb-sand/80 bg-white p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-hb-ink">
-                Social links
-              </h2>
+              <SectionHead title="Social links" hint="Shown as icons on your page" />
               <Button
                 type="button"
                 size="sm"
@@ -591,18 +571,28 @@ export function ProfileWorkbench({
           </section>
         </div>
 
-        <div className="sticky bottom-0 z-10 mt-auto border-t border-hb-sand/80 bg-hb-fog/95 py-4 backdrop-blur">
+        <div className="sticky bottom-0 z-10 -mx-1 mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hb-sand/80 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_-16px_rgba(26,22,15,0.25)] backdrop-blur">
+          <p className="text-sm text-stone-500" role="status">
+            {message ?? "Changes show in the preview. Save to publish them."}
+          </p>
           <Button type="submit" disabled={pending} className="w-full sm:w-auto">
             <Save className="h-4 w-4" />
             {pending ? "Saving…" : "Save profile"}
           </Button>
-          {message ? (
-            <p className="mt-2 text-sm font-medium text-hb-forest" role="status">{message}</p>
-          ) : null}
         </div>
       </form>
 
       {showPreview ? <PreviewPanel profile={liveProfile} onClose={() => togglePreview(false)} /> : null}
+    </div>
+  );
+}
+
+/** Section title + one line of help, used by every editor section. */
+function SectionHead({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="min-w-0">
+      <h2 className="text-sm font-semibold text-hb-ink">{title}</h2>
+      <p className="mt-0.5 text-xs text-stone-500">{hint}</p>
     </div>
   );
 }
