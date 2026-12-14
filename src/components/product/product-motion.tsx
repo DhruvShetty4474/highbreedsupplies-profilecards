@@ -17,7 +17,7 @@ export function ProductMotion({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const observers: IntersectionObserver[] = [];
+    const observers: { disconnect(): void }[] = [];
     const cleanups: (() => void)[] = [];
 
     const scope = createScope({ root, mediaQueries: { reduce: "(prefers-reduced-motion: reduce)" } }).add((self) => {
@@ -162,19 +162,31 @@ export function ProductMotion({ children }: { children: ReactNode }) {
         utils.set(q("[data-demo-sheet]"), { translateY: "100%" });
         utils.set(q("[data-demo-toast]"), { opacity: 0, translateY: -12 });
         utils.set(demo.querySelectorAll("[data-demo-ring]"), { scale: 0.4, opacity: 0 });
-        const tl = createTimeline({ loop: true, loopDelay: 1400, autoplay: false })
-          .add(q("[data-demo-card]"), { translateX: ["-62%", "-8%"], rotate: [-14, -4], duration: 900, ease: "inOutCubic" })
-          .add(demo.querySelectorAll("[data-demo-ring]"), { scale: [0.4, 1.6], opacity: [0.7, 0], duration: 900, delay: stagger(160), ease: "outQuad" }, "-=150")
-          .add(q("[data-demo-card]"), { translateX: "-62%", rotate: -14, duration: 700, ease: "inOutCubic" }, "-=500")
-          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 900, ease: "outQuart" }, "-=600")
+        const card = q("[data-demo-card]");
+        utils.set(card, { translateX: 0, translateY: 0, rotate: -12 });
+        // Card waits beside the phone, taps its top, steps back; then the page opens and the contact is saved.
+        const tl = createTimeline({ loop: true, loopDelay: 1200, autoplay: false })
+          .add(card, { translateX: 190, translateY: -170, rotate: -4, duration: 950, ease: "inOutCubic" }, 400)
+          .add(demo.querySelectorAll("[data-demo-ring]"), { scale: [0.4, 1.7], opacity: [0.7, 0], duration: 900, delay: stagger(160), ease: "outQuad" }, "-=120")
+          .add(card, { translateX: 0, translateY: 0, rotate: -12, duration: 800, ease: "inOutCubic" }, "-=650")
+          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 800, ease: "outQuart" }, "-=600")
           .add(q("[data-demo-save]"), { scale: [1, 0.94, 1], duration: 380, ease: "inOutQuad" }, "+=500")
           .add(q("[data-demo-toast]"), { opacity: [0, 1], translateY: [-12, 0], duration: 500, ease: "outBack" }, "-=100")
           .add(q("[data-demo-toast]"), { opacity: 0, translateY: -12, duration: 400, ease: "inQuad" }, "+=1300")
           .add(q("[data-demo-sheet]"), { translateY: "100%", duration: 600, ease: "inCubic" }, "-=200");
-        // Only run while the demo is on screen.
-        const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()), { threshold: 0.3 });
-        io.observe(demo);
-        observers.push(io);
+        // Start from the beginning each time its step opens (How it works), pause when hidden.
+        const layer = demo.closest<HTMLElement>("[data-on]");
+        if (layer) {
+          const sync = () => (layer.dataset.on === "true" ? tl.restart() : tl.pause());
+          const mo = new MutationObserver(sync);
+          mo.observe(layer, { attributes: true, attributeFilter: ["data-on"] });
+          sync();
+          observers.push(mo);
+        } else {
+          const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()), { threshold: 0.3 });
+          io.observe(demo);
+          observers.push(io);
+        }
       }
 
       // Plan cards lift slightly under a mouse (not on touch, where hover sticks).
