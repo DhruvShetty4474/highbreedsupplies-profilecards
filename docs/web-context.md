@@ -72,3 +72,4 @@
 - Fonts (public pages only, `.hb-public` via `components/brand/public-fonts.ts`): Clash Display headings + Satoshi text (Fontshare, ITF Free Font License, self-hosted woff2 in `src/app/fonts`), Instrument Serif italic accents.
 - `components/product/cta.tsx`: pill button (rolling label, sliding arrow, magnetic). `components/plans/plan-showcase.tsx`: landing plans. `components/auth/auth-shell.tsx`: split login/register layout.
 - `[data-curtain]` sections scale/round in on scroll (`--c` set in product-motion).
+- How it works = `components/product/how-it-works.tsx`: pinned 400svh track, 4 steps (Order, Build page, Tap, Follow up), outlined number, progress bar (--sp), swapping panels; ghost outline word behind.

@@ -1,3 +1,4 @@
+import { HowItWorks } from "./how-it-works";
 import Link from "next/link";
 import { HighbreedMark } from "@/components/brand/logo";
 import { publicFontClass } from "@/components/brand/public-fonts";
@@ -18,11 +19,6 @@ const FEATURES = [
   { title: "Know what works", body: "Views, shares and saved contacts, counted for you." },
 ];
 
-const STEPS = [
-  { title: "Tap", body: "Hold it near their phone." },
-  { title: "Your page opens", body: "No app needed." },
-  { title: "Saved both ways", body: "Your contact in theirs, theirs in yours." },
-];
 
 /** The public landing page (served at / and /product). */
 export function ProductLanding({ prices, trialDays, referralReward }: { prices: PlanPrices; trialDays: number; referralReward: number }) {
@@ -97,72 +93,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
           </section>
 
           {/* How it works */}
-          <section id="how" data-curtain className="relative z-10 scroll-mt-16 overflow-hidden bg-white">
-            <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-4 py-20 sm:px-8 lg:grid-cols-2 lg:py-32">
-              <div data-reveal>
-                <h2 data-reveal-item className="mt-4 font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">Three seconds.</h2>
-                <ol className="mt-12 divide-y divide-hb-ink/10 border-y border-hb-ink/10">
-                  {STEPS.map((st, i) => (
-                    <li
-                      key={st.title}
-                      data-reveal-item
-                      data-step={i}
-                      data-active={i === 0}
-                      className="grid grid-cols-[3.5rem_1fr] gap-4 py-6 opacity-35 transition-opacity duration-500 data-[active=true]:opacity-100 motion-reduce:opacity-100"
-                    >
-                      <span className="font-display text-2xl italic text-hb-goldDeep">0{i + 1}</span>
-                      <span>
-                        <span className="block font-display text-2xl">{st.title}</span>
-                        <span className="mt-1 block text-stone-600">{st.body}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <div data-demo className="relative mx-auto h-[470px] w-full max-w-[360px]" aria-label="Animation: a HighCard tapped on a phone opens a profile and saves the contact" role="img">
-                <div className="absolute left-1/2 top-0 h-[460px] w-[230px] -translate-x-1/2 overflow-hidden rounded-[2.4rem] border-[7px] border-hb-ink bg-hb-fog shadow-[0_40px_80px_-40px_rgba(6,38,29,0.55)]">
-                  <div className="mx-auto mt-2 h-4 w-20 rounded-full bg-hb-ink" />
-                  <div className="absolute inset-x-0 top-14 grid place-items-center">
-                    {[0, 1, 2].map((i) => (
-                      <span key={i} data-demo-ring className="absolute h-24 w-24 rounded-full border-2 border-hb-forest/50" />
-                    ))}
-                  </div>
-                  <div className="absolute inset-x-0 top-44 text-center">
-                    <p className="font-display text-5xl leading-none text-hb-ink">9:41</p>
-                    <p className="mt-1 text-[11px] text-stone-500">Monday, 15 December</p>
-                  </div>
-                  <p className="absolute inset-x-0 bottom-8 text-center text-[11px] text-stone-400">Hold a HighCard near the top</p>
-                  <div data-demo-toast className="absolute inset-x-3 top-8 z-20 rounded-xl bg-hb-ink px-3 py-2 text-center text-xs font-semibold text-white">
-                    Contact saved ✓
-                  </div>
-                  <div data-demo-sheet className="absolute inset-x-0 bottom-0 top-10 rounded-t-3xl bg-white px-4 pt-5 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
-                    <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-hb-forest font-display text-xl text-white">YN</div>
-                    <p className="mt-3 text-center font-semibold">Your Name</p>
-                    <p className="text-center text-xs text-stone-500">Founder · Your Company</p>
-                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold">
-                      <span className="rounded-lg bg-hb-fog py-2 text-center ring-1 ring-hb-sand">Call</span>
-                      <span className="rounded-lg bg-hb-fog py-2 text-center ring-1 ring-hb-sand">WhatsApp</span>
-                    </div>
-                    <span data-demo-save className="mt-2 block rounded-lg bg-hb-forest py-2.5 text-center text-xs font-semibold text-white">Save contact</span>
-                    <div className="mt-4 space-y-2">
-                      <span className="block h-2 w-4/5 rounded bg-hb-sand/70" />
-                      <span className="block h-2 w-3/5 rounded bg-hb-sand/70" />
-                      <span className="block h-16 rounded-lg bg-hb-sand/40" />
-                    </div>
-                  </div>
-                </div>
-                <div
-                  data-demo-card
-                  className="absolute left-1/2 top-6 z-30 h-[92px] w-[146px] rounded-xl bg-[linear-gradient(135deg,#04241C,#0A4A38_55%,#06261D)] p-2.5 shadow-xl ring-1 ring-hb-gold/50"
-                  style={{ transform: "translateX(-62%) rotate(-14deg)" }}
-                >
-                  <span className="block font-display text-[9px] tracking-[0.3em] text-hb-goldSoft">HIGHBREED</span>
-                  <span className="mt-3 block h-5 w-7 rounded bg-[linear-gradient(135deg,#F3D67A,#C99A1E)]" />
-                </div>
-              </div>
-            </div>
-          </section>
+          <HowItWorks />
 
           {/* Features: big rows */}
           <section id="features" className="scroll-mt-16">

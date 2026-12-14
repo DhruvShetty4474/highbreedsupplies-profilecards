@@ -162,18 +162,12 @@ export function ProductMotion({ children }: { children: ReactNode }) {
         utils.set(q("[data-demo-sheet]"), { translateY: "100%" });
         utils.set(q("[data-demo-toast]"), { opacity: 0, translateY: -12 });
         utils.set(demo.querySelectorAll("[data-demo-ring]"), { scale: 0.4, opacity: 0 });
-        // Light up the matching step (the list sits next to the phone).
-        const steps = [...el.querySelectorAll<HTMLElement>("[data-step]")];
-        const setStep = (n: number) => steps.forEach((st, i) => (st.dataset.active = String(i === n)));
         const tl = createTimeline({ loop: true, loopDelay: 1400, autoplay: false })
-          .call(() => setStep(0), 0)
           .add(q("[data-demo-card]"), { translateX: ["-62%", "-8%"], rotate: [-14, -4], duration: 900, ease: "inOutCubic" })
           .add(demo.querySelectorAll("[data-demo-ring]"), { scale: [0.4, 1.6], opacity: [0.7, 0], duration: 900, delay: stagger(160), ease: "outQuad" }, "-=150")
           .add(q("[data-demo-card]"), { translateX: "-62%", rotate: -14, duration: 700, ease: "inOutCubic" }, "-=500")
-          .call(() => setStep(1), "-=600")
-          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 900, ease: "outQuart" }, "<<")
-          .call(() => setStep(2), "+=500")
-          .add(q("[data-demo-save]"), { scale: [1, 0.94, 1], duration: 380, ease: "inOutQuad" }, "<<")
+          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 900, ease: "outQuart" }, "-=600")
+          .add(q("[data-demo-save]"), { scale: [1, 0.94, 1], duration: 380, ease: "inOutQuad" }, "+=500")
           .add(q("[data-demo-toast]"), { opacity: [0, 1], translateY: [-12, 0], duration: 500, ease: "outBack" }, "-=100")
           .add(q("[data-demo-toast]"), { opacity: 0, translateY: -12, duration: 400, ease: "inQuad" }, "+=1300")
           .add(q("[data-demo-sheet]"), { translateY: "100%", duration: 600, ease: "inCubic" }, "-=200");
