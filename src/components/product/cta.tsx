@@ -21,6 +21,7 @@ export function Cta({
   size = "md",
   icon = true,
   className = "",
+  block = false,
 }: {
   href: string;
   children: ReactNode;
@@ -28,6 +29,8 @@ export function Cta({
   size?: "sm" | "md" | "lg";
   icon?: boolean;
   className?: string;
+  /** Full width: label centred, arrow pinned to the right. */
+  block?: boolean;
 }) {
   const h = size === "sm" ? "h-10 text-sm pl-4" : size === "lg" ? "h-14 text-base pl-7" : "h-12 text-[15px] pl-6";
   const pr = icon ? (size === "sm" ? "pr-1.5" : "pr-2") : size === "sm" ? "pr-4" : size === "lg" ? "pr-7" : "pr-6";
@@ -43,7 +46,9 @@ export function Cta({
       ) : null}
     </>
   );
-  const cls = `hb-btn hb-focus ${VARIANTS[variant]} ${h} ${pr} ${className}`;
+  const cls = block
+    ? `hb-btn hb-btn-block hb-focus ${VARIANTS[variant]} ${size === "sm" ? "h-10 text-sm" : "h-12 text-[15px]"} w-full px-12 ${className}`
+    : `hb-btn hb-focus ${VARIANTS[variant]} ${h} ${pr} ${className}`;
   return external ? (
     <a href={href} data-magnetic className={cls}>{inner}</a>
   ) : (

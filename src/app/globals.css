@@ -145,6 +145,8 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
   transition: background-color .3s, box-shadow .3s, transform .2s;
 }
 .hb-btn:active { transform: scale(.97); }
+.hb-btn-block { justify-content: center; }
+.hb-btn-block .hb-btn-icon { position: absolute; right: .375rem; top: 50%; translate: 0 -50%; }
 .hb-roll { display: inline-block; overflow: hidden; height: 1.35em; line-height: 1.35em; }
 .hb-roll > span { display: block; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
 .hb-roll > span[data-text]::after { content: attr(data-text); display: block; }
@@ -169,3 +171,11 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
   transform-origin: 50% 0;
   will-change: transform;
 }
+@keyframes hb-scan { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5.5rem); } }
+/* How it works stage: the current panel tilts a little toward the mouse. */
+.hb-stage { --tx: 0; --ty: 0; perspective: 1200px; }
+@media (min-width: 1024px) and (hover: hover) {
+  .hb-stage-layer > * { transform: scale(var(--ps, 1)) rotateY(calc(var(--tx) * 10deg)) rotateX(calc(var(--ty) * -8deg)); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+}
+@media (max-height: 760px) { .hb-stage { --ps: .82; } }
+@media (prefers-reduced-motion: reduce) { .hb-stage-layer > * { transform: none !important; } }

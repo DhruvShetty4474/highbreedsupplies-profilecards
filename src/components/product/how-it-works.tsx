@@ -40,6 +40,15 @@ export function HowItWorks() {
     };
   }, []);
 
+  // Jump to the middle of a step's slice of the track.
+  const go = (i: number) => {
+    const el = track.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + span * ((i + 0.5) / STEPS.length), behavior: "smooth" });
+  };
+
   return (
     <section id="how" ref={track} className="relative z-10 h-[400svh] scroll-mt-16 bg-white" style={{ ["--sp" as string]: 0 }}>
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
@@ -49,16 +58,21 @@ export function HowItWorks() {
           </h2>
 
           {/* Stage: one visual per step */}
-          <div className="relative min-h-0 overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_90%_at_70%_20%,#0B5C45_0%,#06261D_70%)] lg:col-start-2 lg:row-start-2">
-            <span className="absolute left-5 top-4 z-10 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
-              {STEPS[step].title}
-            </span>
+          <div
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+              e.currentTarget.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+            }}
+            onPointerLeave={(e) => { e.currentTarget.style.setProperty("--tx", "0"); e.currentTarget.style.setProperty("--ty", "0"); }}
+            className="hb-stage relative min-h-0 overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_90%_at_70%_20%,#0B5C45_0%,#06261D_70%)] lg:col-start-2 lg:row-start-2">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
                 data-on={i === step}
                 aria-hidden={i !== step}
-                className="absolute inset-0 grid place-items-center p-6 opacity-0 transition-[opacity,transform] duration-700 ease-out [transform:translateX(40px)] data-[on=true]:opacity-100 data-[on=true]:[transform:none] motion-reduce:transition-none"
+                className="hb-stage-layer absolute inset-0 grid place-items-center p-6 opacity-0 transition-[opacity,transform] duration-700 ease-out [transform:translateX(40px)] data-[on=true]:opacity-100 data-[on=true]:[transform:none] motion-reduce:transition-none"
               >
                 {i === 0 && <OrderPanel />}
                 {i === 1 && <EditorPanel />}
@@ -108,6 +122,12 @@ export function HowItWorks() {
                 {i === 3 && <LeadsPanel />}
               </div>
             ))}
+            <div className="absolute inset-x-0 bottom-5 z-10 flex justify-center gap-2">
+              {STEPS.map((x, i) => (
+                <button key={x.title} type="button" onClick={() => go(i)} aria-label={`Show step ${i + 1}: ${x.title}`}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${i === step ? "w-8 bg-hb-goldSoft" : "w-1.5 bg-white/35 hover:bg-white/70"}`} />
+              ))}
+            </div>
           </div>
 
           {/* Steps: a rail with every step, the current one open */}
@@ -117,7 +137,7 @@ export function HowItWorks() {
             {STEPS.map((st, i) => (
               <li key={st.title} data-on={i === step} className={`group relative pl-9 ${i === step ? "" : "max-lg:hidden"} lg:py-3`}>
                 <span className="absolute left-0 top-[0.55rem] h-[15px] w-[15px] rounded-full border-2 border-hb-ink/20 bg-white transition-colors duration-500 group-data-[on=true]:border-hb-forest group-data-[on=true]:bg-hb-forest lg:top-[1.3rem]" />
-                <p className="font-display text-2xl text-hb-ink/30 transition-colors duration-500 group-data-[on=true]:text-hb-ink sm:text-4xl">{st.title}</p>
+                <button type="button" onClick={() => go(i)} className="hb-focus text-left font-display text-2xl text-hb-ink/30 transition-colors duration-500 hover:text-hb-ink/60 group-data-[on=true]:text-hb-ink sm:text-4xl">{st.title}</button>
                 <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 group-data-[on=true]:grid-rows-[1fr]">
                   <p className="overflow-hidden text-stone-600 sm:text-lg"><span className="block max-w-md pt-2">{st.body}</span></p>
                 </div>
@@ -132,7 +152,7 @@ export function HowItWorks() {
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-[400px] rounded-3xl bg-white p-5 text-hb-ink shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)] max-sm:scale-[0.82] [@media(max-height:760px)]:scale-[0.82]">
+    <div className="w-full max-w-[400px] rounded-3xl bg-white p-5 text-hb-ink shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)] max-sm:scale-[0.82]">
       {children}
     </div>
   );

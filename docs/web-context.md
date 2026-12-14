@@ -73,3 +73,4 @@
 - `components/product/cta.tsx`: pill button (rolling label, sliding arrow, magnetic). `components/plans/plan-showcase.tsx`: landing plans. `components/auth/auth-shell.tsx`: split login/register layout.
 - `[data-curtain]` sections scale/round in on scroll (`--c` set in product-motion).
 - How it works = `components/product/how-it-works.tsx`: pinned 400svh track, 4 steps (Order, Build page, Tap, Follow up) on a vertical rail (fill = --sp), one visual per step on a green stage. Inspired by, not copied from, a portfolio process section.
+- Features = `components/product/feature-grid.tsx` (bento cards with CSS hover visuals). Plans = 3 columns, Cta `block` prop for full-width buttons. How it works: clickable steps + stage dots, mouse tilt (.hb-stage).

@@ -1,4 +1,5 @@
 import { HowItWorks } from "./how-it-works";
+import { FeatureGrid } from "./feature-grid";
 import Link from "next/link";
 import { HighbreedMark } from "@/components/brand/logo";
 import { publicFontClass } from "@/components/brand/public-fonts";
@@ -10,14 +11,6 @@ import { ProductMotion } from "@/components/product/product-motion";
 
 const WHO = ["Tap to share", "Saved to contacts", "WhatsApp in one tap", "Leads to your dashboard", "QR on the back", "Edit any time", "iPhone & Android", "No app needed"];
 
-const FEATURES = [
-  { title: "Saved in one tap", body: "Their phone gets your name, number, email and photo as a contact. No typing, no typos." },
-  { title: "Leads come back to you", body: "Visitors leave their name and number on your page. Every lead lands in your dashboard." },
-  { title: "Call. WhatsApp. Done.", body: "Big buttons for call, WhatsApp, email and every social link you add." },
-  { title: "QR for every other phone", body: "No NFC? They scan the back of the card and land on the same page." },
-  { title: "Edit it, it's live", body: "New number, new role, new work. Save and it's updated. The card never needs reprinting." },
-  { title: "Know what works", body: "Views, shares and saved contacts, counted for you." },
-];
 
 
 /** The public landing page (served at / and /product). */
@@ -105,19 +98,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
                   </h2>
                 </div>
               </div>
-              <ul data-reveal className="mt-14 border-t border-hb-ink/15">
-                {FEATURES.map((f, i) => (
-                  <li
-                    key={f.title}
-                    data-reveal-item
-                    className="group grid gap-2 border-b border-hb-ink/15 py-7 transition-colors duration-500 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,26rem)] md:items-baseline md:gap-8 md:px-4 md:hover:bg-hb-ink md:hover:text-hb-fog"
-                  >
-                    <span className="font-display text-lg italic text-hb-goldDeep md:group-hover:text-hb-goldSoft">0{i + 1}</span>
-                    <h3 className="font-display text-3xl tracking-tight transition-transform duration-500 sm:text-4xl md:group-hover:translate-x-3">{f.title}</h3>
-                    <p className="text-stone-600 transition-colors duration-500 md:group-hover:text-hb-fog/70">{f.body}</p>
-                  </li>
-                ))}
-              </ul>
+              <FeatureGrid />
             </div>
           </section>
 
