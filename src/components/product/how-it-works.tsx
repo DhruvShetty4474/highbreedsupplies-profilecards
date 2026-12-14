@@ -40,37 +40,29 @@ export function HowItWorks() {
     };
   }, []);
 
-  const st = STEPS[step];
-  const n = String(step + 1).padStart(2, "0");
-
   return (
-    <section id="how" ref={track} className="relative z-10 h-[400svh] scroll-mt-16 bg-hb-deep text-white" style={{ ["--sp" as string]: 0 }}>
+    <section id="how" ref={track} className="relative z-10 h-[400svh] scroll-mt-16 bg-white" style={{ ["--sp" as string]: 0 }}>
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
-        {/* Ghost word behind everything */}
-        <p aria-hidden className="hb-ghost pointer-events-none absolute -left-2 top-16 select-none whitespace-nowrap font-display text-[22vw] leading-none lg:top-6 lg:text-[15vw]">
-          How it works
-        </p>
+        <div className="mx-auto grid w-full max-w-[1400px] flex-1 grid-rows-[auto_1fr_auto] gap-5 px-4 pb-6 pt-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:pb-12 lg:pt-24">
+          <h2 className="font-display text-4xl leading-[0.95] tracking-tight sm:text-6xl lg:col-span-2">
+            From card to <em className="text-hb-goldDeep">customer.</em>
+          </h2>
 
-        <div className="relative mx-auto grid w-full max-w-[1400px] flex-1 grid-rows-[auto_1fr_auto] gap-4 px-4 pb-8 pt-20 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:pb-14 lg:pt-24">
-          <div className="flex items-baseline justify-between lg:col-span-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">How it works</p>
-            <h2 className="font-display text-3xl tracking-tight sm:text-5xl lg:text-6xl">
-              Card to <em className="text-hb-goldSoft">customer.</em>
-            </h2>
-          </div>
-
-          {/* Visual panels */}
-          <div className="relative min-h-0 lg:order-2 lg:row-start-2 lg:col-start-2">
+          {/* Stage: one visual per step */}
+          <div className="relative min-h-0 overflow-hidden rounded-[2rem] bg-[radial-gradient(120%_90%_at_70%_20%,#0B5C45_0%,#06261D_70%)] lg:col-start-2 lg:row-start-2">
+            <span className="absolute left-5 top-4 z-10 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
+              {STEPS[step].title}
+            </span>
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
                 data-on={i === step}
                 aria-hidden={i !== step}
-                className="absolute inset-0 grid place-items-center opacity-0 transition-[opacity,transform] duration-700 ease-out [transform:translateY(24px)_scale(.97)] data-[on=true]:opacity-100 data-[on=true]:[transform:none] motion-reduce:transition-none"
+                className="absolute inset-0 grid place-items-center p-6 opacity-0 transition-[opacity,transform] duration-700 ease-out [transform:translateX(40px)] data-[on=true]:opacity-100 data-[on=true]:[transform:none] motion-reduce:transition-none"
               >
                 {i === 0 && <OrderPanel />}
                 {i === 1 && <EditorPanel />}
-                {i === 2 && <div className="h-[350px] text-hb-ink sm:h-[470px]">
+                {i === 2 && <div className="h-[340px] text-hb-ink sm:h-[470px]">
             <div data-demo className="relative mx-auto h-[470px] w-[300px] origin-top scale-[0.72] sm:scale-100" aria-label="Animation: a HighCard tapped on a phone opens a profile and saves the contact" role="img">
               <div className="absolute left-1/2 top-0 h-[460px] w-[230px] -translate-x-1/2 overflow-hidden rounded-[2.4rem] border-[7px] border-hb-ink bg-hb-fog shadow-[0_40px_80px_-40px_rgba(6,38,29,0.55)]">
                 <div className="mx-auto mt-2 h-4 w-20 rounded-full bg-hb-ink" />
@@ -118,37 +110,30 @@ export function HowItWorks() {
             ))}
           </div>
 
-          {/* Step text */}
-          <div className="lg:row-start-2 lg:col-start-1 lg:self-center" aria-live="polite">
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">
-              Step <span className="text-hb-goldSoft">{n}</span> / 0{STEPS.length}
-            </p>
-            <div key={step} className="hb-step-in">
-              <p aria-hidden className="hb-outline mt-2 font-display text-[4.5rem] leading-none sm:text-[8rem] lg:text-[11rem]">{n}</p>
-              <h3 className="font-display text-3xl sm:text-5xl">{st.title}</h3>
-              <p className="mt-3 max-w-md text-base text-white/65 sm:text-lg">{st.body}</p>
-            </div>
-            <div className="mt-6 h-px max-w-md bg-white/15">
-              <div className="h-px origin-left bg-hb-goldSoft [transform:scaleX(var(--sp))]" />
-            </div>
-          </div>
+          {/* Steps: a rail with every step, the current one open */}
+          <ol className="relative self-center lg:col-start-1 lg:row-start-2" aria-live="polite">
+            <span aria-hidden className="absolute bottom-2 left-[7px] top-2 w-px bg-hb-ink/10" />
+            <span aria-hidden className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-hb-forest [transform:scaleY(var(--sp))]" />
+            {STEPS.map((st, i) => (
+              <li key={st.title} data-on={i === step} className={`group relative pl-9 ${i === step ? "" : "max-lg:hidden"} lg:py-3`}>
+                <span className="absolute left-0 top-[0.55rem] h-[15px] w-[15px] rounded-full border-2 border-hb-ink/20 bg-white transition-colors duration-500 group-data-[on=true]:border-hb-forest group-data-[on=true]:bg-hb-forest lg:top-[1.3rem]" />
+                <p className="font-display text-2xl text-hb-ink/30 transition-colors duration-500 group-data-[on=true]:text-hb-ink sm:text-4xl">{st.title}</p>
+                <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 group-data-[on=true]:grid-rows-[1fr]">
+                  <p className="overflow-hidden text-stone-600 sm:text-lg"><span className="block max-w-md pt-2">{st.body}</span></p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
   );
 }
 
-function Window({ name, tag, children }: { name: string; tag: string; children: React.ReactNode }) {
+function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-[460px] overflow-hidden rounded-xl max-sm:scale-[0.8] [@media(max-height:760px)]:scale-[0.8] border border-white/10 bg-[#0b1f19] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]">
-      <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/50">
-        <span className="h-2 w-2 rounded-full bg-white/20" />
-        <span className="h-2 w-2 rounded-full bg-white/20" />
-        <span className="h-2 w-2 rounded-full bg-white/20" />
-        <span className="ml-2">{name}</span>
-        <span className="ml-auto text-hb-goldSoft/80">{tag}</span>
-      </div>
-      <div className="p-4 sm:p-5">{children}</div>
+    <div className="w-full max-w-[400px] rounded-3xl bg-white p-5 text-hb-ink shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)] max-sm:scale-[0.82] [@media(max-height:760px)]:scale-[0.82]">
+      {children}
     </div>
   );
 }
@@ -156,55 +141,57 @@ function Window({ name, tag, children }: { name: string; tag: string; children: 
 function OrderPanel() {
   const rows = [["Finish", "Forest green, gold edge"], ["Name on card", "Your Name"], ["Delivery", "3 to 5 days"]];
   return (
-    <Window name="order #HB-1042" tag="shipped">
-      <div className="mx-auto h-[150px] w-[240px] rounded-2xl bg-[linear-gradient(135deg,#04241C,#0A4A38_55%,#06261D)] p-4 ring-1 ring-hb-gold/50">
+    <Panel>
+      <div className="mx-auto h-[150px] w-[240px] -rotate-3 rounded-2xl bg-[linear-gradient(135deg,#04241C,#0A4A38_55%,#06261D)] p-4 text-white shadow-lg ring-1 ring-hb-gold/50">
         <span className="block font-display text-xs tracking-[0.3em] text-hb-goldSoft">HIGHBREED</span>
         <span className="mt-5 block h-7 w-10 rounded bg-[linear-gradient(135deg,#F3D67A,#C99A1E)]" />
         <span className="mt-4 block text-sm font-semibold">Your Name</span>
       </div>
-      <dl className="mt-5 divide-y divide-white/10 text-sm">
+      <dl className="mt-5 divide-y divide-hb-ink/10 text-sm">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between py-2"><dt className="text-white/50">{k}</dt><dd>{v}</dd></div>
+          <div key={k} className="flex justify-between py-2"><dt className="text-stone-500">{k}</dt><dd className="font-medium">{v}</dd></div>
         ))}
       </dl>
-    </Window>
+      <p className="mt-3 rounded-xl bg-hb-fog px-3 py-2 text-sm text-hb-forest">On its way to you</p>
+    </Panel>
   );
 }
 
 function EditorPanel() {
   const fields = [["Name", "Your Name"], ["Role", "Founder, Your Company"], ["WhatsApp", "+91 98xxx xxxxx"], ["Website", "yourcompany.in"]];
   return (
-    <Window name="highfis.com/you" tag="live">
+    <Panel>
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-hb-forest font-display text-lg">YN</span>
-        <span className="text-sm text-white/60">Photo · tap to change</span>
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-hb-forest font-display text-lg text-white">YN</span>
+        <span className="text-sm text-stone-500">highfis.com/you</span>
       </div>
       <div className="mt-4 space-y-2.5">
         {fields.map(([k, v]) => (
           <label key={k} className="block">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">{k}</span>
-            <span className="mt-1 block rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">{v}</span>
+            <span className="text-xs text-stone-500">{k}</span>
+            <span className="mt-1 block rounded-xl bg-hb-fog px-3 py-2 text-sm ring-1 ring-hb-sand">{v}</span>
           </label>
         ))}
       </div>
-      <span className="mt-4 block rounded-lg bg-hb-goldSoft py-2.5 text-center text-sm font-semibold text-hb-ink">Save changes</span>
-    </Window>
+      <span className="mt-4 block rounded-full bg-hb-ink py-2.5 text-center text-sm font-semibold text-white">Publish</span>
+    </Panel>
   );
 }
 
 function LeadsPanel() {
-  const leads = [["Ananya R.", "Saved contact", "2m"], ["Karan Mehta", "WhatsApp", "18m"], ["Dr. Iyer", "Called", "1h"], ["Sara Thomas", "Opened page", "3h"]];
+  const leads = [["Ananya R.", "Saved your contact", "2m"], ["Karan Mehta", "Sent a WhatsApp", "18m"], ["Dr. Iyer", "Called you", "1h"], ["Sara Thomas", "Opened your page", "3h"]];
   return (
-    <Window name="dashboard / leads" tag="+12 this week">
-      <ul className="divide-y divide-white/10 text-sm">
+    <Panel>
+      <p className="flex items-baseline justify-between"><span className="font-display text-2xl">Leads</span><span className="text-sm text-hb-forest">+12 this week</span></p>
+      <ul className="mt-3 divide-y divide-hb-ink/10 text-sm">
         {leads.map(([who, what, when]) => (
           <li key={who} className="flex items-center gap-3 py-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-xs">{who[0]}</span>
-            <span className="flex-1">{who}<span className="block text-xs text-white/45">{what}</span></span>
-            <span className="font-mono text-xs text-white/40">{when}</span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-hb-fog font-semibold ring-1 ring-hb-sand">{who[0]}</span>
+            <span className="flex-1 font-medium">{who}<span className="block text-xs font-normal text-stone-500">{what}</span></span>
+            <span className="text-xs text-stone-400">{when}</span>
           </li>
         ))}
       </ul>
-    </Window>
+    </Panel>
   );
 }
