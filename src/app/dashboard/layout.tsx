@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SidebarAccount } from "@/components/layout/sidebar-account";
 import {
   SaasSidebar,
@@ -105,7 +106,7 @@ export default async function DashboardLayout({
               <p>
                 <strong>Your plan has ended.</strong> Renew within {access.graceDaysLeft} day{access.graceDaysLeft === 1 ? "" : "s"} to keep your profile live.
               </p>
-              <a href="/dashboard/plan" className="font-semibold text-hb-forest underline underline-offset-4">Renew now</a>
+              <Link href="/dashboard/plan" className="font-semibold text-hb-forest underline underline-offset-4">Renew now</Link>
             </div>
           ) : null}
           {children}
