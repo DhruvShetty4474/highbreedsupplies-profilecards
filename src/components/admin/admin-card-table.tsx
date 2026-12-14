@@ -109,8 +109,10 @@ export function AdminCardTable({
         </div>
       </div>
 
-      {/* Header (desktop) */}
-      <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_150px_200px_minmax(0,1.2fr)] items-center gap-4 border-b border-hb-sand/60 px-5 py-2 text-xs text-stone-500 lg:grid">
+      {/* Same table on every screen; on phones it scrolls sideways inside this box. */}
+      <div className="overflow-x-auto overscroll-x-contain">
+      <div className="min-w-[51rem] lg:min-w-0">
+      <div className="grid grid-cols-[11rem_7rem_8.5rem_11rem_8rem] items-center gap-3 border-b border-hb-sand/60 px-4 py-2 text-xs text-stone-500 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_150px_200px_minmax(0,1.2fr)] lg:gap-4 lg:px-5">
         <span>Card</span>
         <span>Batch</span>
         <span>Status</span>
@@ -127,7 +129,7 @@ export function AdminCardTable({
           {list.map((c) => (
             <li
               key={c.card_id}
-              className="grid gap-2 px-4 py-3 transition-colors last:rounded-b-xl hover:bg-hb-fog/60 sm:px-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_150px_200px_minmax(0,1.2fr)] lg:items-center lg:gap-4"
+              className="grid grid-cols-[11rem_7rem_8.5rem_11rem_8rem] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-hb-fog/60 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_150px_200px_minmax(0,1.2fr)] lg:gap-4 lg:px-5 lg:py-3"
             >
               {/* Card */}
               <div className="min-w-0">
@@ -141,7 +143,6 @@ export function AdminCardTable({
                       {codeOf(c)}
                     </span>
                   ) : null}
-                  <StatusLabel s={c.status} className="lg:hidden" />
                 </div>
                 <p className={`mt-0.5 truncate text-sm ${c.owner_name ? "text-hb-ink" : "text-stone-400"}`}>{c.owner_name ?? "No customer yet"}</p>
                 {isSuperAdmin && c.token ? (
@@ -153,20 +154,18 @@ export function AdminCardTable({
 
               {/* Batch */}
               <p className="truncate text-sm text-stone-600">
-                <span className="text-xs text-stone-400 lg:hidden">Batch </span>
                 {c.batch_label ?? "—"}
               </p>
 
               {/* Status (desktop) */}
-              <StatusLabel s={c.status} className="hidden lg:inline-flex" />
+              <StatusLabel s={c.status} />
 
               {/* Manager + actions: one row on phones, two grid columns on desktop */}
-              <div className="flex flex-wrap items-center justify-between gap-2 lg:contents">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="text-xs text-stone-400 lg:hidden">Manager</span>
+              <div className="contents">
+                <div className="min-w-0">
                   <CardManagerSelect cardId={c.card_id} managerId={c.manager_id} managers={managers} />
                 </div>
-                <div className="lg:flex lg:justify-end">
+                <div className="flex justify-end">
                   <CardRowActions cardId={c.card_id} status={c.status} isSuperAdmin={isSuperAdmin} />
                 </div>
               </div>
@@ -174,6 +173,8 @@ export function AdminCardTable({
           ))}
         </ul>
       )}
+      </div>
+      </div>
     </section>
   );
 }

@@ -130,6 +130,7 @@ console.log(c.ok(`Deployed version ${version}`));
 console.log(c.step("Smoke test"));
 const checks = [
   ["/login", 200],
+  ["/product", 200],
   ["/register", 200],
   ["/privacy", 200],
   ["/terms", 200],

@@ -10,6 +10,7 @@
 import { sql } from "drizzle-orm";
 import {
   index,
+  uniqueIndex,
   integer,
   sqliteTable,
   text,
@@ -138,6 +139,10 @@ export const profiles = sqliteTable(
       .default("client"),
     /** Manager who referred this customer (set when their card is reserved). */
     referred_by: text("referred_by"),
+    /** Customer who referred this customer (set once, at signup, from ?ref=). */
+    referrer_id: text("referrer_id"),
+    /** When the paid Professional plan ends (renewal needed). Null = never paid. */
+    plan_expires_at: text("plan_expires_at"),
     /** Soft delete: account hidden and locked, data kept. */
     deleted_at: text("deleted_at"),
     // Share page preferences (previously in-memory)
@@ -155,6 +160,7 @@ export const profiles = sqliteTable(
   (t) => [
     index("idx_profiles_role").on(t.role),
     index("idx_profiles_referred_by").on(t.referred_by),
+    index("idx_profiles_referrer").on(t.referrer_id),
   ]
 );
 
@@ -322,6 +328,10 @@ export const orders = sqliteTable(
     status: text("status", { enum: ["PENDING", "PAID", "CANCELLED"] })
       .notNull()
       .default("PENDING"),
+    /** NEW = first payment (activates the card); RENEWAL = extends the plan. */
+    kind: text("kind", { enum: ["NEW", "RENEWAL"] }).notNull().default("NEW"),
+    /** Referral credit taken off this order (already deducted from amount_paise). */
+    credit_paise: integer("credit_paise").notNull().default(0),
     /** Chosen at checkout. CASH = waiting for the manager's code. */
     method: text("method", { enum: ["UPI", "CASH"] }),
     /** Price including GST, frozen when the order is created. */
@@ -355,6 +365,33 @@ export const orders = sqliteTable(
     index("idx_orders_user").on(t.user_id),
     index("idx_orders_card").on(t.card_id, t.status),
     index("idx_orders_manager").on(t.manager_id, t.status),
+  ]
+);
+
+/**
+ * Referral credit ledger. EARN rows are added once per referred customer (their
+ * first paid order); REDEEM rows (negative) once per renewal order that used
+ * credit. Balance = SUM(amount_paise). Unique indexes stop double counting.
+ */
+export const referralLedger = sqliteTable(
+  "referral_ledger",
+  {
+    id: text("id").primaryKey(),
+    user_id: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["EARN", "REDEEM"] }).notNull(),
+    amount_paise: integer("amount_paise").notNull(),
+    /** EARN: the customer who was referred. */
+    referred_user_id: text("referred_user_id"),
+    /** EARN: the order that triggered it; REDEEM: the order that used it. */
+    order_id: text("order_id"),
+    created_at: text("created_at").notNull().default(nowIso),
+  },
+  (t) => [
+    index("idx_ledger_user").on(t.user_id),
+    uniqueIndex("uq_ledger_earn").on(t.kind, t.referred_user_id),
+    uniqueIndex("uq_ledger_order").on(t.kind, t.order_id),
   ]
 );
 

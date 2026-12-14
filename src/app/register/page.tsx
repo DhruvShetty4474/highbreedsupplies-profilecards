@@ -14,7 +14,7 @@ export const metadata = { title: "Create account" };
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ card?: string; next?: string }>;
+  searchParams: Promise<{ card?: string; next?: string; ref?: string }>;
 }) {
   const sp = await searchParams;
   // Only same-site paths (blocks open redirects like //evil.com).
@@ -92,7 +92,7 @@ export default async function RegisterPage({
               {getConfig().features.google ? (
                 <GoogleButton next={activate ?? "/go"} />
               ) : null}
-              <SignupForm cardToken={sp.card} />
+              <SignupForm cardToken={sp.card} referrer={sp.ref} />
             </div>
             )}
           </div>

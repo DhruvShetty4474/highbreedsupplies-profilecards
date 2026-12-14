@@ -25,6 +25,10 @@ html {
 /* Lenis handles wheel smoothing; native smooth would double-ease. */
 html.lenis { scroll-behavior: auto; }
 
+/* Nothing may push the page sideways on phones; wide tables scroll inside their own box. */
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg, video { max-width: 100%; }
+
 body {
   color: var(--foreground);
   background: var(--background);

@@ -123,7 +123,7 @@ export default async function AdminLayout({
         }
       />
       <div className="lg:pl-[280px] xl:pl-[300px]">
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] px-3 py-5 sm:py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

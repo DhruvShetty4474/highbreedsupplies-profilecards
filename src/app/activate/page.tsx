@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { HighbreedWordmark } from "@/components/brand/logo";
-import { hasPaidAccess, pendingCardToken } from "@/lib/access";
+import { accessState, hasPaidAccess, pendingCardToken } from "@/lib/access";
 import { getSessionProfile } from "@/lib/auth";
 import { homeFor } from "@/lib/roles";
 
@@ -13,6 +13,7 @@ export const metadata = { title: "Activate your HighCard" };
 export default async function ActivateHome() {
   const me = await getSessionProfile();
   if (!me) redirect("/login");
+  if ((await accessState(me)).kind === "renew") redirect("/renew");
   if (await hasPaidAccess(me)) redirect(homeFor(me.role));
   const token = await pendingCardToken(me.user_id);
   if (token) redirect(`/activate/${encodeURIComponent(token)}`);

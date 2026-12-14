@@ -41,6 +41,12 @@ const items: SidebarItem[] = [
     description: "Your HighCard",
   },
   {
+    href: "/dashboard/plan",
+    label: "Plan & referrals",
+    icon: "wallet",
+    description: "Renew, credit, referral link",
+  },
+  {
     href: "/dashboard/settings",
     label: "Account",
     icon: "settings",
@@ -67,6 +73,7 @@ export default async function DashboardLayout({
   const access = await accessState(profile);
   if (access.kind === "card_unpaid") redirect(`/activate/${encodeURIComponent(access.token)}`);
   if (access.kind === "expired") redirect("/activate");
+  if (access.kind === "renew") redirect("/renew");
 
   return (
     <div className="min-h-dvh bg-hb-fog">
@@ -85,13 +92,20 @@ export default async function DashboardLayout({
         }
       />
       <div className="lg:pl-[280px] xl:pl-[300px]">
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] px-3 py-5 sm:py-6 sm:px-6 lg:px-8">
           {access.kind === "trial" ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hb-gold/40 bg-[#FFF8E6] px-4 py-3 text-sm text-[#5C4A12]">
               <p>
                 <strong>Free trial:</strong> {access.daysLeft} day{access.daysLeft === 1 ? "" : "s"} left.
                 Activate a HighCard to keep your profile live after that.
               </p>
+            </div>
+          ) : access.kind === "paid" && access.graceDaysLeft ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hb-gold/40 bg-[#FFF8E6] px-4 py-3 text-sm text-[#5C4A12]">
+              <p>
+                <strong>Your plan has ended.</strong> Renew within {access.graceDaysLeft} day{access.graceDaysLeft === 1 ? "" : "s"} to keep your profile live.
+              </p>
+              <a href="/dashboard/plan" className="font-semibold text-hb-forest underline underline-offset-4">Renew now</a>
             </div>
           ) : null}
           {children}

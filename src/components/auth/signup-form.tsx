@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
  * Register → 6-digit email code → (card flow) /activate/<token>.
  * Without a card token the user lands on their dashboard.
  */
-export function SignupForm({ cardToken }: { cardToken?: string }) {
+export function SignupForm({ cardToken, referrer }: { cardToken?: string; referrer?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +42,7 @@ export function SignupForm({ cardToken }: { cardToken?: string }) {
         password: form.get("password"),
         full_name: form.get("full_name"),
         card_token: cardToken,
+        ref: referrer,
       }),
     });
     setPending(false);

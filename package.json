@@ -27,6 +27,7 @@
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
     "@opennextjs/cloudflare": "^1.20.17",
+    "animejs": "^5.0.1",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.23",
     "clsx": "^2.1.1",
@@ -43,6 +44,7 @@
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -52,6 +54,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^8",
     "eslint-config-next": "^15.5.29",

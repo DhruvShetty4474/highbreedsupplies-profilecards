@@ -5,7 +5,8 @@ import type { Profile } from "@/lib/types";
 
 export type AccessState =
   | { kind: "staff" } // manager / admin: always on
-  | { kind: "paid" } // owns an ACTIVE card
+  | { kind: "paid"; expiresAt: string | null; graceDaysLeft?: number } // owns an ACTIVE card, plan running (or in grace)
+  | { kind: "renew"; expiredAt: string } // owns an ACTIVE card, plan ended (after grace)
   | { kind: "trial"; daysLeft: number } // registered without a card, trial running
   | { kind: "card_unpaid"; token: string } // registered from a card, payment pending
   | { kind: "expired" }; // trial over, no paid card
@@ -32,7 +33,22 @@ export async function accessState(
         isNull(schema.cards.deleted_at)
       )
     );
-  if (cards.some((c) => c.status === "ACTIVE")) return { kind: "paid" };
+  if (cards.some((c) => c.status === "ACTIVE")) {
+    const row = await db
+      .select({ at: schema.profiles.plan_expires_at })
+      .from(schema.profiles)
+      .where(eq(schema.profiles.user_id, profile.user_id))
+      .get();
+    const at = row?.at ?? null;
+    const end = at ? new Date(at).getTime() : NaN;
+    // Null = paid before yearly plans existed and not back-filled: treat as running.
+    if (Number.isNaN(end) || end > Date.now()) return { kind: "paid", expiresAt: at };
+    const { renewal_grace_days } = await getSettings(db);
+    const graceLeft = end + renewal_grace_days * DAY - Date.now();
+    return graceLeft > 0
+      ? { kind: "paid", expiresAt: at, graceDaysLeft: Math.ceil(graceLeft / DAY) }
+      : { kind: "renew", expiredAt: at! };
+  }
   const reserved = cards.find((c) => c.status === "RESERVED");
   if (reserved) return { kind: "card_unpaid", token: reserved.token };
 

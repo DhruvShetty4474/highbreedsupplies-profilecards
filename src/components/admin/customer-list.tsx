@@ -20,7 +20,7 @@ export type CustomerRow = {
 };
 
 const num = (n: number) => n.toLocaleString("en-IN");
-const COLS = "md:grid-cols-[minmax(0,1fr)_repeat(3,4.5rem)_8.5rem]";
+const COLS = "grid-cols-[minmax(11rem,1fr)_repeat(3,3.75rem)_7rem] md:grid-cols-[minmax(0,1fr)_repeat(3,4.5rem)_8.5rem]";
 
 /** Searchable customer list: name opens the editor, numbers on the right, actions last. */
 export function CustomerList({ rows }: { rows: CustomerRow[] }) {
@@ -44,8 +44,9 @@ export function CustomerList({ rows }: { rows: CustomerRow[] }) {
         />
       </label>
 
-      <div className="rounded-xl border border-hb-sand/80 bg-white">
-        <div className={`hidden items-center gap-2 border-b border-hb-sand/60 px-4 py-2 text-xs text-stone-500 md:grid ${COLS}`}>
+      <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-hb-sand/80 bg-white">
+        <div className="min-w-[30rem] md:min-w-0">
+        <div className={`grid items-center gap-2 border-b border-hb-sand/60 px-3 py-2 text-xs text-stone-500 sm:px-4 ${COLS}`}>
           <span>Customer</span>
           <span className="text-right">Views</span>
           <span className="text-right">Shares</span>
@@ -62,7 +63,7 @@ export function CustomerList({ rows }: { rows: CustomerRow[] }) {
             {list.map((r) => (
               <li
                 key={r.user_id}
-                className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-hb-fog md:first:rounded-t-none ${COLS}`}
+                className={`grid items-center gap-2 px-3 py-2.5 transition-colors hover:bg-hb-fog sm:px-4 sm:py-3 ${COLS}`}
               >
                 <Link href={`/admin/customers/${r.user_id}`} className="hb-focus flex min-w-0 items-center gap-3 rounded-md">
                   <span
@@ -88,12 +89,11 @@ export function CustomerList({ rows }: { rows: CustomerRow[] }) {
                     </span>
                     <span className="block truncate text-xs text-stone-500">
                       @{r.username}
-                      <span className="md:hidden"> · {num(r.views)} views · {num(r.shares)} shares</span>
                     </span>
                   </span>
                 </Link>
                 {[r.views, r.shares, r.saves].map((v, i) => (
-                  <span key={i} className="hidden text-right text-sm tabular-nums text-hb-ink md:block">{num(v)}</span>
+                  <span key={i} className="text-right text-sm tabular-nums text-hb-ink">{num(v)}</span>
                 ))}
                 <span className="flex justify-end">
                   <CustomerActions userId={r.user_id} username={r.username} name={r.name} deactivated={r.deactivated} />
@@ -102,6 +102,7 @@ export function CustomerList({ rows }: { rows: CustomerRow[] }) {
             ))}
           </ul>
         )}
+        </div>
       </div>
     </div>
   );

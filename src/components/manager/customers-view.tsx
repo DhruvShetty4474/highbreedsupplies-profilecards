@@ -72,14 +72,14 @@ export async function ManagerCustomersView({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-hb-sand/80 bg-white p-5 shadow-soft">
+      <div className="overflow-x-auto rounded-2xl border border-hb-sand/80 bg-white p-3 shadow-soft sm:p-5">
         {rows.length === 0 ? (
           <p className="text-sm text-hb-leaf">
             No customers yet. They appear here as soon as they register a card from{" "}
             {admin ? "a batch" : "your batch"}.
           </p>
         ) : (
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[720px] whitespace-nowrap text-left text-sm">
             <thead className="text-xs uppercase tracking-[0.1em] text-hb-leaf">
               <tr>
                 <th className="py-2">Name</th>

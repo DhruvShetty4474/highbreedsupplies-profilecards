@@ -5,6 +5,7 @@
  *
  * Paying is the only way a card becomes ACTIVE for a customer.
  */
+import { earnReferral, extendPlan } from "@/lib/referrals";
 import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { DB } from "@/db";
@@ -156,6 +157,28 @@ export async function markOrderPaid(
     .update(schema.orders)
     .set({ invoice_no: `HB/${fy}/${String(seq).padStart(4, "0")}` })
     .where(eq(schema.orders.id, orderId));
+
+  if (order.user_id) {
+    await extendPlan(db, order.user_id);
+    await earnReferral(db, order);
+  }
+  // A renewal only extends the plan: the card is already the customer's.
+  if (order.kind === "RENEWAL") {
+    // Paid with credit: make sure the credit is spent (it may have been released if the order was replaced).
+    if (order.credit_paise > 0 && order.user_id) {
+      await db
+        .insert(schema.referralLedger)
+        .values({
+          id: `rl_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`,
+          user_id: order.user_id,
+          kind: "REDEEM",
+          amount_paise: -order.credit_paise,
+          order_id: order.id,
+        })
+        .onConflictDoNothing();
+    }
+    return true;
+  }
 
   const card = await db
     .select({ token: schema.cards.public_token })

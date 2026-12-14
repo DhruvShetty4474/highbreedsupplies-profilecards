@@ -23,17 +23,20 @@ export function LegalPage({
   updated,
   business,
   children,
+  after,
 }: {
   title: string;
   updated: string;
   business: Business;
   children: ReactNode;
+  /** Wider content shown below the policy (e.g. plans). */
+  after?: ReactNode;
 }) {
   return (
-    <main className="min-h-dvh bg-hb-mesh px-4 py-10">
-      <article className="mx-auto max-w-2xl rounded-[28px] border border-white/70 bg-white/95 p-6 shadow-soft sm:p-10">
+    <main className="min-h-dvh bg-hb-mesh px-3 py-6 sm:px-4 sm:py-10">
+      <article className="mx-auto max-w-2xl rounded-[28px] border border-white/70 bg-white/95 p-5 shadow-soft sm:p-10">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-hb-leaf">{business.name}</p>
-        <h1 className="mt-2 font-display text-4xl text-hb-ink">{title}</h1>
+        <h1 className="mt-2 font-display text-3xl text-hb-ink sm:text-4xl">{title}</h1>
         <p className="mt-1 text-xs text-hb-leaf">Last updated: {updated}</p>
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-hb-forest [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-xl [&_h2]:text-hb-ink [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
           {children}
@@ -59,6 +62,7 @@ export function LegalPage({
         </nav>
         <p className="mt-4 text-[11px] text-hb-leaf">All rights reserved under HIGHBREED SUPPLIES.</p>
       </article>
+      {after ? <div className="mx-auto mt-8 max-w-5xl">{after}</div> : null}
     </main>
   );
 }

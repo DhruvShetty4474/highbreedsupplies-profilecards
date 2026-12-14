@@ -5,6 +5,9 @@ import { getDb } from "@/db";
 import { AccountError, registerAndSignIn } from "@/lib/accounts";
 import { PASSWORD_RULE } from "@/lib/password-policy";
 import { registrableCard } from "@/lib/access";
+import { findReferrer, setReferrer } from "@/lib/referrals";
+import { eq } from "drizzle-orm";
+import { schema } from "@/db";
 import { uniqueUsername } from "@/lib/auth-server";
 import { captureException } from "@/lib/monitoring";
 import { clientIp, hitRateLimit, LIMITS } from "@/lib/rate-limit";
@@ -14,6 +17,8 @@ const bodySchema = z.object({
   email: z.string().email().max(254),
   /** public_token of the HighCard being activated (required). */
   card_token: z.string().max(64).optional(),
+  /** Username of the customer who referred them (from /register?ref=). */
+  ref: z.string().max(32).optional(),
   password: z.string().min(8).max(128),
   full_name: z.string().min(2).max(120),
   /** Optional: derived from the email when left out (editable later). */
@@ -72,6 +77,17 @@ export async function POST(request: Request) {
     }
     void captureException(err, { route: "signup" });
     return NextResponse.json({ error: "Signup failed" }, { status: 400 });
+  }
+
+  // Referral: only a real customer, never yourself. Failure here must not break signup.
+  try {
+    const referrerId = await findReferrer(db, parsed.data.ref);
+    if (referrerId) {
+      const me = await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, email)).get();
+      if (me && me.id !== referrerId) await setReferrer(db, me.id, referrerId);
+    }
+  } catch (err) {
+    void captureException(err, { route: "signup:referral" });
   }
 
   // Cards are not claimed here: after signup the user confirms the printed

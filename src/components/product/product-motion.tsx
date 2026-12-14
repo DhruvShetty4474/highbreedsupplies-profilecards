@@ -1,0 +1,113 @@
+"use client";
+
+import { animate, createScope, createTimeline, stagger, utils } from "animejs";
+import { useEffect, useRef, type ReactNode } from "react";
+
+/**
+ * All Product page motion (anime.js), in one scope so it is undone on unmount
+ * and skipped when the visitor prefers reduced motion.
+ *
+ * - [data-split]   headline: words rise in on load
+ * - [data-reveal]  group: its [data-reveal-item] children rise in when scrolled into view
+ * - [data-demo]    the tap demo: loops card tap → page opens → contact saved
+ */
+export function ProductMotion({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const observers: IntersectionObserver[] = [];
+
+    const scope = createScope({ root, mediaQueries: { reduce: "(prefers-reduced-motion: reduce)" } }).add((self) => {
+      if (self?.matches.reduce) return;
+
+      // Headline: wrap words once, then rise them in.
+      el.querySelectorAll<HTMLElement>("[data-split]").forEach((h) => {
+        if (!h.dataset.splitDone) {
+          const words = h.textContent!.trim().split(/\s+/);
+          h.replaceChildren(
+            ...words.flatMap((w, i) => {
+              const outer = document.createElement("span");
+              outer.className = "inline-block overflow-hidden pb-[0.08em] align-bottom";
+              const inner = document.createElement("span");
+              inner.className = "inline-block";
+              inner.dataset.word = "";
+              inner.textContent = w; // text only, never parsed as HTML
+              outer.append(inner);
+              return i < words.length - 1 ? [outer, document.createTextNode(" ")] : [outer];
+            })
+          );
+          h.dataset.splitDone = "1";
+        }
+        animate(h.querySelectorAll("[data-word]"), {
+          translateY: ["105%", "0%"],
+          opacity: [0, 1],
+          duration: 1200,
+          delay: stagger(55, { start: 100 }),
+          ease: "outQuint",
+        });
+      });
+      animate(el.querySelectorAll("[data-hero-fade]"), {
+        opacity: [0, 1],
+        translateY: [16, 0],
+        duration: 900,
+        delay: stagger(90, { start: 650 }),
+        ease: "outQuart",
+      });
+
+      // Scroll reveals: hide only what is below the fold, then play once on entry.
+      el.querySelectorAll<HTMLElement>("[data-reveal]").forEach((group) => {
+        const items = group.querySelectorAll<HTMLElement>("[data-reveal-item]");
+        const targets = items.length ? items : [group];
+        if (group.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+        utils.set(targets, { opacity: 0, translateY: 20 });
+        const io = new IntersectionObserver(
+          ([e]) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            animate(targets, { opacity: 1, translateY: 0, duration: 1000, delay: stagger(60), ease: "outQuart" });
+          },
+          { rootMargin: "0px 0px -8% 0px" }
+        );
+        io.observe(group);
+        observers.push(io);
+      });
+
+      // Tap demo loop
+      const demo = el.querySelector<HTMLElement>("[data-demo]");
+      if (demo) {
+        const q = (s: string) => demo.querySelector<HTMLElement>(s)!;
+        utils.set(q("[data-demo-sheet]"), { translateY: "100%" });
+        utils.set(q("[data-demo-toast]"), { opacity: 0, translateY: -12 });
+        utils.set(demo.querySelectorAll("[data-demo-ring]"), { scale: 0.4, opacity: 0 });
+        const tl = createTimeline({ loop: true, loopDelay: 1400, autoplay: false })
+          .add(q("[data-demo-card]"), { translateX: ["-62%", "-8%"], rotate: [-14, -4], duration: 900, ease: "inOutCubic" })
+          .add(demo.querySelectorAll("[data-demo-ring]"), { scale: [0.4, 1.6], opacity: [0.7, 0], duration: 900, delay: stagger(160), ease: "outQuad" }, "-=150")
+          .add(q("[data-demo-card]"), { translateX: "-62%", rotate: -14, duration: 700, ease: "inOutCubic" }, "-=500")
+          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 900, ease: "outQuart" }, "-=600")
+          .add(q("[data-demo-save]"), { scale: [1, 0.94, 1], duration: 380, ease: "inOutQuad" }, "+=500")
+          .add(q("[data-demo-toast]"), { opacity: [0, 1], translateY: [-12, 0], duration: 500, ease: "outBack" }, "-=100")
+          .add(q("[data-demo-toast]"), { opacity: 0, translateY: -12, duration: 400, ease: "inQuad" }, "+=1300")
+          .add(q("[data-demo-sheet]"), { translateY: "100%", duration: 600, ease: "inCubic" }, "-=200");
+        // Only run while the demo is on screen.
+        const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()), { threshold: 0.3 });
+        io.observe(demo);
+        observers.push(io);
+      }
+
+      // Plan cards lift slightly under a mouse (not on touch, where hover sticks).
+      if (window.matchMedia("(hover: hover)").matches) el.querySelectorAll<HTMLElement>("[data-plan]").forEach((card) => {
+        card.addEventListener("pointerenter", () => animate(card, { translateY: -6, duration: 600, ease: "outQuart" }));
+        card.addEventListener("pointerleave", () => animate(card, { translateY: 0, duration: 700, ease: "outQuart" }));
+      });
+    });
+
+    return () => {
+      observers.forEach((o) => o.disconnect());
+      scope.revert();
+    };
+  }, []);
+
+  return <div ref={root}>{children}</div>;
+}

@@ -7,8 +7,24 @@ import type { DB } from "@/db";
 import * as schema from "@/db/schema";
 
 export type BusinessSettings = {
-  /** Card price in rupees, GST included. 0 = payments switched off. */
+  /** Professional plan price per year in rupees (GST included), charged at checkout and renewal. 0 = payments off. */
   card_price_inr: number;
+  /** Professional "was" price shown crossed out (0 = hide). */
+  pro_list_price_inr: number;
+  /** Enterprise price per year shown on the Product page (display only). */
+  ent_price_inr: number;
+  /** Enterprise "was" price shown crossed out (0 = hide). */
+  ent_list_price_inr: number;
+  /** Enterprise per-employee registration fee (display only). */
+  ent_per_employee_inr: number;
+  /** How long a paid Professional plan lasts before it must be renewed. */
+  plan_days: number;
+  /** Days a customer keeps access after the plan ends, while they renew. */
+  renewal_grace_days: number;
+  /** Credit (₹) a customer earns when someone they referred makes their first payment. 0 = referrals off. */
+  referral_reward_inr: number;
+  /** Most of one renewal (%) that referral credit can pay for. */
+  referral_max_credit_percent: number;
   /** GST rate in percent (18 for NFC cards). */
   gst_rate_percent: number;
   seller_name: string;
@@ -34,6 +50,14 @@ export type BusinessSettings = {
 
 export const DEFAULT_SETTINGS: BusinessSettings = {
   card_price_inr: 0,
+  pro_list_price_inr: 2770,
+  ent_price_inr: 3540,
+  ent_list_price_inr: 5999,
+  ent_per_employee_inr: 100,
+  plan_days: 365,
+  renewal_grace_days: 7,
+  referral_reward_inr: 100,
+  referral_max_credit_percent: 50,
   gst_rate_percent: 18,
   seller_name: "HIGHBREED SUPPLIES",
   seller_gstin: "",
@@ -52,7 +76,7 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
 };
 
 const KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof BusinessSettings)[];
-const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "gst_rate_percent", "free_trial_days", "points_per_card", "card_cost_inr", "reorder_level", "code_ttl_seconds"]);
+const NUMERIC = new Set<keyof BusinessSettings>(["card_price_inr", "pro_list_price_inr", "ent_price_inr", "ent_list_price_inr", "ent_per_employee_inr", "plan_days", "renewal_grace_days", "referral_reward_inr", "referral_max_credit_percent", "gst_rate_percent", "free_trial_days", "points_per_card", "card_cost_inr", "reorder_level", "code_ttl_seconds"]);
 
 export async function getSettings(db: DB): Promise<BusinessSettings> {
   const rows = await db

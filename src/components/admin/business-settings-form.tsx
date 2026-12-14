@@ -31,16 +31,72 @@ export function BusinessSettingsForm({ settings }: { settings: BusinessSettings 
   return (
     <form onSubmit={onSubmit} className="rounded-xl border border-hb-sand/80 bg-white">
       <div className="divide-y divide-hb-sand/60">
-        <SettingsGroup title="Pricing" sub="What a customer pays to activate a HighCard">
+        <SettingsGroup title="Plans & pricing" sub="Prices on the Product page. The Professional price is what customers pay at checkout and renewal">
           <Input
             name="card_price_inr"
             type="number"
             min={0}
             step="0.01"
-            label="Card price (₹, GST included)"
-            hint="0 = payments off. Applies to new orders only."
+            label="Professional plan (₹ per year, GST included)"
+            hint="Charged at checkout and renewal. 0 = payments off. New orders only."
             defaultValue={settings.card_price_inr}
             required
+          />
+          <Input
+            name="pro_list_price_inr"
+            type="number"
+            min={0}
+            step="1"
+            label="Professional old price (₹)"
+            hint="Shown crossed out. 0 = hide."
+            defaultValue={settings.pro_list_price_inr}
+          />
+          <Input
+            name="ent_price_inr"
+            type="number"
+            min={0}
+            step="1"
+            label="Enterprise plan (₹ per year)"
+            hint="Shown on the Product page (coming soon)."
+            defaultValue={settings.ent_price_inr}
+          />
+          <Input
+            name="ent_list_price_inr"
+            type="number"
+            min={0}
+            step="1"
+            label="Enterprise old price (₹)"
+            hint="Shown crossed out. 0 = hide."
+            defaultValue={settings.ent_list_price_inr}
+          />
+          <Input
+            name="ent_per_employee_inr"
+            type="number"
+            min={0}
+            step="1"
+            label="Enterprise fee per employee (₹)"
+            hint="Registration fee per employee."
+            defaultValue={settings.ent_per_employee_inr}
+          />
+          <Input
+            name="plan_days"
+            type="number"
+            min={0}
+            step="1"
+            max={1825}
+            label="Plan length (days)"
+            hint="Paid plans must be renewed after this."
+            defaultValue={settings.plan_days}
+          />
+          <Input
+            name="renewal_grace_days"
+            type="number"
+            min={0}
+            step="1"
+            max={60}
+            label="Grace period after expiry (days)"
+            hint="Profile stays live this long while they renew."
+            defaultValue={settings.renewal_grace_days}
           />
           <Input
             name="gst_rate_percent"
@@ -105,6 +161,28 @@ export function BusinessSettingsForm({ settings }: { settings: BusinessSettings 
             hint="Earned for each card activated through them."
             defaultValue={settings.points_per_card}
             required
+          />
+        </SettingsGroup>
+
+        <SettingsGroup title="Customer referrals" sub="Customers share their link; they earn credit when the person they referred makes a first payment">
+          <Input
+            name="referral_reward_inr"
+            type="number"
+            min={0}
+            step="1"
+            label="Credit per referral (₹)"
+            hint="0 = referrals off."
+            defaultValue={settings.referral_reward_inr}
+          />
+          <Input
+            name="referral_max_credit_percent"
+            type="number"
+            min={0}
+            step="1"
+            max={100}
+            label="Max credit per renewal (%)"
+            hint="Most of one renewal that credit can pay for."
+            defaultValue={settings.referral_max_credit_percent}
           />
         </SettingsGroup>
 
