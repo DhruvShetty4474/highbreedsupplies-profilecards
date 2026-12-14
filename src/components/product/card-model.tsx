@@ -257,7 +257,7 @@ export function CardModel({ className = "", trackId }: { className?: string; tra
       shadow.position.y = -H / 2 - 0.75;
       scene.add(shadow);
 
-      let halfH = 2.2;
+      let halfH = 2.2, halfW = 3.9;
       const resize = () => {
         const { width, height } = el.getBoundingClientRect();
         if (!width || !height) return;
@@ -267,8 +267,16 @@ export function CardModel({ className = "", trackId }: { className?: string; tra
         // Narrow screens: back off just enough for the card to fill ~85% of the width.
         const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
         const fitWidth = (W / 2) / 0.85 / (tanHalf * camera.aspect);
-        camera.position.z = camera.aspect < 1 ? Math.max(8.2, fitWidth) : 8.2;
+        if (camera.aspect < 1) {
+          camera.position.z = Math.max(8.2, fitWidth);
+        } else {
+          // Wide: card ≤ 40% of the width and its height ≤ 46% of the screen, whatever the window size.
+          const byW = (W / 2) / 0.4 / (tanHalf * camera.aspect);
+          const byH = (H / 2) / 0.46 / tanHalf;
+          camera.position.z = Math.max(byW, byH);
+        }
         halfH = camera.position.z * tanHalf;
+        halfW = halfH * camera.aspect;
         camera.updateProjectionMatrix();
       };
       const ro = new ResizeObserver(resize);
@@ -325,7 +333,8 @@ export function CardModel({ className = "", trackId }: { className?: string; tra
         const p = progress;
         const flipTarget = smooth(track ? 0.35 : 0, track ? 0.7 : 1, p) * Math.PI;
         const toCentre = smooth(0, 0.35, p);
-        const startX = wide.matches ? 1.55 : 0;
+        // Wide: start centred in the right half of the screen, away from the headline.
+        const startX = wide.matches ? halfW * 0.5 : 0;
         pos.x = damp(pos.x, startX * (1 - toCentre), 6, dt);
         pos.s = damp(pos.s, wide.matches ? 1 + toCentre * 0.22 : 1 + toCentre * 0.08, 6, dt);
         card.position.x = pos.x;

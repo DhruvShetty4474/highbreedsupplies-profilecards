@@ -128,3 +128,44 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
 .hb-hero-a { opacity: clamp(0, calc(1 - var(--p) * 3.2), 1); transform: translate3d(0, calc(var(--p) * -90px), 0); }
 .hb-hero-b { opacity: clamp(0, calc((var(--p) - 0.62) * 4), 1); transform: translate3d(0, calc((1 - clamp(0, calc((var(--p) - 0.62) * 4), 1)) * 24px), 0); }
 .hb-hero-bar { transform: scaleX(var(--p)); transform-origin: left; }
+
+/* Public pages (landing, auth): Clash Display headlines, Satoshi text, Instrument Serif italic accents. Dashboards keep the app fonts. */
+.hb-public {
+  --font-display: var(--font-clash);
+  --font-sans: var(--font-satoshi);
+  font-family: var(--font-satoshi), system-ui, sans-serif;
+}
+.hb-public .font-display { letter-spacing: -0.02em; font-weight: 500; }
+.hb-public .font-display em, .hb-public em.font-display, .hb-public .font-display.italic { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+
+/* Pill buttons (landing): rolling label + sliding arrow. */
+.hb-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: .75rem;
+  border-radius: 9999px; font-weight: 600; white-space: nowrap; isolation: isolate;
+  transition: background-color .3s, box-shadow .3s, transform .2s;
+}
+.hb-btn:active { transform: scale(.97); }
+.hb-roll { display: inline-block; overflow: hidden; height: 1.35em; line-height: 1.35em; }
+.hb-roll > span { display: block; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.hb-roll > span[data-text]::after { content: attr(data-text); display: block; }
+.hb-btn:hover .hb-roll > span[data-text] { transform: translateY(-1.35em); }
+.hb-btn-icon {
+  position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 9999px;
+  background: var(--icon-bg); color: var(--icon-fg); transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.hb-btn-icon > svg { grid-area: 1 / 1; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.hb-arrow-b { transform: translate(-150%, 150%); }
+.hb-btn:hover .hb-arrow-a { transform: translate(150%, -150%); }
+.hb-btn:hover .hb-arrow-b { transform: translate(0, 0); }
+.hb-btn:hover .hb-btn-icon { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  .hb-roll > span, .hb-btn-icon, .hb-btn-icon > svg { transition: none; }
+}
+/* Curtain: a section rises in as a rounded panel and opens to full width (--c 0 → 1, set by ProductMotion). */
+[data-curtain] {
+  --c: 1;
+  transform: scale(calc(.94 + .06 * var(--c)));
+  border-radius: calc((1 - var(--c)) * 48px);
+  transform-origin: 50% 0;
+  will-change: transform;
+}

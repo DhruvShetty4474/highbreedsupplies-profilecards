@@ -1,7 +1,9 @@
 import { getConfig } from "@/config";
 import { GoogleButton } from "@/components/auth/google-button";
 import { SignupForm } from "@/components/auth/signup-form";
-import { HighbreedMark, HighbreedWordmark } from "@/components/brand/logo";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { getDb } from "@/db";
+import { getSettings } from "@/lib/settings";
 import { getSessionProfile } from "@/lib/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,84 +28,37 @@ export default async function RegisterPage({
   const loginHref = activate ? `/login?next=${encodeURIComponent(activate)}` : "/login";
   // Same page both ways: no card = free trial; a card link must be an unsold card.
   const cardOk = !sp.card || Boolean(await registrableCard(sp.card));
+  const { free_trial_days: trialDays } = await getSettings(getDb());
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.05fr_0.95fr]">
-      <aside className="relative hidden overflow-hidden bg-[linear-gradient(155deg,#062E24_0%,#0B5C45_48%,#D4A017_115%)] lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-12">
-        <div className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(700px_400px_at_18%_18%,rgba(240,201,74,0.45),transparent_55%),radial-gradient(520px_320px_at_88%_78%,rgba(11,92,69,0.35),transparent_50%)]" />
-        <div className="relative">
-          <div className="flex items-center gap-3 text-white">
-            <HighbreedMark size="sm" className="h-11 w-11 rounded-2xl" />
-            <div>
-              <p className="font-display text-xl tracking-tight">HIGHBREED</p>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-white/60">
-                Supplies
-              </p>
-            </div>
-          </div>
-          <h1 className="mt-16 max-w-md font-display text-5xl leading-[1.08] tracking-tight text-white">
-            Create your HighCard page
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-white/75">
-            Register with your email, confirm the 6-digit code we send you,
-            then activate your HighCard.
-          </p>
+    <AuthShell
+      title="Create account"
+      subtitle={
+        activate
+          ? "Create your account to activate this HighCard. We'll email you a code to confirm it's you."
+          : `Free for ${trialDays} days. We'll email you a code to confirm it's you.`
+      }
+      panelTitle={<>Your page, live in <em className="text-hb-goldSoft">two minutes.</em></>}
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href={loginHref} className="font-medium text-hb-ink underline underline-offset-4">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      {!cardOk ? (
+        <div className="rounded-lg bg-white px-5 py-5 text-sm leading-relaxed text-stone-600 ring-1 ring-hb-ink/10" role="status">
+          <p className="font-semibold text-hb-ink">This HighCard can&apos;t be registered</p>
+          <p className="mt-1">It&apos;s already in use or doesn&apos;t exist. If you bought this card, contact the person who sold it to you.</p>
         </div>
-        <ul className="relative mt-10 grid max-w-lg gap-3 text-sm text-white/80">
-          {[
-            "1. Create your account",
-            "2. Enter the activation code from your manager",
-            "3. Pay by UPI or cash — your card goes live",
-          ].map((item) => (
-            <li
-              key={item}
-              className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur"
-            >
-              {item}
-            </li>
-          ))}
-        </ul>
-      </aside>
-
-      <section className="flex flex-col justify-center bg-hb-fog px-6 py-10 sm:px-10 lg:px-16">
-        <div className="mx-auto w-full max-w-md">
-          <div className="lg:hidden">
-            <HighbreedWordmark />
-          </div>
-          <div className="mt-8 rounded-2xl border border-hb-sand/80 bg-white p-6 shadow-soft sm:p-8 lg:mt-0">
-            <h2 className="font-display text-[1.75rem] leading-tight text-hb-ink">
-              Create account
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-500">
-              {activate
-                ? "Create your account to activate this HighCard. We'll email you a code to confirm it's you."
-                : "Start with a free trial: use your email and a password. We'll email you a code to confirm it's you."}
-            </p>
-            {!cardOk ? (
-              <div className="mt-6 rounded-lg bg-hb-fog px-5 py-5 text-sm leading-relaxed text-hb-forest ring-1 ring-hb-sand/70" role="status">
-                <p className="font-semibold text-hb-ink">This HighCard can&apos;t be registered</p>
-                <p className="mt-1">
-                  It&apos;s already in use or doesn&apos;t exist. If you bought this card, contact the
-                  person who sold it to you.
-                </p>
-              </div>
-            ) : (
-            <div className="mt-8">
-              {getConfig().features.google ? (
-                <GoogleButton next={activate ?? "/go"} />
-              ) : null}
-              <SignupForm cardToken={sp.card} referrer={sp.ref} />
-            </div>
-            )}
-          </div>
-          <p className="mt-6 text-center text-sm text-stone-500">
-            Already have an account?{" "}
-            <Link href={loginHref} className="font-semibold text-hb-forest underline-offset-4 hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </div>
-      </section>
-    </main>
+      ) : (
+        <>
+          {getConfig().features.google ? <GoogleButton next={activate ?? "/go"} /> : null}
+          <SignupForm cardToken={sp.card} referrer={sp.ref} />
+        </>
+      )}
+    </AuthShell>
   );
 }

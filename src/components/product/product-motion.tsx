@@ -93,6 +93,50 @@ export function ProductMotion({ children }: { children: ReactNode }) {
         cleanups.push(() => window.removeEventListener("scroll", onScroll));
       });
 
+      // Curtain sections: scale up from a rounded panel as they enter the screen.
+      const curtains = [...el.querySelectorAll<HTMLElement>("[data-curtain]")];
+      if (curtains.length) {
+        let queued = false;
+        const run = () => {
+          queued = false;
+          const vh = window.innerHeight;
+          curtains.forEach((c) => {
+            const top = c.getBoundingClientRect().top;
+            // 0 when its top is at the bottom of the screen, 1 when it reaches 15% from the top.
+            const p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.85)));
+            c.style.setProperty("--c", (1 - Math.pow(1 - p, 3)).toFixed(4));
+          });
+        };
+        const onScroll = () => {
+          if (!queued) {
+            queued = true;
+            requestAnimationFrame(run);
+          }
+        };
+        run();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        cleanups.push(() => window.removeEventListener("scroll", onScroll));
+      }
+
+      // Buttons lean toward the mouse, then spring back.
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        el.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((b) => {
+          const move = (e: PointerEvent) => {
+            const r = b.getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+            const y = ((e.clientY - r.top) / r.height - 0.5) * 8;
+            animate(b, { translateX: x, translateY: y, duration: 400, ease: "outQuart" });
+          };
+          const leave = () => animate(b, { translateX: 0, translateY: 0, duration: 900, ease: "outElastic(1, .45)" });
+          b.addEventListener("pointermove", move);
+          b.addEventListener("pointerleave", leave);
+          cleanups.push(() => {
+            b.removeEventListener("pointermove", move);
+            b.removeEventListener("pointerleave", leave);
+          });
+        });
+      }
+
       // Scroll reveals: hide only what is below the fold, then play once on entry.
       el.querySelectorAll<HTMLElement>("[data-reveal]").forEach((group) => {
         const items = group.querySelectorAll<HTMLElement>("[data-reveal-item]");
@@ -118,12 +162,18 @@ export function ProductMotion({ children }: { children: ReactNode }) {
         utils.set(q("[data-demo-sheet]"), { translateY: "100%" });
         utils.set(q("[data-demo-toast]"), { opacity: 0, translateY: -12 });
         utils.set(demo.querySelectorAll("[data-demo-ring]"), { scale: 0.4, opacity: 0 });
+        // Light up the matching step (the list sits next to the phone).
+        const steps = [...el.querySelectorAll<HTMLElement>("[data-step]")];
+        const setStep = (n: number) => steps.forEach((st, i) => (st.dataset.active = String(i === n)));
         const tl = createTimeline({ loop: true, loopDelay: 1400, autoplay: false })
+          .call(() => setStep(0), 0)
           .add(q("[data-demo-card]"), { translateX: ["-62%", "-8%"], rotate: [-14, -4], duration: 900, ease: "inOutCubic" })
           .add(demo.querySelectorAll("[data-demo-ring]"), { scale: [0.4, 1.6], opacity: [0.7, 0], duration: 900, delay: stagger(160), ease: "outQuad" }, "-=150")
           .add(q("[data-demo-card]"), { translateX: "-62%", rotate: -14, duration: 700, ease: "inOutCubic" }, "-=500")
-          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 900, ease: "outQuart" }, "-=600")
-          .add(q("[data-demo-save]"), { scale: [1, 0.94, 1], duration: 380, ease: "inOutQuad" }, "+=500")
+          .call(() => setStep(1), "-=600")
+          .add(q("[data-demo-sheet]"), { translateY: ["100%", "0%"], duration: 900, ease: "outQuart" }, "<<")
+          .call(() => setStep(2), "+=500")
+          .add(q("[data-demo-save]"), { scale: [1, 0.94, 1], duration: 380, ease: "inOutQuad" }, "<<")
           .add(q("[data-demo-toast]"), { opacity: [0, 1], translateY: [-12, 0], duration: 500, ease: "outBack" }, "-=100")
           .add(q("[data-demo-toast]"), { opacity: 0, translateY: -12, duration: 400, ease: "inQuad" }, "+=1300")
           .add(q("[data-demo-sheet]"), { translateY: "100%", duration: 600, ease: "inCubic" }, "-=200");

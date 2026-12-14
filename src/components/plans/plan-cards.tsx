@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-type Plan = {
+export type Plan = {
   name: string;
   note?: string;
   was?: string;
@@ -23,7 +23,7 @@ export type PlanPrices = {
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-function plans(p: PlanPrices): Plan[] {
+export function plans(p: PlanPrices): Plan[] {
   return [
   {
     name: "Free",

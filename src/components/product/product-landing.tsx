@@ -1,11 +1,13 @@
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { HighbreedMark } from "@/components/brand/logo";
-import { PlanCards, type PlanPrices } from "@/components/plans/plan-cards";
+import { publicFontClass } from "@/components/brand/public-fonts";
+import { PlanShowcase } from "@/components/plans/plan-showcase";
+import type { PlanPrices } from "@/components/plans/plan-cards";
+import { Cta } from "@/components/product/cta";
 import { CardModel } from "@/components/product/card-model";
 import { ProductMotion } from "@/components/product/product-motion";
 
-const WHO = ["Founders", "Doctors", "Real estate", "Sales teams", "Architects", "Lawyers", "Restaurants", "Freelancers", "Consultants", "Designers"];
+const WHO = ["Tap to share", "Saved to contacts", "WhatsApp in one tap", "Leads to your dashboard", "QR on the back", "Edit any time", "iPhone & Android", "No app needed"];
 
 const FEATURES = [
   { title: "Saved in one tap", body: "Their phone gets your name, number, email and photo as a contact. No typing, no typos." },
@@ -26,7 +28,7 @@ const STEPS = [
 export function ProductLanding({ prices, trialDays, referralReward }: { prices: PlanPrices; trialDays: number; referralReward: number }) {
   return (
     <ProductMotion>
-      <div className="hb-grain min-h-dvh bg-hb-fog text-hb-ink">
+      <div className={`${publicFontClass} hb-grain min-h-dvh bg-hb-fog text-hb-ink`}>
         {/* Nav */}
         <header className="fixed inset-x-0 top-0 z-50 border-b border-hb-ink/5 bg-hb-fog/80 backdrop-blur-md">
           <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-8">
@@ -41,9 +43,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
             </div>
             <div className="flex items-center gap-1.5">
               <Link href="/login" className="hb-focus rounded-full px-3 py-2 text-sm font-medium hover:bg-white/70">Sign in</Link>
-              <Link href="/register" className="hb-focus inline-flex items-center gap-1 rounded-full bg-hb-ink px-4 py-2 text-sm font-semibold text-hb-fog transition-colors hover:bg-hb-forest">
-                Start free <ArrowUpRight aria-hidden className="h-4 w-4" />
-              </Link>
+              <Cta href="/register" size="sm">Start free</Cta>
             </div>
           </nav>
         </header>
@@ -55,20 +55,16 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
               <CardModel trackId="hero-track" className="absolute inset-0" />
 
               <div className="hb-hero-a pointer-events-none absolute inset-0 mx-auto flex max-w-[1400px] flex-col justify-end px-4 pb-10 sm:px-8 lg:justify-center lg:pb-0">
-                <div className="pointer-events-auto max-w-[40rem]">
-                  <h1 data-split className="mt-4 font-display text-[3.1rem] leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[6.5rem]">
+                <div className="pointer-events-auto max-w-[40rem] lg:max-w-[46%]">
+                  <h1 data-split className="mt-4 font-display text-[2.7rem] leading-[0.98] tracking-[-0.02em] sm:text-6xl lg:text-[min(5.4rem,11vh,6.2vw)]">
                     Tap once. Your number is saved.
                   </h1>
                   <p data-hero-fade className="mt-6 max-w-md text-base leading-relaxed text-stone-600 sm:text-lg">
                     One tap shares your page and saves your contact.
                   </p>
                   <div data-hero-fade className="mt-8 flex flex-wrap gap-3">
-                    <Link href="/register" className="hb-focus inline-flex h-12 items-center rounded-full bg-hb-forest px-6 text-[15px] font-semibold text-white transition-colors hover:bg-hb-deep">
-                      Start {trialDays}-day free trial
-                    </Link>
-                    <a href="#plans" className="hb-focus inline-flex h-12 items-center rounded-full border border-hb-ink/15 bg-white/70 px-6 text-[15px] font-semibold backdrop-blur hover:border-hb-ink/40">
-                      See plans
-                    </a>
+                    <Cta href="/register" variant="green">{`Start ${trialDays}-day free trial`}</Cta>
+                    <Cta href="#plans" variant="outline" icon={false}>See plans</Cta>
                   </div>
                 </div>
               </div>
@@ -83,7 +79,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
 
           {/* Who it's for */}
           <section
-            aria-label="Who uses HighCard"
+            aria-label="What HighCard does"
             className="hb-marquee-wrap relative overflow-hidden bg-hb-deep py-5 text-hb-fog [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] sm:py-7"
           >
             <div className="hb-marquee flex w-max">
@@ -101,13 +97,19 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
           </section>
 
           {/* How it works */}
-          <section id="how" className="scroll-mt-16 bg-white">
+          <section id="how" data-curtain className="relative z-10 scroll-mt-16 overflow-hidden bg-white">
             <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-4 py-20 sm:px-8 lg:grid-cols-2 lg:py-32">
               <div data-reveal>
                 <h2 data-reveal-item className="mt-4 font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">Three seconds.</h2>
                 <ol className="mt-12 divide-y divide-hb-ink/10 border-y border-hb-ink/10">
                   {STEPS.map((st, i) => (
-                    <li key={st.title} data-reveal-item className="grid grid-cols-[3.5rem_1fr] gap-4 py-6">
+                    <li
+                      key={st.title}
+                      data-reveal-item
+                      data-step={i}
+                      data-active={i === 0}
+                      className="grid grid-cols-[3.5rem_1fr] gap-4 py-6 opacity-35 transition-opacity duration-500 data-[active=true]:opacity-100 motion-reduce:opacity-100"
+                    >
                       <span className="font-display text-2xl italic text-hb-goldDeep">0{i + 1}</span>
                       <span>
                         <span className="block font-display text-2xl">{st.title}</span>
@@ -126,7 +128,11 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
                       <span key={i} data-demo-ring className="absolute h-24 w-24 rounded-full border-2 border-hb-forest/50" />
                     ))}
                   </div>
-                  <p className="absolute inset-x-0 top-40 text-center text-xs text-stone-400">Hold card near the top</p>
+                  <div className="absolute inset-x-0 top-44 text-center">
+                    <p className="font-display text-5xl leading-none text-hb-ink">9:41</p>
+                    <p className="mt-1 text-[11px] text-stone-500">Monday, 15 December</p>
+                  </div>
+                  <p className="absolute inset-x-0 bottom-8 text-center text-[11px] text-stone-400">Hold a HighCard near the top</p>
                   <div data-demo-toast className="absolute inset-x-3 top-8 z-20 rounded-xl bg-hb-ink px-3 py-2 text-center text-xs font-semibold text-white">
                     Contact saved ✓
                   </div>
@@ -186,7 +192,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
 
           {/* Referral */}
           {referralReward > 0 ? (
-            <section className="bg-hb-deep text-hb-fog">
+            <section data-curtain className="relative z-10 overflow-hidden bg-hb-deep text-hb-fog">
               <div data-reveal className="mx-auto grid max-w-[1400px] gap-8 px-4 py-20 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-end lg:py-28">
                 <div data-reveal-item>
                   <h2 className="mt-4 max-w-4xl font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">
@@ -194,9 +200,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
                   </h2>
                   <p className="mt-6 max-w-lg text-hb-fog/70">Share your link. When they pay, you earn credit.</p>
                 </div>
-                <Link data-reveal-item href="/register" className="hb-focus inline-flex h-14 items-center gap-2 justify-self-start rounded-full bg-hb-goldSoft px-7 text-base font-semibold text-hb-ink transition-colors hover:bg-hb-gold">
-                  Get your link <ArrowUpRight aria-hidden className="h-5 w-5" />
-                </Link>
+                <div data-reveal-item className="justify-self-start"><Cta href="/register" variant="gold" size="lg">Get your link</Cta></div>
               </div>
             </section>
           ) : null}
@@ -211,7 +215,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
                 <p data-reveal-item className="max-w-sm text-stone-600">Prices include GST.</p>
               </div>
               <div data-reveal>
-                <PlanCards prices={prices} className="mt-14 [&>article]:transition-shadow [&>article:hover]:shadow-[0_24px_50px_-28px_rgba(6,38,29,0.4)]" />
+                <div className="mt-14"><PlanShowcase prices={prices} /></div>
               </div>
             </div>
           </section>
@@ -222,9 +226,7 @@ export function ProductLanding({ prices, trialDays, referralReward }: { prices: 
           <div className="mx-auto max-w-[1400px] px-4 pt-20 sm:px-8">
             <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
               <h2 className="max-w-2xl font-display text-4xl leading-tight tracking-tight sm:text-6xl">Your next introduction takes one tap.</h2>
-              <Link href="/register" className="hb-focus inline-flex h-14 items-center gap-2 self-start rounded-full bg-hb-fog px-7 font-semibold text-hb-ink hover:bg-hb-goldSoft">
-                Start free <ArrowUpRight aria-hidden className="h-5 w-5" />
-              </Link>
+              <div className="self-start"><Cta href="/register" variant="light" size="lg">Start free</Cta></div>
             </div>
             <nav className="mt-16 flex flex-wrap gap-x-6 gap-y-2 border-t border-hb-fog/15 pt-6 text-sm text-hb-fog/60 [&_a:hover]:text-hb-fog">
               <Link href="/privacy">Privacy</Link>

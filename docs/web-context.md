@@ -67,3 +67,8 @@
 - Open: "Permanent profile unlock" copy conflicts with yearly plan (user deciding with client). `/` still redirects to /login; consider /product. Run migration 0012 on remote before deploy.
 - 2026-12-15 Product motion smoothing: CardModel uses dt-based exponential damping (frame-rate independent), smoothstep scroll flip, cached scroll, pauses on hidden tab, DPR 1.5 + auto-sway on touch. anime.js eases outQuint/outQuart (no outExpo), hover lift only on hover devices. Mobile 320/360 verified, no overflow. Headless Chrome gives no rAF, so FPS must be checked on a real phone.
 - 2026-12-15 Landing at / (ProductLanding; /product redirects). Pinned hero (#hero-track 260vh): CardModel(trackId) sets --p; card glides centre 0-35%, flips 35-70%; text via .hb-hero-a/.hb-hero-b. Calm marquee ribbon with edge mask; index labels + statement removed. CardModel className replaces default 'relative' (was forcing a 195px canvas on phones). Fixed mojibake (PowerShell Get-Content rewrite) in card text: avoid PowerShell -Raw rewrites of UTF-8 files.
+
+## 2026-12-15 public type + UI batch
+- Fonts (public pages only, `.hb-public` via `components/brand/public-fonts.ts`): Clash Display headings + Satoshi text (Fontshare, ITF Free Font License, self-hosted woff2 in `src/app/fonts`), Instrument Serif italic accents.
+- `components/product/cta.tsx`: pill button (rolling label, sliding arrow, magnetic). `components/plans/plan-showcase.tsx`: landing plans. `components/auth/auth-shell.tsx`: split login/register layout.
+- `[data-curtain]` sections scale/round in on scroll (`--c` set in product-motion).
