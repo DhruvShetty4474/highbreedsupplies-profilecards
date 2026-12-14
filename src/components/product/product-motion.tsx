@@ -18,6 +18,7 @@ export function ProductMotion({ children }: { children: ReactNode }) {
     const el = root.current;
     if (!el) return;
     const observers: IntersectionObserver[] = [];
+    const cleanups: (() => void)[] = [];
 
     const scope = createScope({ root, mediaQueries: { reduce: "(prefers-reduced-motion: reduce)" } }).add((self) => {
       if (self?.matches.reduce) return;
@@ -54,6 +55,42 @@ export function ProductMotion({ children }: { children: ReactNode }) {
         duration: 900,
         delay: stagger(90, { start: 650 }),
         ease: "outQuart",
+      });
+
+      // Statement: each word goes from faint to full as the paragraph scrolls through the screen.
+      el.querySelectorAll<HTMLElement>("[data-words]").forEach((para) => {
+        if (!para.dataset.wordsDone) {
+          const words = para.textContent!.trim().split(/\s+/);
+          para.replaceChildren(
+            ...words.flatMap((w, i) => {
+              const s = document.createElement("span");
+              s.textContent = w;
+              s.style.transition = "opacity .25s linear";
+              return i < words.length - 1 ? [s, document.createTextNode(" ")] : [s];
+            })
+          );
+          para.dataset.wordsDone = "1";
+        }
+        const spans = [...para.querySelectorAll("span")];
+        let ticking = false;
+        const update = () => {
+          ticking = false;
+          const r = para.getBoundingClientRect();
+          const vh = window.innerHeight;
+          // 0 when the top reaches 85% of the screen, 1 when the bottom reaches 45%.
+          const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.4)));
+          const lit = p * spans.length;
+          spans.forEach((s, i) => (s.style.opacity = String(Math.min(1, Math.max(0.14, lit - i + 0.14)))));
+        };
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        };
+        update();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        cleanups.push(() => window.removeEventListener("scroll", onScroll));
       });
 
       // Scroll reveals: hide only what is below the fold, then play once on entry.
@@ -105,6 +142,7 @@ export function ProductMotion({ children }: { children: ReactNode }) {
 
     return () => {
       observers.forEach((o) => o.disconnect());
+      cleanups.forEach((f) => f());
       scope.revert();
     };
   }, []);

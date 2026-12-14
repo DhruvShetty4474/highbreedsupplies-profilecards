@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** ISO card ratio (85.6 Ã— 53.98 mm). */
+/** ISO card ratio (85.6 × 53.98 mm). */
 const W = 3.4;
 const H = W / 1.586;
 
@@ -95,7 +95,7 @@ function frontTexture(): HTMLCanvasElement {
   ctx.fillText("Your Name", 72, h - 120);
   ctx.fillStyle = "rgba(255,248,231,0.55)";
   ctx.font = "500 26px 'Manrope Variable', system-ui, sans-serif";
-  ctx.fillText("Founder Â· highfis.com/you", 72, h - 76);
+  ctx.fillText("Founder · highfis.com/you", 72, h - 76);
 
   ctx.fillStyle = goldGradient(ctx, w - 230, h - 110, 160, 40);
   ctx.font = "italic 500 34px 'Fraunces Variable', Georgia, serif";
@@ -150,15 +150,18 @@ function backTexture(): HTMLCanvasElement {
   ctx.fillStyle = "rgba(255,248,231,0.35)";
   ctx.font = "600 22px 'Manrope Variable', system-ui, sans-serif";
   ctx.letterSpacing = "6px";
-  ctx.fillText("NFC Â· QR", 72, h - 80);
+  ctx.fillText("NFC · QR", 72, h - 80);
   return c;
 }
 
 /**
- * Three.js HighCard. Follows the pointer, turns over as the page scrolls past
- * the hero, pauses when off screen, holds still with reduced motion.
+ * Three.js HighCard. With `trackId`, the card is driven by that (pinned)
+ * section's scroll progress: it glides to the centre, turns over to the QR
+ * side mid-way, and writes the progress to the section as `--p` so text can
+ * move in step. Follows the pointer, pauses off screen, no idle motion with
+ * reduced motion.
  */
-export function CardModel({ className = "" }: { className?: string }) {
+export function CardModel({ className = "", trackId }: { className?: string; trackId?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -181,7 +184,7 @@ export function CardModel({ className = "" }: { className?: string }) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 0.92;
       el.appendChild(renderer.domElement);
       renderer.domElement.style.width = "100%";
       renderer.domElement.style.height = "100%";
@@ -190,11 +193,13 @@ export function CardModel({ className = "" }: { className?: string }) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = envTex;
+      // Soft studio light: enough for gloss, not enough to wash the green face out.
+      scene.environmentIntensity = 0.38;
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
       camera.position.set(0, 0, 8.2);
 
-      const key = new THREE.DirectionalLight(0xfff1d0, 1.4);
+      const key = new THREE.DirectionalLight(0xfff1d0, 1.1);
       key.position.set(3, 4, 5);
       scene.add(key);
 
@@ -224,7 +229,7 @@ export function CardModel({ className = "" }: { className?: string }) {
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = renderer.capabilities.getMaxAnisotropy();
         textures.push(t);
-        return new THREE.MeshPhysicalMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.38, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.18 });
+        return new THREE.MeshPhysicalMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.5, metalness: 0.02, clearcoat: 0.55, clearcoatRoughness: 0.28 });
       };
       const front = new THREE.Mesh(faceGeo, faceMat(frontTexture()));
       front.position.z = depth / 2 + 0.0095;
@@ -247,17 +252,23 @@ export function CardModel({ className = "" }: { className?: string }) {
       textures.push(shadowTex);
       const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.25, 0.9), shadowMat);
-      shadow.rotation.x = -Math.PI / 2;
+      // Tilted toward the camera so it reads as a soft ellipse, not a hard line.
+      shadow.rotation.x = -Math.PI / 2.8;
       shadow.position.y = -H / 2 - 0.75;
       scene.add(shadow);
 
+      let halfH = 2.2;
       const resize = () => {
         const { width, height } = el.getBoundingClientRect();
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         // Keep the whole card in frame on narrow screens.
-        camera.position.z = width / height < 1 ? 8.2 / Math.max(width / height, 0.62) : 8.2;
+        // Narrow screens: back off just enough for the card to fill ~85% of the width.
+        const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+        const fitWidth = (W / 2) / 0.85 / (tanHalf * camera.aspect);
+        camera.position.z = camera.aspect < 1 ? Math.max(8.2, fitWidth) : 8.2;
+        halfH = camera.position.z * tanHalf;
         camera.updateProjectionMatrix();
       };
       const ro = new ResizeObserver(resize);
@@ -283,27 +294,55 @@ export function CardModel({ className = "" }: { className?: string }) {
       // Frame-rate independent easing: same feel at 60 Hz, 120 Hz or after a dropped frame.
       let last = performance.now();
       const damp = (from: number, to: number, rate: number, dt: number) => from + (to - from) * (1 - Math.exp(-rate * dt));
-      let scrollY = window.scrollY;
-      const onScroll = () => (scrollY = window.scrollY);
+      const track = trackId ? document.getElementById(trackId) : null;
+      const wide = window.matchMedia("(min-width: 1024px)");
+      let progress = 0;
+      const onScroll = () => {
+        if (track) {
+          const r = track.getBoundingClientRect();
+          const span = r.height - window.innerHeight;
+          progress = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+        } else {
+          progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.9)));
+        }
+        track?.style.setProperty("--p", progress.toFixed(4));
+      };
+      onScroll();
       window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      const smooth = (a: number, b: number, x: number) => {
+        const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+        return k * k * (3 - 2 * k);
+      };
+      const pos = { x: 0, s: 1 };
 
       const draw = () => {
         const nowMs = performance.now();
         const dt = Math.min(0.05, (nowMs - last) / 1000); // clamp: no jump after a background tab
         last = nowMs;
         const t = (nowMs - t0) / 1000;
-        // Turn over as the hero scrolls away (smoothstep so it starts and ends softly).
-        const p = reduce ? 0 : Math.min(1, Math.max(0, scrollY / (window.innerHeight * 0.9)));
-        const flipTarget = p * p * (3 - 2 * p) * Math.PI;
+        // Scroll story: glide to centre (0–35%), turn over (35–70%), settle.
+        const p = progress;
+        const flipTarget = smooth(track ? 0.35 : 0, track ? 0.7 : 1, p) * Math.PI;
+        const toCentre = smooth(0, 0.35, p);
+        const startX = wide.matches ? 1.55 : 0;
+        pos.x = damp(pos.x, startX * (1 - toCentre), 6, dt);
+        pos.s = damp(pos.s, wide.matches ? 1 + toCentre * 0.22 : 1 + toCentre * 0.08, 6, dt);
+        card.position.x = pos.x;
+        card.scale.setScalar(pos.s);
+        shadow.position.x = pos.x;
         // Touch screens: no hover, so the card sways on its own.
         const tx = coarse ? Math.sin(t * 0.6) * 0.08 : target.x;
         const ty = coarse ? Math.sin(t * 0.45) * 0.18 : target.y;
         cur.x = damp(cur.x, tx - 0.12, 4, dt);
         cur.y = damp(cur.y, ty + (reduce ? 0.45 : Math.sin(t * 0.5) * 0.2 + 0.35), 4, dt);
-        cur.flip = damp(cur.flip, flipTarget, 6, dt);
+        cur.flip = damp(cur.flip, flipTarget, 8, dt);
         card.rotation.set(cur.x, cur.y + cur.flip, reduce ? 0.04 : Math.sin(t * 0.7) * 0.03);
-        card.position.y = reduce ? 0 : Math.sin(t * 1.1) * 0.08;
-        const lift = 1 - Math.abs(card.position.y) * 1.5;
+        // Phones: card in the upper half, text below it.
+        const baseY = wide.matches ? 0 : halfH * 0.38;
+        card.position.y = baseY + (reduce ? 0 : Math.sin(t * 1.1) * 0.08);
+        shadow.position.y = baseY - H / 2 - 0.75;
+        const lift = 1 - Math.abs(card.position.y - baseY) * 1.5;
         shadow.scale.set(0.9 + lift * 0.1, 1, 1);
         shadowMat.opacity = 0.55 + lift * 0.25;
         renderer.render(scene, camera);
@@ -330,6 +369,7 @@ export function CardModel({ className = "" }: { className?: string }) {
         ro.disconnect();
         window.removeEventListener("pointermove", onPointer);
         window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
         document.removeEventListener("visibilitychange", onVis);
         bodyGeo.dispose();
         faceGeo.dispose();
@@ -350,13 +390,13 @@ export function CardModel({ className = "" }: { className?: string }) {
       disposed = true;
       cleanup();
     };
-  }, []);
+  }, [trackId]);
 
   return (
     <div
       ref={host}
       aria-hidden
-      className={`relative transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"} ${className}`}
+      className={`transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"} ${className || "relative"}`}
     />
   );
 }

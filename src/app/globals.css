@@ -107,3 +107,24 @@ dialog.hb-dialog[open] { animation: hb-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 
 @media (prefers-reduced-motion: reduce) {
   .hb-card-float, .hb-card-shadow { animation: none; }
 }
+
+/* ---- Product page ---- */
+/* Film grain: a fixed, very faint noise layer (no pointer events). */
+.hb-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@keyframes hb-marquee { to { transform: translate3d(-50%, 0, 0); } }
+.hb-marquee { animation: hb-marquee 45s linear infinite; will-change: transform; }
+.hb-marquee-wrap:hover .hb-marquee { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hb-marquee { animation: none; } }
+/* Pinned hero: text follows the card's scroll progress (--p, 0 → 1, set by CardModel). */
+.hb-hero { --p: 0; }
+.hb-hero-a { opacity: clamp(0, calc(1 - var(--p) * 3.2), 1); transform: translate3d(0, calc(var(--p) * -90px), 0); }
+.hb-hero-b { opacity: clamp(0, calc((var(--p) - 0.62) * 4), 1); transform: translate3d(0, calc((1 - clamp(0, calc((var(--p) - 0.62) * 4), 1)) * 24px), 0); }
+.hb-hero-bar { transform: scaleX(var(--p)); transform-origin: left; }

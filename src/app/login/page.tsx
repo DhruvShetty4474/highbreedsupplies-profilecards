@@ -87,7 +87,7 @@ export default async function LoginPage({
             <nav className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-500 [&_a:hover]:text-hb-ink [&_a]:transition-colors">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
-              <Link href="/product#plans">Plans</Link>
+              <Link href="/#plans">Plans</Link>
               <Link href="/refund">Refunds</Link>
               <a href="mailto:hifissupport@gmail.com">hifissupport@gmail.com</a>
             </nav>
